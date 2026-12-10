@@ -1,6 +1,8 @@
 # tax rebates
 
-tax rebates before tax slab adjustments
+amounts deducted from income before tax slab adjustments (the standard
+deduction). The basic exemption is not listed here: it is the 0% band in
+`data.taxslabs`.
 
 tax rebates before tax slab adjustments
 

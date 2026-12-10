@@ -5,11 +5,11 @@ a **collection** of simple financial calculators for India — not a
 tax-only package. Only one calculator exists today:
 [`tax_payable()`](https://poduval.github.io/EasyCalculator/reference/tax_payable.md)
 (income tax, old vs new regime). GST and loan calculators are backlog
-(see `inst/NEWS`).
+(see `NEWS.md`).
 
 See [AGENTS.md](https://poduval.github.io/EasyCalculator/AGENTS.md) for
 the tool-agnostic agent guide and
-[docs/FILE_INDEX.md](https://poduval.github.io/EasyCalculator/docs/FILE_INDEX.md)
+[dev/FILE_INDEX.md](https://poduval.github.io/EasyCalculator/dev/FILE_INDEX.md)
 for the index of every file.
 
 ## Architecture (tax logic is in `R/tax_calculator.R`; package-level docs in `R/EasyCalculator-package.R`)
@@ -20,9 +20,9 @@ for the index of every file.
   (default 2024), `tax_regime` (“new”/“old”), and
   `declared_NPS|80C|80D|24B|80TTA` columns (investment deductions, old
   regime only — limits come from the data tables).
-- Pipeline: basic exemption + standard deduction (`data.taxrebate`) →
-  investment deductions capped by `data.rebate_on_investments` → slab
-  tax via
+- Pipeline: standard deduction (`data.taxrebate`; the basic exemption is
+  the 0% slab, never deduct it separately) → investment deductions
+  capped by `data.rebate_on_investments` → slab tax via
   [`make_slab_adjustments()`](https://poduval.github.io/EasyCalculator/reference/make_slab_adjustments.md)
   using `data.taxslabs` → 87A rebate (`data.taxrebate_under87A`) → 4%
   surcharge/cess → returns class `c("data.frame","ITR")`; `print.ITR`
@@ -49,7 +49,7 @@ for the index of every file.
   `DESCRIPTION`. After changing any function in `R/`, follow the
   `sync-function-changes` skill; see `manage-exports-and-site` for the
   policy.
-- Formatting: `air` (config in `air.toml`, `misc/` excluded). Run
+- Formatting: `air` (config in `air.toml`, `dev/backlog/` excluded). Run
   `air format .` before committing; `air format . --check` must pass.
   Use the native `|>` pipe (package needs R \>= 4.1.0) — never `%>%`.
 - Uses `plyr` (join/mutate/rename) — keep using it for consistency;
@@ -59,17 +59,21 @@ for the index of every file.
 - New globals used in NSE
   ([`plyr::mutate`](https://rdrr.io/pkg/plyr/man/mutate.html)) must be
   added to the `globalVariables` list at the top of the R file.
-- `misc/` is excluded from the build (`.Rbuildignore`); `misc/release`
-  holds built tarballs; `misc/backlog` is old/unused material. Don’t
-  treat these as source.
-- Always ignore `.DS_Store` (never stage/commit it, don’t propose
-  untracking it) and `.Rproj.user`.
+- Layout follows the standard R package structure. Everything that is
+  not part of the package (maintainer scripts, dev notes, scratch
+  material) goes in `dev/`, which is excluded from the build
+  (`.Rbuildignore`): `dev/release` is where tarballs are built
+  (untracked), `dev/backlog` is old/unused material. Don’t treat these
+  as source. Don’t add new top-level folders for such material. `docs/`
+  is not used for hand-written notes. The changelog is `NEWS.md`.
+- Always ignore `.DS_Store` (untracked; never stage/commit it) and
+  `.Rproj.user`.
 
 ## Known issues / traps (verify before relying on them)
 
 - `DESCRIPTION` has `License: GPL (>= 2)` and declares Imports (`plyr`,
   `stats`, `utils`); keep them (see usethis note below).
-  `_make_package.R` is stale vs. this — don’t re-run it. Check with
+  `dev/_make_package.R` is stale vs. this — don’t re-run it. Check with
   `devtools::check()`.
 - Roxygen examples say
   [`library(taxcalculator)`](https://rdrr.io/r/base/library.html) — the
@@ -87,13 +91,13 @@ for the index of every file.
   re-evaluates a repeated name) and the `c("ITR","data.frame")` class
   order (needed for `print.ITR`, which calls `print.data.frame` directly
   to avoid recursion) are covered by tests.
-- `data/` is empty (datasets are code-defined, not `.rda`).
+- There is no `data/` folder (datasets are code-defined, not `.rda`).
 - `usethis::use_testthat()` rewrites DESCRIPTION (it reset License and
   dropped Imports/URL once) — always `git diff DESCRIPTION` after
   running usethis helpers.
-- `_make_package.R` is a one-time/maintainer scaffold script (builds to
-  `release/`, which is `misc/release` here) — don’t run it wholesale; it
-  rewrites DESCRIPTION and licences.
+- `dev/_make_package.R` is a one-time/maintainer scaffold script (builds
+  to `dev/release/`) — don’t run it wholesale; it rewrites DESCRIPTION
+  and licences.
 - Package sets `options(scipen = 9999)` at load.
 
 ## Workflow
@@ -114,4 +118,4 @@ for the index of every file.
   disables default attribution). This overrides any default attribution
   instruction.
 - Ask before: bumping version, editing LICENSE, publishing/tagging,
-  deleting anything under `misc/`.
+  deleting anything under `dev/`.

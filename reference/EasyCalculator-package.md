@@ -25,3 +25,7 @@ Useful links:
 
 **Maintainer**: Rakesh Poduval <poduval.rakesh@icloud.com> \[copyright
 holder\]
+
+Authors:
+
+- Rakesh Poduval <poduval.rakesh@icloud.com> \[copyright holder\]

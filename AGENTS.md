@@ -37,9 +37,10 @@ to main/master.
 2.  Keep dotted names for table columns, snake_case for output columns.
 3.  Edit roxygen, then run `document()`. Commit regenerated `man/` and
     `NAMESPACE`.
-4.  Don’t touch `misc/` (excluded from build;
-    archives/tarballs/spreadsheets), `LICENSE.md`, or run
-    `_make_package.R` wholesale.
+4.  Non-package material lives in `dev/` (excluded from build). Don’t
+    touch its archives (`dev/backlog`, `dev/developments`,
+    `dev/release`), `LICENSE.md`, or run `dev/_make_package.R`
+    wholesale.
 5.  Any new tax logic needs a test in `tests/testthat/` with
     hand-computed expected values.
 6.  Don’t invent tax law. Cite the Finance Act/Budget source for any new
@@ -71,12 +72,15 @@ to main/master.
 
 ## Docs
 
-- [docs/INDIAN_TAX_BACKGROUND.md](https://poduval.github.io/EasyCalculator/docs/INDIAN_TAX_BACKGROUND.md)
+- [dev/INDIAN_TAX_BACKGROUND.md](https://poduval.github.io/EasyCalculator/dev/INDIAN_TAX_BACKGROUND.md)
   — the tax rules implemented, with sources and known gaps. Read before
   touching slabs/limits.
+- [dev/docs/](https://poduval.github.io/EasyCalculator/dev/docs/README.md)
+  — concept notes for each calculator, built and planned. Read before
+  implementing or changing one.
 
 ## Index
 
 Every file is described in
-[docs/FILE_INDEX.md](https://poduval.github.io/EasyCalculator/docs/FILE_INDEX.md).
+[dev/FILE_INDEX.md](https://poduval.github.io/EasyCalculator/dev/FILE_INDEX.md).
 Update it when adding/removing files.
