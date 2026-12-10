@@ -8,7 +8,7 @@ metadata:
 
 # R package development
 
-> Vendored from [posit-dev/skills](https://github.com/posit-dev/skills) (MIT, see `../POSIT_SKILLS_LICENSE`). **Local overrides for EasyCalculator:** `CLAUDE.md` wins on conflicts. In particular: use `plyr` (not dplyr); the changelog is `inst/NEWS` (no `NEWS.md`); the pkgdown site is configured in `_pkgdown.yml` (output `pkgdown-site/`, deployed by `.github/workflows/pkgdown.yaml`) so `pkgdown::check_pkgdown()` applies; pkgdown only reads `NEWS.md`, so the `inst/NEWS` changelog gets no News page; `air format` is not set up, so skip it; keep existing code style rather than forcing `|>`; and `man/` + `NAMESPACE` are roxygen-generated, never hand-edited.
+> Vendored from [posit-dev/skills](https://github.com/posit-dev/skills) (MIT, see `../POSIT_SKILLS_LICENSE`). **Local overrides for EasyCalculator:** `CLAUDE.md` wins on conflicts. In particular: use `plyr` (not dplyr); the changelog is `NEWS.md`; the pkgdown site is configured in `_pkgdown.yml` (output `pkgdown-site/`, deployed by `.github/workflows/pkgdown.yaml`) so `pkgdown::check_pkgdown()` applies; `air format` is not set up, so skip it; keep existing code style rather than forcing `|>`; and `man/` + `NAMESPACE` are roxygen-generated, never hand-edited.
 
 ## Key commands
 
@@ -65,9 +65,9 @@ air format .
 - Always re-document the package after changing a roxygen2 comment.
 - Use `pkgdown::check_pkgdown()` to check that all topics are included in the reference index.
 
-## `inst/NEWS` (changelog)
+## `NEWS.md` (changelog)
 
-- Every user-facing change should be given a bullet in `inst/NEWS` (this project has no `NEWS.md`; do not create one). Do not add bullets for small documentation changes or internal refactorings.
+- Every user-facing change should be given a bullet in `NEWS.md` in `NEWS.md`. Do not add bullets for small documentation changes or internal refactorings.
 - Each bullet should briefly describe the change to the end user.
 - If the change is related to a function, put the name of the function early in the bullet.
 - If the bullet is related to a GitHub issue or pull request, reference it by number in parentheses before the final period: `(#123).`.

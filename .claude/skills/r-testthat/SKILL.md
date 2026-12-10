@@ -7,7 +7,7 @@ metadata:
 license: MIT
 ---
 
-> Vendored from [posit-dev/skills](https://github.com/posit-dev/skills) (MIT, see `../POSIT_SKILLS_LICENSE`). `CLAUDE.md` wins on conflicts (e.g. changelog is `inst/NEWS`, pkgdown site via `_pkgdown.yml`, plyr not dplyr).
+> Vendored from [posit-dev/skills](https://github.com/posit-dev/skills) (MIT, see `../POSIT_SKILLS_LICENSE`). `CLAUDE.md` wins on conflicts (e.g. changelog is `NEWS.md`, pkgdown site via `_pkgdown.yml`, plyr not dplyr).
 
 # Testing R Packages with testthat
 

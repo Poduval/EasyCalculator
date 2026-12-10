@@ -1,15 +1,11 @@
 ^.*\.Rproj$
 ^\.Rproj\.user$
-^_make_package.R$
-[.]Rproj$
 ^\.github$
 ^LICENSE\.md$
-^misc$
+^dev$
 ^\.claude$
 ^AGENTS\.md$
 ^CLAUDE\.md$
-^docs$
-^logo\.png$
 ^_pkgdown\.yml$
 ^pkgdown-site$
 ^pkgdown$

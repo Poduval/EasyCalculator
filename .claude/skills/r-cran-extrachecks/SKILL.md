@@ -8,7 +8,7 @@ metadata:
 license: MIT
 ---
 
-> Vendored from [posit-dev/skills](https://github.com/posit-dev/skills) (MIT, see `../POSIT_SKILLS_LICENSE`). `CLAUDE.md` wins on conflicts (e.g. changelog is `inst/NEWS`, pkgdown site via `_pkgdown.yml`, plyr not dplyr).
+> Vendored from [posit-dev/skills](https://github.com/posit-dev/skills) (MIT, see `../POSIT_SKILLS_LICENSE`). `CLAUDE.md` wins on conflicts (e.g. changelog is `NEWS.md`, pkgdown site via `_pkgdown.yml`, plyr not dplyr).
 
 # CRAN Extra Checks
 
@@ -27,7 +27,7 @@ Help R package developers prepare packages for CRAN submission by systematically
 
 Work through these items systematically:
 
-1. **Changelog**: this project uses `inst/NEWS` (not `NEWS.md`) — make sure it documents the release; do not run `usethis::use_news_md()`
+1. **Changelog**: this project uses `NEWS.md` — make sure it documents the release
 2. **Create cran-comments.md**: Run `usethis::use_cran_comments()` if not already present
 3. **Review README**:
    - Ensure it includes install instructions that will be valid when the package is accepted to CRAN (usually `install.packages("pkgname")`).
@@ -383,7 +383,7 @@ Work through these files systematically:
 - **README.Rmd** (if exists): Edit this file (NOT README.md), then run `devtools::build_readme()`
 - **README.md**: Review for install instructions, relative links, URLs. Only edit directly if no README.Rmd exists
 - **cran-comments.md**: Preemptive notes for reviewers
-- **inst/NEWS**: Version notes for this release
+- **NEWS.md**: Version notes for this release
 - **.Rbuildignore**: Files referenced in README
 
 ## Common Fix Patterns
@@ -431,7 +431,7 @@ calc_total <- function(x) sum(x)
 - `tools::toTitleCase()` - Format titles with proper capitalization
 - `urlchecker::url_check()` - Find problematic URLs
 - `urlchecker::url_update()` - Fix redirecting URLs
-- `usethis::use_news_md()` - Create NEWS.md (not used here; changelog is `inst/NEWS`)
+- `usethis::use_news_md()` - Create NEWS.md (already exists here)
 - `usethis::use_cran_comments()` - Create cran-comments.md
 - `devtools::build_readme()` - Re-render README.md from README.Rmd
 - `usethis::use_code_of_conduct()` - Add CoC without relative links
@@ -444,7 +444,7 @@ calc_total <- function(x) sum(x)
 Use this checklist to ensure nothing is missed before submission:
 
 ### Files and Structure
-- [ ] `inst/NEWS` exists and documents changes for this version
+- [ ] `NEWS.md` exists and documents changes for this version
 - [ ] `cran-comments.md` exists with submission notes
 - [ ] If README.Rmd exists, it was edited (not README.md) and `devtools::build_readme()` was run
 - [ ] README includes valid install instructions (`install.packages("pkgname")`)

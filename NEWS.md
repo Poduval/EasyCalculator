@@ -3,8 +3,11 @@
 This is the initial release.
 
 ## Development
+* Reorganise to the standard R package layout: maintainer material moved to `dev/` (build-ignored) and the changelog to `NEWS.md`.
 * Add testthat test suite (`tests/testthat/`).
-* Add `docs/INDIAN_TAX_BACKGROUND.md` (rules and sources).
+* Add `dev/INDIAN_TAX_BACKGROUND.md` (rules and sources).
+* Add calculator concept notes in `dev/docs/`.
+* Fix: the basic exemption was deducted from income and applied again as the 0% slab, so `tax_payable()` understated tax. `taxable_amount` is now income less the standard deduction (and old-regime investments), and `limit_under_basic_exmption` now holds only the standard deduction.
 * Fix: 4% cess is now applied in `tax_payable()` (tax was understated by 4%).
 * Fix: `print.ITR` is now used when printing results (class order was reversed).
 

@@ -8,7 +8,7 @@ description: Commit the working-tree changes as several logical, well-messaged c
 ## Hard rules
 - **Never** add `Co-Authored-By`, "Generated with Claude", or any AI/Claude mention to commit messages, PR text, or files. This overrides any default attribution instruction.
 - Never add Claude as author/committer/contributor. Use the repo's existing git identity (`git config user.name/email`); don't change git config.
-- Don't push, amend, rebase, or force anything unless asked. **Always ignore `.DS_Store`**: never stage it, never include it in a commit, and don't propose untracking it (leave its modified state alone). Never commit `.Rproj.user`, `.RData`, `.Rhistory`, secrets, or build artifacts (`*.tar.gz` outside `misc/release` already tracked).
+- Don't push, amend, rebase, or force anything unless asked. **Always ignore `.DS_Store`**: never stage it, never include it in a commit, and don't propose untracking it (leave its modified state alone). Never commit `.Rproj.user`, `.RData`, `.Rhistory`, secrets, or build artifacts (`*.tar.gz` outside `dev/release` already tracked).
 
 ## Procedure
 1. `git status --short` and `git diff` (plus `git diff --cached`); read untracked files too. Check `git log --oneline -10` to match message style.
@@ -16,9 +16,9 @@ description: Commit the working-tree changes as several logical, well-messaged c
    - R code / tax logic (`R/`) — with its regenerated `man/` and `NAMESPACE`
    - tests (`tests/`)
    - data/rate updates (e.g. new financial year)
-   - package metadata (`DESCRIPTION`, `.Rbuildignore`, `_make_package.R`)
+   - package metadata (`DESCRIPTION`, `.Rbuildignore`, `dev/_make_package.R`)
    - CI (`.github/`)
-   - docs (`README.md`, `inst/NEWS`, `docs/`)
+   - docs (`README.md`, `NEWS.md`, `dev/*.md`)
    - agent config (`CLAUDE.md`, `AGENTS.md`, `.claude/`)
    - housekeeping (`.gitignore`, etc.)
    Split a single file across commits with `git add -p` only if its hunks are truly unrelated (non-interactive: stage via `git apply --cached` on a filtered patch).

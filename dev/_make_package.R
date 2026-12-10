@@ -1,10 +1,13 @@
+# Maintainer scaffold script. Reference only: do not run it wholesale.
+# Paths are relative to the package root.
+
 # Initialize ====
 library(usethis)
 library(devtools)
 
 # Files to be ignored for packaging ====
 
-use_build_ignore(c("^_make_package.R$", "[.]Rproj$", "^misc$"), escape = FALSE)
+use_build_ignore(c("^dev$", "[.]Rproj$"), escape = FALSE)
 
 # Update description file ====
 use_description(
@@ -34,7 +37,7 @@ use_github_links() # use this if this project is on github
 # save(data.temp, file = "EasyCalculators/data/data.RData")
 
 # Documentation ====
-use_logo("logo.png")
+use_logo("dev/logo.png")
 # use_vignette()
 
 # Tests ====
@@ -51,10 +54,10 @@ document()
 # test()
 # build_vignettes()
 check(manual = FALSE, cran = FALSE, quiet = FALSE)
-build(quiet = FALSE, binary = FALSE, path = "release/")
+build(quiet = FALSE, binary = FALSE, path = "dev/release/")
 install()
 
-# install.packages("release/EasyCalculator_0.0.1.tar.gz", repos = NULL)
+# install.packages("dev/release/EasyCalculator_0.0.1.tar.gz", repos = NULL)
 # devtools::install_github("Poduval/EasyCalculator")
 
 if (FALSE) {
