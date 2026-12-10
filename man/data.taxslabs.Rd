@@ -4,7 +4,7 @@
 \alias{data.taxslabs}
 \title{tax slabs for both old and new regime}
 \format{
-data.taxslabs: A data frame (10, 7):
+data.taxslabs: A data frame (42, 7):
 \describe{
 \item{slab.id}{slab identification number}
 \item{slab.min}{slab minimum amount}

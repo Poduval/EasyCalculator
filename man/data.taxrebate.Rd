@@ -5,7 +5,7 @@
 \alias{data.taxrebate_under87A}
 \title{tax rebates}
 \format{
-data.taxrebate: A data frame (11, 6):
+data.taxrebate: A data frame (8, 6):
 \describe{
 \item{rebate.id}{rebate identification number}
 \item{rebate.code}{rebate code/short name}
@@ -15,13 +15,15 @@ data.taxrebate: A data frame (11, 6):
 \item{rebate.info}{comments or additional information}
 }
 
-data.taxrebate: A data frame (11, 6):
+data.taxrebate_under87A: A data frame (8, 8):
 \describe{
 \item{rebate.id}{rebate identification number}
 \item{rebate.code}{rebate code/short name}
 \item{rebate.limit}{maximum rebate}
+\item{income.limit}{highest taxable income eligible for the rebate}
+\item{marginal.relief}{whether relief applies just above \code{income.limit}}
 \item{tax_regime}{old or new regime}
-\item{financial_year}{financial year}
+\item{financial_year}{year the financial year starts in}
 \item{rebate.info}{comments or additional information}
 }
 }

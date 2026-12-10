@@ -8,20 +8,21 @@
 \usage{
 tax_payable(x, ...)
 
-\method{tax_payable}{default}(annual_income, financial_year = 2024, tax_regime = "new")
+\method{tax_payable}{default}(x, financial_year = 2026, tax_regime = "new", ...)
 
-\method{tax_payable}{data.frame}(x)
+\method{tax_payable}{data.frame}(x, ...)
 }
 \arguments{
-\item{x}{annual income}
+\item{x}{annual income (numeric vector), or a data frame with the columns
+\code{id} and \code{annual_income}}
 
 \item{...}{additional parameters}
 
-\item{annual_income}{annual income}
+\item{financial_year}{financial year for which tax needs to be calculated,
+given as the year it starts in: 2026 means FY 2026-27. Available: 2023 to
+2026.}
 
-\item{financial_year}{financial year}
-
-\item{tax_regime}{tax regime, old or new}
+\item{tax_regime}{new or old}
 }
 \description{
 Income tax calculator. Returns the tax amount payable under the
