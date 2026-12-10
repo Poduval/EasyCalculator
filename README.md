@@ -6,44 +6,54 @@
 
 ### 🇮🇳 Simple, transparent financial calculators for India — built in R
 
-A growing toolbox of financial calculators — **income tax** today, with **GST** and **loan** calculators on the way — each usable for one person or a whole portfolio in a single line of R.
+Money maths made easy. Work out **income tax** and **GST** today, with a **loan** calculator coming later. One line of R works for one person or for hundreds.
 
 <p>
   <a href="https://poduval.github.io/EasyCalculator/"><img src="https://img.shields.io/badge/docs-pkgdown-blue?logo=readthedocs&logoColor=white" alt="Documentation site" /></a>
   <a href="https://github.com/Poduval/EasyCalculator/actions/workflows/check-standard.yaml"><img src="https://github.com/Poduval/EasyCalculator/actions/workflows/check-standard.yaml/badge.svg" alt="R-CMD-check" /></a>
   <img src="https://img.shields.io/badge/version-0.0.1-blue?logo=semanticweb&logoColor=white" alt="Version 0.0.1" />
   <img src="https://img.shields.io/badge/R-%E2%89%A5%204.1.0-276DC3?logo=r&logoColor=white" alt="R >= 4.1.0" />
-  <img src="https://img.shields.io/badge/license-GPL--2-green?logo=gnu&logoColor=white" alt="License GPL-2" />
+  <img src="https://img.shields.io/badge/license-GPL%20%28%E2%89%A5%202%29-green?logo=gnu&logoColor=white" alt="License GPL (>= 2)" />
   <img src="https://img.shields.io/badge/status-early%20development-orange" alt="Status: early development" />
   <img src="https://img.shields.io/badge/PRs-welcome-brightgreen" alt="PRs welcome" />
 </p>
 
-[📦 Install](#-installation) ·
-[🚀 Quick start](#-quick-start) ·
-[🧰 Calculators](#-calculators) ·
-[🧮 Tax calculator](#-tax-calculator) ·
-[🗺️ Roadmap](#%EF%B8%8F-roadmap) ·
-[🤝 Contributing](#-contributing)
-
 </div>
 
 > [!WARNING]
-> ### 🚧 Under review — major improvements on the way
-> EasyCalculator is currently **under active review**, and significant improvements are being worked on. 🛠️
-> In the meantime you may run into bugs, rough edges or results that don't match the official rules.
-> **Please pardon any problems you find at this stage** 🙏 — and if you spot one, [opening an issue](https://github.com/Poduval/EasyCalculator/issues) would be a big help. Thank you for your patience and support! 💙
+> **🚧 Work in progress.** EasyCalculator is still being reviewed and improved. Some results may not match the official rules yet. Sorry for any trouble 🙏 If you spot a problem, please [open an issue](https://github.com/Poduval/EasyCalculator/issues).
+
+## 📑 Table of contents
+
+- [✨ Why EasyCalculator?](#-why-easycalculator)
+- [🧰 Calculators](#-calculators)
+- [📦 Installation](#-installation)
+- [🚀 Quick start](#-quick-start)
+- [🧮 Tax calculator](#-tax-calculator)
+  - [📥 What you give](#-what-you-give)
+  - [📤 What you get back](#-what-you-get-back)
+  - [🔄 How it works](#-how-it-works)
+  - [📊 New or old regime?](#-new-or-old-regime)
+  - [📈 Tax slabs](#-tax-slabs)
+  - [🔖 Deduction limits](#-deduction-limits)
+- [🧾 GST calculator](#-gst-calculator)
+- [🧭 Roadmap](#-roadmap)
+- [🔔 Good to know](#-good-to-know)
+- [📚 Learn more](#-learn-more)
+- [🤝 Contributing](#-contributing)
+- [📄 License](#-license)
 
 ---
 
 ## ✨ Why EasyCalculator?
 
-| | Feature | What you get |
+| | Feature | What it means for you |
 |---|---|---|
-| 🧰 | **Many calculators, one package** | Income tax today; GST and loan calculators planned — all sharing one consistent style. |
-| ⚡ | **One-liner** | `tax_payable(1150000)` — done. |
-| 👥 | **Bulk-ready** | Pass a data frame of hundreds of people and get one tidy result back. |
-| 📊 | **Data-driven rules** | Rates, slabs and limits live in plain data tables, not buried in code — easy to audit and update. |
-| 🔍 | **Transparent output** | A step-by-step breakdown, not just a final number. |
+| 🧰 | **One package, many calculators** | They all work in the same way. |
+| ⚡ | **One line of code** | `tax_payable(1150000)` and you are done. |
+| 👥 | **Many people at once** | Give it a table of people, get one table back. |
+| 📊 | **Rules kept in tables** | Rates and limits are easy to check and update. |
+| 🔍 | **Shows the working** | You see each step, not only the final number. |
 
 ---
 
@@ -52,10 +62,10 @@ A growing toolbox of financial calculators — **income tax** today, with **GST*
 | Calculator | Function | Status |
 |---|---|:---:|
 | 🧮 Income tax (old vs new regime) | `tax_payable()` | ✅ Available |
-| 🧾 GST | `gst_calculator()` | 🗓️ Planned |
+| 🧾 GST | `gst_calculator()` | ✅ Available |
 | 🏦 Loan scheduler | `loan_schedular()` | 🗓️ Planned |
 
-Every calculator is documented on the [reference page](https://poduval.github.io/EasyCalculator/reference/index.html) of the package website.
+Each calculator is explained on the [reference page](https://poduval.github.io/EasyCalculator/reference/index.html) of the package website.
 
 ---
 
@@ -76,12 +86,12 @@ library(EasyCalculator)
 
 ## 🚀 Quick start
 
-The examples below use the income tax calculator, the first one available.
+These examples use the income tax calculator. All amounts are in rupees (₹) per year.
 
 ### 👤 A single taxpayer
 
 ```r
-# New regime (default), financial year 2024
+# New regime (default), FY 2026-27 (default)
 tax_payable(1150000)
 
 # Old regime
@@ -99,7 +109,7 @@ people <- data.frame(
 tax_payable(people)
 ```
 
-### 💼 With investment deductions (old regime)
+### 💼 With investments (old regime)
 
 ```r
 person <- data.frame(
@@ -118,53 +128,105 @@ tax_payable(person)
 
 ## 🧮 Tax calculator
 
-`tax_payable()` computes Indian income tax under the **Old** and **New** regimes. It handles the standard deduction, investment deductions (NPS, 80C, 80D, 24B, 80TTA — capped at statutory limits, old regime), Section 87A rebate and 4% surcharge/cess.
+`tax_payable()` works out Indian income tax under the **Old** and **New** regimes. A **regime** is simply a set of tax rules, and you can choose either one.
 
-### 🔧 Inputs
+### 📥 What you give
 
-| Column | Required | Description |
+| Column | Needed? | What it is |
 |---|:---:|---|
-| `id` | ✅ | Identifier for each taxpayer |
-| `annual_income` | ✅ | Gross annual income (₹) |
-| `financial_year` | ➖ | Defaults to `2024` |
+| `id` | ✅ | A number or name for each person |
+| `annual_income` | ✅ | Total yearly income (₹) |
+| `financial_year` | ➖ | Year the financial year starts: `2023` to `2026` (default) |
 | `tax_regime` | ➖ | `"new"` (default) or `"old"` |
-| `declared_NPS` `declared_80C` `declared_80D` `declared_24B` `declared_80TTA` | ➖ | Declared investments / deductions (old regime only) |
+| `declared_NPS` `declared_80C` `declared_80D` `declared_24B` `declared_80TTA` | ➖ | Your investments and expenses that save tax (old regime only) |
 
-### 📤 Output
+### 📤 What you get back
 
-A data frame of class `ITR` with a readable `print()` method and full detail underneath:
+A table with a short, readable print-out. The full details are in these columns:
 
-| Column | Meaning |
+| Column | What it means |
 |---|---|
-| 💰 `annual_income` | Income you supplied |
-| 🧾 `taxable_amount` | Income after exemptions and deductions |
-| 📉 `rebate_under_investments` | Deductions allowed after applying limits |
-| 🧮 `tax_from_income_slab` | Tax computed from the slabs |
-| 🎁 `rebate_under_87A` | Section 87A rebate applied |
-| 🏛️ `tax_surcharge` | 4% surcharge / cess |
-| ✅ `tax_value` | The tax you owe |
+| 💰 `annual_income` | The income you gave |
+| 🧾 `taxable_amount` | Income that is actually taxed |
+| 📉 `rebate_under_investments` | Investment deductions allowed, after limits |
+| 🧮 `tax_from_income_slab` | Tax worked out from the slabs |
+| 🎁 `rebate_under_87A` | Tax waived under Section 87A |
+| 🏔️ `surcharge` | Extra tax (₹) on income above ₹50 lakh |
+| 🏛️ `tax_surcharge` | The 4% cess rate (an extra charge on tax) |
+| ✅ `tax_value` | **The tax you pay** |
 
-### 📈 FY 2024 slabs
+### 🔄 How it works
 
-<table>
-<tr>
-<th>🆕 New regime</th>
-<th>🕰️ Old regime</th>
-</tr>
-<tr>
-<td>
+```mermaid
+flowchart LR
+    A["👤 Income &<br/>declarations"] --> B["🧾 Standard<br/>deduction"]
+    B --> C["💼 Investment deductions<br/>(capped, old regime)"]
+    C --> D["📊 Slab tax"]
+    D --> E["🎁 Section 87A<br/>rebate"]
+    E --> F["🏛️ Surcharge<br/>+ 4% cess"]
+    F --> G["✅ Tax payable"]
 
-| Income (₹) | Rate |
-|---|---:|
-| 0 – 3,00,000 | 0% |
-| 3,00,000 – 6,00,000 | 5% |
-| 6,00,000 – 9,00,000 | 10% |
-| 9,00,000 – 12,00,000 | 15% |
-| 12,00,000 – 15,00,000 | 20% |
-| Above 15,00,000 | 30% |
+    classDef input fill:#E3F2FD,stroke:#1E88E5,color:#0D47A1;
+    classDef step fill:#FFF8E1,stroke:#FB8C00,color:#E65100;
+    classDef out fill:#E8F5E9,stroke:#43A047,color:#1B5E20;
+    class A input;
+    class B,C,D,E,F step;
+    class G out;
+```
+| Word | Simple meaning |
+|---|---|
+| **Standard deduction** | A fixed amount taken off your income before tax |
+| **Slab** | A band of income with its own tax rate |
+| **87A rebate** | Tax waived if your taxable income is under a limit |
+| **Surcharge** | Extra tax when taxable income is above ₹50 lakh |
+| **Cess** | An extra 4% charged on the tax and surcharge |
 
-</td>
-<td>
+**🔧 For developers:** this is how the code fits together. New calculators follow the same pattern.
+
+```mermaid
+flowchart TB
+    G["tax_payable(x, ...)<br/><i>S3 generic</i>"] --> N["tax_payable.default<br/><i>numeric vector</i>"]
+    G --> DF["tax_payable.data.frame<br/><i>the engine</i>"]
+    N -->|builds a data frame| DF
+    DF --> T[("📚 data.* tables<br/>slabs · rebates · limits")]
+    DF --> P["print.ITR<br/><i>friendly summary</i>"]
+```
+
+> 🧠 **Rules are data, not code.** Slabs, rebates and limits sit in tables, listed by regime and year. A new Budget mostly means adding new rows.
+
+### 📊 New or old regime?
+
+<img src="man/figures/regime-comparison.png" alt="Line chart of tax by income for FY 2026-27. The old regime with no investments costs more than the new regime at higher incomes." width="100%" />
+
+This chart assumes **no investments** under the old regime. Your investments lower the old regime tax, so check both with your own numbers:
+
+| Yearly income (₹) | New regime tax (₹) | Old regime tax, no investments (₹) |
+|---:|---:|---:|
+| 8,00,000 | 0 | 65,000 |
+| 12,00,000 | 0 | 1,63,800 |
+| 15,00,000 | 97,500 | 2,57,400 |
+| 20,00,000 | 1,92,400 | 4,13,400 |
+| 30,00,000 | 4,75,800 | 7,25,400 |
+
+### 📈 Tax slabs
+
+Each rate applies only to the income inside its band. `2026` means FY 2026-27 (April 2026 to March 2027).
+
+**New regime**
+
+| Rate | `2023` | `2024` | `2025`, `2026` |
+|---:|---|---|---|
+| 0% | up to 3,00,000 | up to 3,00,000 | up to 4,00,000 |
+| 5% | 3–6 lakh | 3–7 lakh | 4–8 lakh |
+| 10% | 6–9 lakh | 7–10 lakh | 8–12 lakh |
+| 15% | 9–12 lakh | 10–12 lakh | 12–16 lakh |
+| 20% | 12–15 lakh | 12–15 lakh | 16–20 lakh |
+| 25% | none | none | 20–24 lakh |
+| 30% | above 15 lakh | above 15 lakh | above 24 lakh |
+| Standard deduction | 50,000 | 75,000 | 75,000 |
+| 87A rebate (taxable income limit) | 25,000 (7 lakh) | 25,000 (7 lakh) | 60,000 (12 lakh) |
+
+**Old regime** (below 60 years, unchanged from `2023` to `2026`)
 
 | Income (₹) | Rate |
 |---|---:|
@@ -173,11 +235,11 @@ A data frame of class `ITR` with a readable `print()` method and full detail und
 | 5,00,000 – 10,00,000 | 20% |
 | Above 10,00,000 | 30% |
 
-</td>
-</tr>
-</table>
+Standard deduction ₹50,000; 87A rebate up to ₹12,500 for taxable income up to ₹5 lakh.
 
-### 🏷️ Deduction limits (old regime, FY 2024)
+### 🔖 Deduction limits
+
+These apply to the **old regime** only.
 
 | Section | Covers | Limit (₹) |
 |:---:|---|---:|
@@ -189,74 +251,80 @@ A data frame of class `ITR` with a readable `print()` method and full detail und
 
 ---
 
-### ⚙️ How it works
+## 🧾 GST calculator
 
-```mermaid
-flowchart LR
-    A["👤 Income &<br/>declarations"] --> B["🧾 Standard<br/>deduction"]
-    B --> C["💼 Investment deductions<br/>(capped, old regime)"]
-    C --> D["📊 Slab tax"]
-    D --> E["🎁 Section 87A<br/>rebate"]
-    E --> F["🏛️ 4% surcharge<br/>/ cess"]
-    F --> G["✅ Tax payable"]
+`gst_calculator()` adds GST to a price, or takes it out of a price that already includes it. You give the rate, because the legal rate depends on the HSN or SAC code of the item.
 
-    classDef input fill:#E3F2FD,stroke:#1E88E5,color:#0D47A1;
-    classDef step fill:#FFF8E1,stroke:#FB8C00,color:#E65100;
-    classDef out fill:#E8F5E9,stroke:#43A047,color:#1B5E20;
-    class A input;
-    class B,C,D,E,F step;
-    class G out;
+```r
+# Add 18% within a state: CGST 900 + SGST 900, total 11800
+gst_calculator(10000, rate = 18)
+
+# Price already includes GST, sale between states
+gst_calculator(11800, rate = 18, inclusive = TRUE, supply_type = "inter")
+
+# Many bills at once
+bills <- data.frame(id = 1:2, amount = c(10000, 1000), rate = c(18, 5))
+gst_calculator(bills)
 ```
 
-The tax calculator is deliberately small and layered (new calculators follow the same generic → method → data-table pattern):
+| Input | Required | Default | Meaning |
+|---|:---:|---|---|
+| `id` | ✅ (table input) | | Identifier for each bill |
+| `amount` | ✅ | | Price in rupees |
+| `rate` | ✅ | | GST rate in percent |
+| `inclusive` | | `FALSE` | Does the price already include GST? |
+| `supply_type` | | `"intra"` | `"intra"` (CGST + SGST) or `"inter"` (IGST) |
+| `invoice_date` | | today | A rate not in force on this date gives a warning |
 
-```mermaid
-flowchart TB
-    G["tax_payable(x, ...)<br/><i>S3 generic</i>"] --> N["tax_payable.default<br/><i>numeric vector</i>"]
-    G --> DF["tax_payable.data.frame<br/><i>the engine</i>"]
-    N -->|builds a data frame| DF
-    DF --> T[("📚 data.* tables<br/>slabs · rebates · limits")]
-    DF --> P["print.ITR<br/><i>friendly summary</i>"]
-```
-
-> 🧠 **Rules are data, not code.** Every slab, exemption and limit is stored in a table keyed by `tax_regime` and `financial_year`, so supporting a new Budget is mostly a matter of adding rows.
+Set `round_tax = TRUE` to round each tax to the nearest rupee. For a Union Territory without a legislature, read `sgst` as UTGST.
 
 ---
 
-## 🗺️ Roadmap
+## 🧭 Roadmap
 
 ```mermaid
 timeline
     title EasyCalculator journey
-    section Released
-        v0.0.1 : 🧮 Income tax calculator
+    section Done
+        v0.0.1 : 🧮 Income tax calculator : 🧾 GST calculator
     section Planned
-        Calculators : 🧾 GST calculator : 🏦 Loan scheduler
-        Insights : 📊 summary & plot methods : 📘 Vignettes & cheat sheet
-        Apps : 🖥️ Embedded Shiny app : 🔗 Links to official references
+        Calculators : 🏦 Loan scheduler
+        Insights : 📊 Summary and charts : 📘 Guides and cheat sheet
+        Apps : 💻 Shiny web app : 🔗 Links to official rules
 ```
 
-- [x] 🧮 Income tax calculator — `tax_payable()`
-- [ ] 🧾 GST calculator — `gst_calculator()`
-- [ ] 🏦 Loan scheduler — `loan_schedular()`
+- [x] 🧮 Income tax calculator, `tax_payable()`
+- [x] 📅 Rules for FY 2023-24 to FY 2026-27
+- [x] 🧾 GST calculator, `gst_calculator()`
+- [ ] 🏦 Loan scheduler, `loan_schedular()`
 - [ ] 📊 `summary()` and `plot()` methods
-- [ ] 📘 Vignettes (examples and concepts) and a cheat sheet
-- [ ] 🖥️ Embedded Shiny app
-- [ ] 📅 Additional financial years
+- [ ] 📘 Vignettes (guides with examples) and a cheat sheet
+- [ ] 💻 Shiny web app inside the package
 
 ---
 
-## ⚠️ Good to know
+## 🔔 Good to know
 
-- 📅 For the tax calculator, only **FY 2024** rules are included today. Unknown years fall back to 2024 in data-frame input.
-- 🚧 The package is **under review**; expect changes and improvements, and please report any issues you find.
-- 🧑‍⚖️ This package is an aid for estimation and learning — **not** professional tax advice. Always verify against the official Income Tax Department rules or consult a qualified tax professional.
+- 📅 Rules cover **FY 2023-24 to FY 2026-27**. In table input, an unknown year is treated as 2026 and you get a warning.
+- 🧓 **Not covered yet:** senior citizen slabs and income taxed at special rates (such as capital gains).
+- 🧑‍⚖️ Results are estimates for learning. They are **not** professional tax advice. Please check the Income Tax Department rules or ask a tax expert.
+
+---
+
+## 📚 Learn more
+
+| I want to… | Read this |
+|---|---|
+| 🧾 Understand the tax rules used here | [Tax background](https://github.com/Poduval/EasyCalculator/blob/main/dev/INDIAN_TAX_BACKGROUND.md) |
+| 💡 Read the idea behind each calculator | [Concept notes](https://github.com/Poduval/EasyCalculator/blob/main/dev/docs/README.md) |
+| 🆕 See what changed | [Change log](https://github.com/Poduval/EasyCalculator/blob/main/NEWS.md) |
+| 🗂️ Find a file in the project | [File index](https://github.com/Poduval/EasyCalculator/blob/main/dev/FILE_INDEX.md) |
 
 ---
 
 ## 🤝 Contributing
 
-Contributions, issues and ideas are welcome! 🙌
+Ideas, bug reports and code are all welcome! 🙌
 
 1. 🍴 Fork the repo and create a feature branch
 2. 🛠️ Make your change (edit roxygen comments in `R/`, then run `devtools::document()`)
@@ -267,7 +335,7 @@ Contributions, issues and ideas are welcome! 🙌
 
 ## 📄 License
 
-Released under the **GPL-2** license. See [LICENSE.md](LICENSE.md).
+Released under the **GPL (version 2 or later)** license. See [LICENSE.md](LICENSE.md).
 
 <div align="center">
 

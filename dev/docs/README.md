@@ -1,30 +1,45 @@
-# Calculator concept notes
+# 💡 Calculator concept notes
 
-What each EasyCalculator calculator computes, the rules behind it, and where those rules come from.
+What each calculator works out, the rules behind it, and where the rules come from.
+
+**📑 Contents:** [The notes](#-the-notes) · [How the calculators fit](#-how-the-calculators-fit) · [Source labels](#-how-sources-are-labelled) · [Shared rules](#-rules-for-every-calculator)
+
+## 📚 The notes
 
 | Calculator | Status | Concept note |
 |---|---|---|
-| Income tax, `tax_payable()` | Implemented (one data year) | [income-tax.md](income-tax.md) |
-| GST, `gst_calculator()` | Planned | [gst.md](gst.md) |
-| Loan scheduler, `loan_schedular()` | Planned | [loan.md](loan.md) |
-| Other candidates | Ideas | [future-calculators.md](future-calculators.md) |
+| 🧮 Income tax, `tax_payable()` | ✅ Ready (FY 2023-24 to 2026-27) | [income-tax.md](income-tax.md) |
+| 🧾 GST, `gst_calculator()` | ✅ Ready (add and extract) | [gst.md](gst.md) |
+| 🏦 Loan scheduler, `loan_schedular()` | 🗓️ Planned | [loan.md](loan.md) |
+| 🌱 Other ideas | 💭 Ideas | [future-calculators.md](future-calculators.md) |
 
-## How sources are labelled
+## 🧭 How the calculators fit
+
+```mermaid
+flowchart LR
+    P["📦 EasyCalculator"] --> T["🧮 Income tax<br/>ready"]
+    P --> G["🧾 GST<br/>ready"]
+    P -.-> L["🏦 Loan<br/>planned"]
+    P -.-> O["🌱 SIP, HRA, gratuity...<br/>ideas"]
+    L -.->|home-loan interest| T
+```
+
+## 🔖 How sources are labelled
 
 Rules were researched on **10 December 2026**. Each figure carries one of these labels:
 
 | Label | Meaning |
 |---|---|
-| **Official** | Read on a government, regulator or GST Council page or PDF. |
-| **Secondary** | Taken from a professional or news explainer. Confirm against the Act or notification before coding it. |
-| **Unverified** | General knowledge, not checked against a source in this research. Do not code it without checking. |
+| 🟢 **Official** | Read on a government, regulator or GST Council page or PDF. |
+| 🟡 **Secondary** | Taken from a professional or news explainer. Confirm against the Act or notification before coding it. |
+| 🔴 **Unverified** | General knowledge, not checked against a source in this research. Do not code it without checking. |
 
-Several official sites (PIB, incometaxindia.gov.in, India Code, labour.gov.in, NSI) could not be opened by the research tools, which is why some items rest on secondary sources.
+The research tools could not open some official sites (PIB, incometaxindia.gov.in, India Code, labour.gov.in, NSI). That is why some items rest on secondary sources.
 
-## Conventions for every calculator
+## 📏 Rules for every calculator
 
-- Rules are data, keyed by the period they apply to, not branches in code.
+- Keep rules in data tables, listed by the period they apply to, not as `if` branches in code.
 - Record the effective date and source with each rate or limit.
-- Rates change by notification, often mid-year. Key GST and small-savings data by effective date, not only by financial year.
-- Only the calculator function is exported. See the `add-calculator` skill.
+- Rates change by notification, often mid-year. List GST and small-savings data by effective date, not only by financial year.
+- Make only the calculator function public. See the `add-calculator` skill.
 - These are estimates, not tax, legal or investment advice.

@@ -1,56 +1,80 @@
-# File index
+# 🗂️ File index
 
 Every tracked file (and notable untracked ones) in the repo. Keep up to date.
 
 The repo follows the standard R package layout. Anything that is not part of the package goes in `dev/`.
 
-## Root
+**📑 Contents:** [Map](#-map) · [Root](#-root) · [R](#-r) · [man](#-man-generated--do-not-edit) · [tests](#-tests) · [pkgdown](#-pkgdown) · [.github](#-github) · [skills](#-claudeskills) · [dev](#-dev-build-ignored-not-part-of-the-package)
+
+## 🧭 Map
+
+```mermaid
+flowchart LR
+    repo["📦 EasyCalculator"] --> R["🧮 R/<br/>the code"]
+    repo --> man["📖 man/<br/>help pages"]
+    repo --> tests["🧪 tests/"]
+    repo --> dev["🔧 dev/<br/>notes and scripts"]
+    R -->|roxygen| man
+    tests -->|check| R
+    dev -->|make_figures.R draws the chart| man
+    man --> web["🌐 website"]
+```
+
+## 🌳 Root
 | File | Purpose |
 |---|---|
-| `DESCRIPTION` | Package metadata (EasyCalculator 0.0.1, deps R >= 4.1.0, roxygen 7.3.2). License GPL (>= 2); Imports plyr/stats/utils; Suggests testthat (3e); URL/BugReports set. |
-| `NAMESPACE` | Roxygen-generated: S3 methods (`print.ITR`, `tax_payable.*`), export (`tax_payable` only), `import(plyr)`, stats imports. |
+| `DESCRIPTION` | Package metadata (EasyCalculator 0.0.1, deps R >= 4.1.0, roxygen2 8.1.1). License GPL (>= 2); Imports plyr/stats/utils; Suggests testthat (3e); URL/BugReports set. |
+| `NAMESPACE` | Roxygen-generated: S3 methods (`print.ITR`, `print.GST`, `tax_payable.*`, `gst_calculator.*`), exports (`tax_payable`, `gst_calculator`), `import(plyr)`, stats imports. |
 | `EasyCalculator.Rproj` | RStudio project file (build-ignored). |
 | `.Rbuildignore` | Excludes Rproj, `.Rproj.user`, `.github`, `LICENSE.md`, `dev`, `.claude`, `AGENTS.md`, `CLAUDE.md`, `_pkgdown.yml`, `pkgdown`, `pkgdown-site`, `air.toml`, `.DS_Store`. |
 | `.gitignore` | Ignores `.Rproj.user`, `.Rhistory`, `.RData`, `.Ruserdata`, `.Renviron`, `.DS_Store`, `Rplots.pdf`, `pkgdown-site`, `*.Rcheck/`, root-level `*.tar.gz` and `dev/release/`. |
-| `README.md` | Short overview, install via `devtools::install_github("Poduval/EasyCalculator")`, calculators overview table, usage guide, tax slab tables, roadmap, "under review" notice. |
+| `README.md` | Overview with contents, chart and diagrams, install via `devtools::install_github("Poduval/EasyCalculator")`, calculators overview table, usage guide, tax slab tables, roadmap, "under review" notice. |
 | `LICENSE.md` | GPL licence text. |
-| `NEWS.md` | Changelog: 0.0.1 initial release + backlog (GST, loan scheduler, summary/plot methods, vignettes, shiny app). |
+| `NEWS.md` | Changelog: 0.0.1 initial release + backlog (loan scheduler, summary/plot methods, vignettes, shiny app). |
 | `_pkgdown.yml` | pkgdown site configuration (output `pkgdown-site/`, untracked). |
 | `air.toml` | Formatter config (`dev/backlog` excluded). |
 | `.DS_Store` | macOS junk; always ignore (never stage). |
 | `CLAUDE.md` / `AGENTS.md` | Agent instructions (this guidance set). |
 
-## R/
+## 🧮 R/
 | File | Purpose |
 |---|---|
 | `R/EasyCalculator-package.R` | Package-level roxygen (`"_PACKAGE"`): overview of all calculators; generates `man/EasyCalculator-package.Rd`. Update when a calculator is added. |
-| `R/tax_calculator.R` | Entire package code: `globalVariables`, `options(scipen)`, generic `tax_payable`, methods `.default` and `.data.frame` (engine), helper `make_slab_adjustments`, `print.ITR`, and datasets `data.taxrebate`, `data.rebate_on_investments`, `data.taxrebate_under87A`, `data.taxslabs` (FY 2024, old + new regime). |
+| `R/gst_calculator.R` | GST calculator: generic `gst_calculator`, `.default` and `.data.frame` methods, input helpers, `print.GST` and the `data.gstrates` table. |
+| `R/tax_calculator.R` | Income tax code: `globalVariables`, `options(scipen)`, generic `tax_payable`, methods `.default` and `.data.frame` (engine), helpers `make_slab_adjustments` and `make_surcharge`, `print.ITR`, and datasets `data.taxrebate`, `data.rebate_on_investments`, `data.taxrebate_under87A`, `data.taxslabs`, `data.surcharge` (FY 2023-24 to 2026-27, old + new regime). |
 
-## man/ (generated — do not edit)
+## 📖 man/ (generated — do not edit)
 | File | Purpose |
 |---|---|
 | `man/EasyCalculator-package.Rd` | Package overview help page (`?EasyCalculator`). |
+| `man/gst_calculator.Rd` | Docs for the GST calculator and its methods. |
+| `man/print.GST.Rd` | Docs for the GST print method (internal). |
+| `man/data.gstrates.Rd` | Docs for the GST rate table (internal). |
 | `man/tax_payable.Rd` | Docs for the generic and its two methods. |
 | `man/make_slab_adjustments.Rd` | Docs for the slab helper (internal, hidden from pkgdown). |
 | `man/print.ITR.Rd` | Docs for the print method. |
+| `man/data.surcharge.Rd` | Docs for the surcharge table. |
+| `man/make_surcharge.Rd` | Docs for the internal surcharge helper. |
 | `man/data.taxrebate.Rd` | Docs for the standard deduction table (also covers `taxrebate_under87A` alias). |
 | `man/data.rebate_on_investments.Rd` | Docs for investment deduction limits table. |
 | `man/data.taxslabs.Rd` | Docs for slab table. |
 | `man/figures/logo.png` | Logo shown in README. |
+| `man/figures/regime-comparison.png` | Old vs new regime chart in README (made by `dev/make_figures.R`, not by roxygen). |
 
-## tests/
+## 🧪 tests/
 | File | Purpose |
 |---|---|
 | `tests/testthat.R` | testthat runner. |
 | `tests/testthat/test-make_slab_adjustments.R` | Unit tests for the slab helper (bounded/unbounded, vectorised). |
-| `tests/testthat/test-tax_payable.R` | Hand-computed FY 2024 cases (new/old regime, 87A, 80C cap, validation). Also covers the 4% cess and `print.ITR`. |
+| `tests/testthat/test-gst_calculator.R` | Hand-computed GST cases: add/extract, intra/inter, rounding, rate dates, input errors, print. |
+| `tests/testthat/test-tax_payable.R` | Hand-computed cases for FY 2023-24 to 2026-27 (new/old regime, 87A, 80C cap, validation). Also covers the 4% cess and `print.ITR`. |
 
-## pkgdown/
+## 🌐 pkgdown/
 | File | Purpose |
 |---|---|
 | `pkgdown/favicon/` | Favicons for the pkgdown site. |
 
-## .github/
+## 🤖 .github/
 | File | Purpose |
 |---|---|
 | `.github/.gitignore` | Ignores rendered html. |
@@ -58,7 +82,7 @@ The repo follows the standard R package layout. Anything that is not part of the
 | `.github/workflows/test-coverage.yaml` | Coverage via covr. |
 | `.github/workflows/pkgdown.yaml` | Builds/deploys pkgdown site. |
 
-## .claude/skills/
+## 🧠 .claude/skills/
 | Skill | Purpose |
 |---|---|
 | `add-financial-year` | Procedure to add a new FY's tax data. |
@@ -70,15 +94,16 @@ The repo follows the standard R package layout. Anything that is not part of the
 | `commit-changes` | Group changes into logical commits; no AI attribution. |
 | `.claude/settings.json` | Disables default commit/PR attribution (no Co-Authored-By). |
 
-## dev/ (build-ignored; not part of the package)
+## 🔧 dev/ (build-ignored; not part of the package)
 | File | Purpose |
 |---|---|
 | `dev/_make_package.R` | Maintainer scaffold script: usethis setup, build-ignore, GitHub actions, document/check/build/install, plus a commented demo block of usage examples. Not for wholesale execution. |
 | `dev/FILE_INDEX.md` | This index. |
+| `dev/make_figures.R` | Draws the README chart from `tax_payable()`. Re-run after tax rules change. |
 | `dev/INDIAN_TAX_BACKGROUND.md` | Short research note: Indian tax rules the package implements, with source links and known gaps. |
 | `dev/docs/README.md` | Index of the calculator concept notes; source labels and shared conventions. |
 | `dev/docs/income-tax.md` | Income tax rules, worked examples, and how `tax_payable()` differs. |
-| `dev/docs/gst.md` | GST concepts and a suggested design for `gst_calculator()`. |
+| `dev/docs/gst.md` | GST concepts and the design of `gst_calculator()`. |
 | `dev/docs/loan.md` | EMI and amortisation concepts and a suggested design for `loan_schedular()`. |
 | `dev/docs/future-calculators.md` | Proposals for further calculators. |
 | `dev/logo.png` | Package hex logo source (used by `use_logo` to make `man/figures/logo.png`). |

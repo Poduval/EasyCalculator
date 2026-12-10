@@ -1,12 +1,29 @@
-# Loan scheduler, `loan_schedular()` (planned)
+# 🏦 Loan scheduler, `loan_schedular()` (planned)
 
 Source labels are defined in [README.md](README.md). Not yet programmed. `loan_schedular` is the backlog name; `loan_schedule()` would read better if it can still be changed.
 
-## 1. Concept
+## 📑 Contents
 
-A loan is usually repaid in equal monthly instalments (EMI). On a **reducing balance** loan, each month's interest is charged on what is still owed, and the rest of the EMI repays principal. Early instalments are mostly interest. The month-by-month table is the amortisation schedule.
+1. [The idea](#1--the-idea)
+2. [Formulas and examples](#2--formulas-and-examples)
+3. [Rules that matter in India](#3--rules-that-matter-in-india)
+4. [Suggested design](#4--suggested-design)
+5. [Sources](#5--sources)
 
-## 2. Formulas
+## 1. 💡 The idea
+
+Most loans are paid back in equal monthly instalments (**EMI**). On a **reducing balance** loan, interest is charged only on what you still owe. The rest of the EMI pays back the loan itself (the **principal**). So early EMIs carry more interest than later ones. The month-by-month table is called the **amortisation schedule**.
+
+```mermaid
+flowchart LR
+    B["💼 Balance owed"] --> I["📈 Interest<br/>balance × monthly rate"]
+    E["💸 EMI"] --> I
+    E --> P["🧱 Principal<br/>EMI − interest"]
+    P --> N["📉 New, smaller balance"]
+    N -->|next month| B
+```
+
+## 2. 🧮 Formulas and examples
 
 `P` principal, `r` monthly rate (annual rate / 12), `n` number of months.
 
@@ -18,7 +35,7 @@ balance_m     = balance_(m-1) - principal_m
 total_interest = EMI * n - P
 ```
 
-### Worked example: ₹10,00,000 at 9% for 60 months
+### 📝 Worked example: ₹10,00,000 at 9% for 60 months
 
 EMI ₹20,758.36; total paid about ₹12,45,501; total interest about ₹2,45,501.
 
@@ -32,7 +49,7 @@ EMI ₹20,758.36; total paid about ₹12,45,501; total interest about ₹2,45,50
 
 Lenders round the EMI and adjust the last instalment, so their figures can differ slightly.
 
-### Prepayment
+### 💰 Prepayment (paying early)
 
 Prepaying ₹1,00,000 just after month 12 of the example:
 
@@ -41,11 +58,11 @@ Prepaying ₹1,00,000 just after month 12 of the example:
 | Keep EMI, shorten tenure | 42 instalments left instead of 48 | about ₹40,070 |
 | Keep tenure, lower EMI | EMI about ₹18,269.85 | about ₹19,448 |
 
-### Flat rate is not reducing rate
+### 🔔 Flat rate is not reducing rate
 
 A **flat** rate charges interest on the original principal for the whole term: EMI = `(P + P * rate * years) / n`. A 9% flat rate on the example gives ₹24,166.67, equal to about **15.7%** on a reducing balance.
 
-## 3. Rules that matter in India
+## 3. 📜 Rules that matter in India
 
 | Topic | Rule |
 |---|---|
@@ -54,7 +71,7 @@ A **flat** rate charges interest on the original principal for the whole term: E
 | Floating rate resets | **Secondary.** Borrowers are offered a higher EMI, a longer tenure, both, or a switch to fixed |
 | Tax relief | Home-loan interest under 24(b), see [income-tax.md](income-tax.md). Principal repayment counts within 80C (old regime) |
 
-## 4. Suggested design
+## 4. 🔧 Suggested design
 
 **Inputs:** `principal`, `annual_rate` (percent), `months`; optional `start_date`, `prepayments` (month, amount, mode), `rate_changes` (month, new rate), `rate_type` (`"reducing"` or `"flat"`).
 
@@ -64,7 +81,7 @@ A **flat** rate charges interest on the original principal for the whole term: E
 
 Daily-rest interest, broken-period interest and moratoriums can come later.
 
-## 5. Sources
+## 5. 🔗 Sources
 
 **Official**
 - [RBI Pre-payment Charges on Loans Directions, 2025](https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12878) (check the lender-wise conditions here before coding them)
