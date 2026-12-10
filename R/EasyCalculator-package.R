@@ -7,7 +7,10 @@
 #' @section Calculators:
 #' * [tax_payable()]: income tax under the old and new regimes.
 #'
-#' More calculators (GST, loan scheduler) are planned.
+#' * [gst_calculator()]: add GST to a price or extract it from an inclusive
+#'   price.
+#'
+#' A loan scheduler is planned.
 #'
 #' @keywords internal
 "_PACKAGE"
