@@ -219,7 +219,15 @@ round_half_up <- function(x) floor(x + 0.5 + 1e-8)
 #'
 print.GST <- function(x, partial = TRUE, ...) {
   if (partial) {
-    cols_to_print <- c("id", "taxable_value", "cgst", "sgst", "igst", "total")
+    cols_to_print <- c(
+      "id",
+      "rate",
+      "taxable_value",
+      "cgst",
+      "sgst",
+      "igst",
+      "total"
+    )
     print.data.frame(x[, intersect(cols_to_print, names(x))], ...)
   } else {
     print.data.frame(x, ...)

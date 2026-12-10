@@ -142,6 +142,7 @@ test_that("output has class GST and prints a subset of columns", {
   expect_s3_class(res, "GST")
   expect_s3_class(res, "data.frame")
   expect_false(any(grepl("invoice_date", capture.output(print(res)))))
+  expect_true(any(grepl("rate", capture.output(print(res)))))
   expect_true(any(grepl(
     "invoice_date",
     capture.output(print(res, partial = FALSE))
