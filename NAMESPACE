@@ -5,6 +5,8 @@ S3method(tax_payable,data.frame)
 S3method(tax_payable,default)
 export(tax_payable)
 import(plyr)
-importFrom(stats,aggregate)
-importFrom(stats,reshape)
+importFrom(stats,
+  aggregate,
+  reshape
+)
 importFrom(utils,globalVariables)

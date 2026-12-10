@@ -13,7 +13,6 @@ Depends:
 Encoding: UTF-8
 LazyData: TRUE
 Roxygen: list(markdown = TRUE)
-RoxygenNote: 7.3.2
 Imports: 
     plyr,
     stats,
@@ -23,3 +22,4 @@ Suggests:
 Config/testthat/edition: 3
 URL: https://poduval.github.io/EasyCalculator/, https://github.com/Poduval/EasyCalculator
 BugReports: https://github.com/Poduval/EasyCalculator/issues
+Config/roxygen2/version: 8.1.1

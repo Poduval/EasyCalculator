@@ -31,5 +31,10 @@ Useful links:
 \author{
 \strong{Maintainer}: Rakesh Poduval \email{poduval.rakesh@icloud.com} [copyright holder]
 
+Authors:
+\itemize{
+  \item Rakesh Poduval \email{poduval.rakesh@icloud.com} [copyright holder]
+}
+
 }
 \keyword{internal}
