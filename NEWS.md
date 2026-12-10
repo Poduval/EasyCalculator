@@ -28,6 +28,7 @@ These can change your results or break old code.
 
 ## 🔧 Behind the scenes
 
+* 🧪 More tests: tax table checks, whole-range properties and investment deductions.
 * 🗂️ Standard R package layout: maintainer material is in `dev/` (left out of the build) and the change log is `NEWS.md`.
 * 🧪 Tests added with testthat (`tests/testthat/`).
 * 📚 Added `dev/INDIAN_TAX_BACKGROUND.md` (rules and sources) and concept notes in `dev/docs/`.

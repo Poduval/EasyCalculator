@@ -199,3 +199,88 @@ test_that("unused arguments warn instead of being silently ignored", {
   x <- data.frame(id = 1, annual_income = 1500000)
   expect_warning(tax_payable(x, financial_year = 2024), "disregarded")
 })
+
+test_that("every investment deduction is capped at its limit", {
+  # 50000 + 150000 + 150000 + 200000 + 10000 = 560000 allowed
+  # taxable 2000000 - 50000 - 560000 = 1390000 -> 12500+100000+117000 = 229500
+  x <- old_taxpayer(
+    2000000,
+    declared_NPS = 1e6,
+    declared_80C = 1e6,
+    declared_80D = 1e6,
+    declared_24B = 1e6,
+    declared_80TTA = 1e6
+  )
+  res <- tax_payable(x)
+  expect_equal(res$rebate_under_investments, 560000)
+  expect_equal(res$limit_under_investments, 560000)
+  expect_equal(res$taxable_amount, 1390000)
+  expect_equal(res$tax_value, 229500 * 1.04)
+})
+
+test_that("declarations are applied row by row", {
+  x <- old_taxpayer(
+    c(1000000, 1000000),
+    declared_80C = c(180000, 10000),
+    declared_NPS = c(60000, 0)
+  )
+  res <- tax_payable(x)
+  expect_equal(res$rebate_under_investments, c(200000, 10000))
+  expect_equal(res$tax_from_income_slab, c(62500, 100500))
+  expect_equal(
+    res$investments_declared,
+    c("80C:180000,NPS:60000", "80C:10000,NPS:0")
+  )
+})
+
+test_that("investment declarations are ignored in the new regime", {
+  x <- data.frame(id = 1, annual_income = 1500000, declared_80C = 150000)
+  res <- tax_payable(x)
+  expect_equal(res$taxable_amount, 1425000)
+  expect_equal(res$tax_value, 93750 * 1.04)
+})
+
+test_that("input row order and ids are kept", {
+  x <- data.frame(id = c("z", "a", "m"), annual_income = c(6e6, 3e5, 1.5e6))
+  res <- tax_payable(x)
+  expect_equal(res$id, c("z", "a", "m"))
+  expect_equal(res$annual_income, x$annual_income)
+})
+
+test_that("an unknown regime in table input falls back to new", {
+  x <- data.frame(id = 1, annual_income = 1500000, tax_regime = "Old")
+  expect_equal(tax_payable(x)$tax_regime, "new")
+})
+
+test_that("output columns are stable", {
+  expect_named(
+    tax_payable(1500000),
+    c(
+      "id",
+      "financial_year",
+      "tax_regime",
+      "annual_income",
+      "taxable_amount",
+      "tax_value",
+      "limit_under_basic_exmption",
+      "investments_declared",
+      "rebate_under_investments",
+      "limit_under_investments",
+      "tax_from_income_slab",
+      "rebate_under_87A",
+      "limit_under_87A",
+      "surcharge",
+      "tax_surcharge"
+    )
+  )
+})
+
+test_that("surcharge helper: unknown income, no band and a threshold", {
+  rows <- function(d) d[d$tax_regime == "new" & d$financial_year == 2026, ]
+  slabs <- rows(data.taxslabs)
+  bands <- rows(data.surcharge)
+
+  expect_equal(make_surcharge(NA_real_, 0, slabs, bands), NA_real_)
+  # exactly 50 lakh is not "above" 50 lakh
+  expect_equal(make_surcharge(5000000, 1080000, slabs, bands), 0)
+})

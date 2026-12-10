@@ -65,6 +65,9 @@ flowchart LR
 | File | Purpose |
 |---|---|
 | `tests/testthat.R` | testthat runner. |
+| `tests/testthat/helper.R` | Shared test data builders (fixed GST date, old regime taxpayer, list of rule sets). |
+| `tests/testthat/test-data-tables.R` | Shape of the `data.*` tables for every regime and year (slabs join up, surcharge rises, dates valid). |
+| `tests/testthat/test-invariants.R` | Properties over many inputs: tax never falls with income, marginal relief, GST add/extract round trip. |
 | `tests/testthat/test-make_slab_adjustments.R` | Unit tests for the slab helper (bounded/unbounded, vectorised). |
 | `tests/testthat/test-gst_calculator.R` | Hand-computed GST cases: add/extract, intra/inter, rounding, rate dates, input errors, print. |
 | `tests/testthat/test-tax_payable.R` | Hand-computed cases for FY 2023-24 to 2026-27 (new/old regime, 87A, 80C cap, validation). Also covers the 4% cess and `print.ITR`. |

@@ -1,9 +1,7 @@
-# Expected values are hand-computed. `invoice_date` is fixed so that results do
-# not depend on the day the tests run.
-day <- "2026-04-01"
+# Expected values are hand-computed. `gst_day` is defined in helper.R.
 
 test_that("GST is added and split into CGST and SGST within a state", {
-  res <- gst_calculator(10000, rate = 18, invoice_date = day)
+  res <- gst_calculator(10000, rate = 18, invoice_date = gst_day)
   expect_equal(res$taxable_value, 10000)
   expect_equal(res$cgst, 900)
   expect_equal(res$sgst, 900)
@@ -17,7 +15,7 @@ test_that("supply between states is charged as IGST", {
     10000,
     rate = 18,
     supply_type = "inter",
-    invoice_date = day
+    invoice_date = gst_day
   )
   expect_equal(res$cgst, 0)
   expect_equal(res$sgst, 0)
@@ -26,13 +24,23 @@ test_that("supply between states is charged as IGST", {
 })
 
 test_that("GST is extracted from an inclusive price", {
-  res <- gst_calculator(11800, rate = 18, inclusive = TRUE, invoice_date = day)
+  res <- gst_calculator(
+    11800,
+    rate = 18,
+    inclusive = TRUE,
+    invoice_date = gst_day
+  )
   expect_equal(res$taxable_value, 10000)
   expect_equal(res$gst_value, 1800)
   expect_equal(res$total, 11800)
 
   # 1000 / 1.05 = 952.38, GST 47.62, each half 23.81
-  res <- gst_calculator(1000, rate = 5, inclusive = TRUE, invoice_date = day)
+  res <- gst_calculator(
+    1000,
+    rate = 5,
+    inclusive = TRUE,
+    invoice_date = gst_day
+  )
   expect_equal(round(res$taxable_value, 2), 952.38)
   expect_equal(round(res$cgst, 2), 23.81)
   expect_equal(round(res$sgst, 2), 23.81)
@@ -45,7 +53,7 @@ test_that("rounding is per tax head, to the nearest rupee", {
     1000,
     rate = 5,
     inclusive = TRUE,
-    invoice_date = day,
+    invoice_date = gst_day,
     round_tax = TRUE
   )
   expect_equal(res$cgst, 24)
@@ -59,14 +67,14 @@ test_that("50 paise rounds up", {
     50,
     rate = 5,
     supply_type = "inter",
-    invoice_date = day,
+    invoice_date = gst_day,
     round_tax = TRUE
   )
   expect_equal(res$igst, 3)
 })
 
 test_that("vector input recycles single values and takes one rate per amount", {
-  res <- gst_calculator(c(1000, 2000), rate = c(5, 18), invoice_date = day)
+  res <- gst_calculator(c(1000, 2000), rate = c(5, 18), invoice_date = gst_day)
   expect_equal(res$id, 1:2)
   expect_equal(res$gst_value, c(50, 360))
 })
@@ -78,7 +86,7 @@ test_that("data.frame method handles mixed rows and keeps id order", {
     rate = c(18, 18),
     inclusive = c(FALSE, TRUE),
     supply_type = c("intra", "inter"),
-    invoice_date = day
+    invoice_date = gst_day
   )
   res <- gst_calculator(x)
   expect_equal(res$id, c("b", "a"))
@@ -111,7 +119,7 @@ test_that("rates warn only outside the period they were in force", {
 })
 
 test_that("a rate that is not in force is still applied", {
-  expect_warning(res <- gst_calculator(100, 7, invoice_date = day), "7%")
+  expect_warning(res <- gst_calculator(100, 7, invoice_date = gst_day), "7%")
   expect_equal(res$total, 107)
 })
 
@@ -138,7 +146,7 @@ test_that("input validation", {
 })
 
 test_that("output has class GST and prints a subset of columns", {
-  res <- gst_calculator(100, 18, invoice_date = day)
+  res <- gst_calculator(100, 18, invoice_date = gst_day)
   expect_s3_class(res, "GST")
   expect_s3_class(res, "data.frame")
   expect_false(any(grepl("invoice_date", capture.output(print(res)))))
@@ -147,4 +155,48 @@ test_that("output has class GST and prints a subset of columns", {
     "invoice_date",
     capture.output(print(res, partial = FALSE))
   )))
+})
+
+test_that("invoice dates are accepted as Date, string or factor", {
+  for (day in list(as.Date(gst_day), gst_day, factor(gst_day))) {
+    res <- gst_calculator(100, 18, invoice_date = gst_day)
+    expect_equal(res$invoice_date, as.Date("2026-04-01"))
+  }
+  expect_error(
+    gst_calculator(100, 18, invoice_date = "2026-02-30"),
+    "invoice_date"
+  )
+})
+
+test_that("each rate warning case is reported once", {
+  expect_warning(
+    gst_calculator(c(1, 2, 3), 7, invoice_date = gst_day),
+    "applied anyway\\): 7% on 2026-04-01$"
+  )
+})
+
+test_that("empty input gives an empty result", {
+  res <- gst_calculator(numeric(0), 18, invoice_date = gst_day)
+  expect_s3_class(res, "GST")
+  expect_equal(nrow(res), 0)
+})
+
+test_that("output columns are stable", {
+  expect_named(
+    gst_calculator(100, 18, invoice_date = gst_day),
+    c(
+      "id",
+      "amount",
+      "rate",
+      "inclusive",
+      "supply_type",
+      "invoice_date",
+      "taxable_value",
+      "cgst",
+      "sgst",
+      "igst",
+      "gst_value",
+      "total"
+    )
+  )
 })
