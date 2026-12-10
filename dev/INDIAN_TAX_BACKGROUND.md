@@ -17,7 +17,7 @@ Read: [Section 115BAC explained (ClearTax)](https://cleartax.in/s/section-115bac
 
 | Step | Rule | Where in the package |
 |---|---|---|
-| 1 | Subtract basic exemption and **standard deduction** (salaried, ₹50,000) | `data.taxrebate` |
+| 1 | Subtract the **standard deduction** (salaried, ₹50,000) | `data.taxrebate` |
 | 2 | Old regime only: subtract declared deductions, each **capped** at its statutory limit | `data.rebate_on_investments` |
 | 3 | Apply **progressive slab rates** — each rate applies only to the income inside its band | `data.taxslabs`, `make_slab_adjustments()` |
 | 4 | Subtract the **Section 87A rebate** if taxable income is under the threshold | `data.taxrebate_under87A` |
@@ -33,10 +33,12 @@ These match the rules introduced by **Budget 2023** (FY 2023-24 / AY 2024-25):
 
 | | New regime | Old regime |
 |---|---|---|
-| Basic exemption | ₹3,00,000 | ₹2,50,000 (₹2,00,000 + ₹50,000 standard deduction in the tables) |
+| Basic exemption | ₹3,00,000 | ₹2,50,000 |
 | Slabs | 0 / 5 / 10 / 15 / 20 / 30% at ₹3L, 6L, 9L, 12L, 15L | 0 / 5 / 20 / 30% at ₹2.5L, 5L, 10L |
 | 87A rebate | up to ₹25,000 if taxable income ≤ ₹7,00,000 | up to ₹12,500 if taxable income ≤ ₹5,00,000 |
 | Deduction limits | — | 80C ₹1.5L · NPS 80CCD(1B) ₹50,000 · 24(b) ₹2L (self-occupied) |
+
+The basic exemption is the 0% slab, so it is not subtracted from income separately.
 
 Budget 2023 raised the new-regime basic exemption from ₹2.5L to ₹3L, lifted the 87A threshold from ₹5L to ₹7L, and extended the ₹50,000 standard deduction to the new regime.
 
