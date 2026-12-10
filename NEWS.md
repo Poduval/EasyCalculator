@@ -6,6 +6,7 @@
 
 ## ✨ New features
 
+* 🎨 New hex sticker and website icons: a calculator with a rupee sign.
 * 🧾 New `gst_calculator()`: adds GST to a price or extracts it from an inclusive price, split into CGST and SGST or charged as IGST, with optional rupee rounding.
 * 🏔️ Surcharge on income above ₹50 lakh, with marginal relief (`data.surcharge`). The output has a new `surcharge` column.
 * 📅 Tax rules added for FY 2024-25, 2025-26 and 2026-27. `financial_year` is the year the financial year starts in.

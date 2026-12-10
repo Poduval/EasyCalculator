@@ -58,7 +58,7 @@ flowchart LR
 | `man/data.taxrebate.Rd` | Docs for the standard deduction table (also covers `taxrebate_under87A` alias). |
 | `man/data.rebate_on_investments.Rd` | Docs for investment deduction limits table. |
 | `man/data.taxslabs.Rd` | Docs for slab table. |
-| `man/figures/logo.png` | Logo shown in README. |
+| `man/figures/logo.png` | Hex sticker shown in the README and on the website (made by `dev/make_logo.R`). |
 | `man/figures/regime-comparison.png` | Old vs new regime chart in README (made by `dev/make_figures.R`, not by roxygen). |
 
 ## 🧪 tests/
@@ -75,7 +75,7 @@ flowchart LR
 ## 🌐 pkgdown/
 | File | Purpose |
 |---|---|
-| `pkgdown/favicon/` | Favicons for the pkgdown site. |
+| `pkgdown/favicon/` | Favicons for the pkgdown site (made by `dev/make_logo.R`). |
 
 ## 🤖 .github/
 | File | Purpose |
@@ -103,16 +103,17 @@ flowchart LR
 | `dev/_make_package.R` | Maintainer scaffold script: usethis setup, build-ignore, GitHub actions, document/check/build/install, plus a commented demo block of usage examples. Not for wholesale execution. |
 | `dev/FILE_INDEX.md` | This index. |
 | `dev/make_figures.R` | Draws the README chart from `tax_payable()`. Re-run after tax rules change. |
+| `dev/make_logo.R` | Draws the hex sticker and the favicons. |
 | `dev/INDIAN_TAX_BACKGROUND.md` | Short research note: Indian tax rules the package implements, with source links and known gaps. |
 | `dev/docs/README.md` | Index of the calculator concept notes; source labels and shared conventions. |
 | `dev/docs/income-tax.md` | Income tax rules, worked examples, and how `tax_payable()` differs. |
 | `dev/docs/gst.md` | GST concepts and the design of `gst_calculator()`. |
 | `dev/docs/loan.md` | EMI and amortisation concepts and a suggested design for `loan_schedular()`. |
 | `dev/docs/future-calculators.md` | Proposals for further calculators. |
-| `dev/logo.png` | Package hex logo source (used by `use_logo` to make `man/figures/logo.png`). |
+| `dev/logo.png` | Large copy of the hex sticker (made by `dev/make_logo.R`). |
 | `dev/backlog/data.xlsx` | Early tax data spreadsheet (2023). |
-| `dev/backlog/logo_picture_indian_coin_back.png` | Source coin image for the logo. |
+| `dev/backlog/logo_picture_indian_coin_back.png` | Coin image used by the old logo. |
 | `dev/backlog/new_vs_old_tax_regime_12L.png`, `..._24L.png` | Charts comparing regimes at 12L / 24L income. |
 | `dev/backlog/process_flow.drawio` | Draw.io diagram of the calculation flow. |
-| `dev/backlog/sticker.R` | hexSticker script generating `logo.png` (run from `dev/`). |
+| `dev/backlog/sticker.R` | Old hexSticker script for the coin logo (replaced by `dev/make_logo.R`). |
 | `dev/developments/New Comparison between Old and New Regime self analyse_without formula.xlsx` | Personal old-vs-new regime comparison workbook (2024); useful reference for expected values. |

@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="man/figures/logo.png" alt="EasyCalculator logo" height="180" />
+<img src="man/figures/logo.png" alt="EasyCalculator hex sticker: a calculator with a rupee sign" height="200" />
 
 # EasyCalculator
 
