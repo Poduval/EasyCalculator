@@ -14,8 +14,12 @@ site](https://img.shields.io/badge/docs-pkgdown-blue?logo=readthedocs&logoColor=
 [![R-CMD-check](https://github.com/Poduval/EasyCalculator/actions/workflows/check-standard.yaml/badge.svg)](https://github.com/Poduval/EasyCalculator/actions/workflows/check-standard.yaml)
 ![Version
 0.0.1](https://img.shields.io/badge/version-0.0.1-blue?logo=semanticweb&logoColor=white)![R
-\>= 4.1.0” /\> \<img
-src=](https://img.shields.io/badge/R-%E2%89%A5%204.1.0-276DC3?logo=r&logoColor=white)![PRs
+\>=
+4.1.0](https://img.shields.io/badge/R-%E2%89%A5%204.1.0-276DC3?logo=r&logoColor=white)![License
+GPL (\>=
+2)](https://img.shields.io/badge/license-GPL%20%28%E2%89%A5%202%29-green?logo=gnu&logoColor=white)![Status:
+early
+development](https://img.shields.io/badge/status-early%20development-orange)![PRs
 welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)
 
 > \[!WARNING\] **🚧 Work in progress.** EasyCalculator is still being
