@@ -193,7 +193,7 @@ A data frame of class `ITR` with a readable `print()` method and full detail und
 
 ```mermaid
 flowchart LR
-    A["👤 Income &<br/>declarations"] --> B["🧾 Basic exemption<br/>+ standard deduction"]
+    A["👤 Income &<br/>declarations"] --> B["🧾 Standard<br/>deduction"]
     B --> C["💼 Investment deductions<br/>(capped, old regime)"]
     C --> D["📊 Slab tax"]
     D --> E["🎁 Section 87A<br/>rebate"]

@@ -336,7 +336,9 @@ print.ITR <- function(x, partial = TRUE, ...) {
 #' @title tax rebates
 #' @name data.taxrebate
 #' @rdname data.taxrebate
-#' @description tax rebates before tax slab adjustments
+#' @description amounts deducted from income before tax slab adjustments (the
+#' standard deduction). The basic exemption is not listed here: it is the 0%
+#' band in `data.taxslabs`.
 #'
 #' @format data.taxrebate: A data frame (11, 6):
 #' \describe{
@@ -352,10 +354,8 @@ print.ITR <- function(x, partial = TRUE, ...) {
 data.taxrebate <- read.table(
   text = "
   rebate.id|rebate.code|rebate.limit|tax_regime|financial_year|rebate.info
-  1|BASE|300000|new|2024|Basic exemption
-  2|SD|50000|new|2024|Standard deduction
-  1|BASE|200000|old|2024|basic exemption
-  2|SD|50000|old|2024|standard deduction",
+  1|SD|50000|new|2024|Standard deduction
+  1|SD|50000|old|2024|standard deduction",
   header = TRUE,
   sep = "|"
 )
