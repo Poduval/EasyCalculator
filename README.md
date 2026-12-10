@@ -12,8 +12,8 @@ Money maths made easy. Work out **income tax** and **GST** today, with a **loan*
   <a href="https://poduval.github.io/EasyCalculator/"><img src="https://img.shields.io/badge/docs-pkgdown-blue?logo=readthedocs&logoColor=white" alt="Documentation site" /></a>
   <a href="https://github.com/Poduval/EasyCalculator/actions/workflows/check-standard.yaml"><img src="https://github.com/Poduval/EasyCalculator/actions/workflows/check-standard.yaml/badge.svg" alt="R-CMD-check" /></a>
   <img src="https://img.shields.io/badge/version-0.0.1-blue?logo=semanticweb&logoColor=white" alt="Version 0.0.1" />
-  <img src="https://img.shields.io/badge/R-%E2%89%A5%204.1.0-276DC3?logo=r&logoColor=white" alt="R >= 4.1.0" />
-  <img src="https://img.shields.io/badge/license-GPL%20%28%E2%89%A5%202%29-green?logo=gnu&logoColor=white" alt="License GPL (>= 2)" />
+  <img src="https://img.shields.io/badge/R-%E2%89%A5%204.1.0-276DC3?logo=r&logoColor=white" alt="R &gt;= 4.1.0" />
+  <img src="https://img.shields.io/badge/license-GPL%20%28%E2%89%A5%202%29-green?logo=gnu&logoColor=white" alt="License GPL (&gt;= 2)" />
   <img src="https://img.shields.io/badge/status-early%20development-orange" alt="Status: early development" />
   <img src="https://img.shields.io/badge/PRs-welcome-brightgreen" alt="PRs welcome" />
 </p>
