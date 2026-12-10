@@ -14,7 +14,12 @@ tax_payable(x, ...)
 }
 \arguments{
 \item{x}{annual income (numeric vector), or a data frame with the columns
-\code{id} and \code{annual_income}}
+\code{id} (no repeats) and \code{annual_income}, and optionally \code{financial_year},
+\code{tax_regime} and the investment columns \code{declared_NPS}, \code{declared_80C},
+\code{declared_80D}, \code{declared_24B} and \code{declared_80TTA} (old regime only).
+A missing (\code{NA}) investment counts as 0, a negative one is an error, other
+\code{declared_} columns are ignored with a warning, and any other column is
+ignored.}
 
 \item{...}{additional parameters}
 

@@ -10,7 +10,7 @@ See [AGENTS.md](AGENTS.md) for the tool-agnostic agent guide and [dev/FILE_INDEX
 Tax logic is in `R/tax_calculator.R`; package-level docs are in `R/EasyCalculator-package.R`.
 
 - `tax_payable(x, ...)` S3 generic → `.default` (numeric vector; builds a data.frame) → `.data.frame` (the real engine).
-- Input df needs `id`, `annual_income`; optional `financial_year` (year the FY starts in; default 2026), `tax_regime` ("new"/"old"), and `declared_NPS|80C|80D|24B|80TTA` columns (investment deductions, old regime only — limits come from the data tables).
+- Input df needs `id`, `annual_income`; optional `financial_year` (year the FY starts in; default 2026), `tax_regime` ("new"/"old"), and `declared_NPS|80C|80D|24B|80TTA` columns (investment deductions, old regime only — limits come from the data tables). `id` must be unique; other columns are dropped before the rule joins.
 - Pipeline: standard deduction (`data.taxrebate`; the basic exemption is the 0% slab, never deduct it separately) → investment deductions capped by `data.rebate_on_investments` → slab tax via `make_slab_adjustments()` using `data.taxslabs` → 87A rebate and marginal relief (`data.taxrebate_under87A`) → surcharge with marginal relief (`data.surcharge`, `make_surcharge()`) → 4% cess (column `tax_surcharge` is the cess rate; `surcharge` is the surcharge amount) → returns class `c("data.frame","ITR")`; `print.ITR` shows a subset of columns.
 - Tax rules are **data, not code**: the `data.*` tables are defined inline with `read.table(text=...)` at the bottom of the R file, keyed by `tax_regime` + `financial_year`.
 
@@ -38,7 +38,6 @@ Tax logic is in `R/tax_calculator.R`; package-level docs are in `R/EasyCalculato
 - There is no `data/` folder (datasets are code-defined, not `.rda`).
 - `usethis::use_testthat()` rewrites DESCRIPTION (it reset License and dropped Imports/URL once) — always `git diff DESCRIPTION` after running usethis helpers.
 - `dev/_make_package.R` is a one-time/maintainer scaffold script (builds to `dev/release/`) — don't run it wholesale; it rewrites DESCRIPTION and licences.
-- Package sets `options(scipen = 9999)` at load.
 
 ## 🔁 Workflow
 - Check: `air format .; devtools::document(); devtools::test(); devtools::check(manual = FALSE)`. Load: `devtools::load_all()`.

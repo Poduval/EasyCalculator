@@ -41,7 +41,7 @@ flowchart LR
 |---|---|
 | `R/EasyCalculator-package.R` | Package-level roxygen (`"_PACKAGE"`): overview of all calculators; generates `man/EasyCalculator-package.Rd`. Update when a calculator is added. |
 | `R/gst_calculator.R` | GST calculator: generic `gst_calculator`, `.default` and `.data.frame` methods, input helpers, `print.GST` and the `data.gstrates` table. |
-| `R/tax_calculator.R` | Income tax code: `globalVariables`, `options(scipen)`, generic `tax_payable`, methods `.default` and `.data.frame` (engine), helpers `make_slab_adjustments` and `make_surcharge`, `print.ITR`, and datasets `data.taxrebate`, `data.rebate_on_investments`, `data.taxrebate_under87A`, `data.taxslabs`, `data.surcharge` (FY 2023-24 to 2026-27, old + new regime). |
+| `R/tax_calculator.R` | Income tax code: `globalVariables`, generic `tax_payable`, methods `.default` and `.data.frame` (engine), helpers `make_slab_adjustments` and `make_surcharge`, `print.ITR`, and datasets `data.taxrebate`, `data.rebate_on_investments`, `data.taxrebate_under87A`, `data.taxslabs`, `data.surcharge` (FY 2023-24 to 2026-27, old + new regime). |
 
 ## 📖 man/ (generated — do not edit)
 | File | Purpose |

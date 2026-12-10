@@ -284,3 +284,59 @@ test_that("surcharge helper: unknown income, no band and a threshold", {
   # exactly 50 lakh is not "above" 50 lakh
   expect_equal(make_surcharge(5000000, 1080000, slabs, bands), 0)
 })
+
+test_that("repeated ids are an error", {
+  x <- data.frame(id = c(1, 1, 2), annual_income = c(1e6, 2e6, 3e6))
+  expect_error(tax_payable(x), "`id` must be unique; repeated: 1")
+})
+
+test_that("a missing declaration does not cancel the other deductions", {
+  x <- old_taxpayer(1000000, declared_80C = 150000, declared_NPS = NA)
+  res <- tax_payable(x)
+  expect_equal(res$rebate_under_investments, 150000)
+  expect_equal(res$investments_declared, "80C:150000,NPS:NA")
+})
+
+test_that("an unsupported declared_* column is ignored with a warning", {
+  x <- old_taxpayer(1000000, declared_80C = 1000, declared_80E = 1000)
+  expect_warning(res <- tax_payable(x), "declared_80E")
+  expect_equal(res$rebate_under_investments, 1000)
+  expect_equal(res$investments_declared, "80C:1000")
+})
+
+test_that("negative or non-numeric declarations are errors", {
+  x <- old_taxpayer(1000000, declared_80C = -100000)
+  expect_error(tax_payable(x), "`declared_80C` must not be negative")
+  x <- old_taxpayer(1000000, declared_80C = "1,50,000")
+  expect_error(tax_payable(x), "`declared_80C` must be numeric")
+})
+
+test_that("an extra input column does not change the tax", {
+  x <- data.frame(id = 1, annual_income = 1000000, income.limit = 5)
+  expect_equal(tax_payable(x)$tax_value, 0)
+})
+
+test_that("empty input gives an empty result with the usual columns", {
+  res <- tax_payable(numeric(0))
+  expect_s3_class(res, "ITR")
+  expect_equal(nrow(res), 0)
+  expect_named(res, names(tax_payable(1500000)))
+  expect_equal(nrow(tax_payable(data.frame(id = 1, annual_income = 1)[0, ])), 0)
+})
+
+test_that("a missing income gives a missing tax", {
+  expect_equal(tax_payable(NA_real_)$tax_value, NA_real_)
+  expect_equal(tax_payable(c(NA, 2000000))$tax_value, c(NA, 192400))
+})
+
+test_that("declared amounts are not shown in scientific notation", {
+  withr::local_options(scipen = 0)
+  x <- old_taxpayer(1000000, declared_80C = 200000)
+  expect_equal(tax_payable(x)$investments_declared, "80C:200000")
+})
+
+test_that("a factor tax_regime is read as text", {
+  x <- data.frame(id = 1, annual_income = 1e6, tax_regime = factor("old"))
+  expect_no_warning(res <- tax_payable(x))
+  expect_equal(res$tax_regime, "old")
+})

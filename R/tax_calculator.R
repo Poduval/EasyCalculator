@@ -36,8 +36,6 @@ globalVariables(c(
   "slab.info"
 ))
 
-options(scipen = 9999)
-
 # ==== FUNCTIONS ====
 
 #' @rdname tax_payable
@@ -46,7 +44,12 @@ options(scipen = 9999)
 #' @description Income tax calculator. Returns the tax amount payable under the
 #' old or new regime, for a numeric vector of incomes or a data frame.
 #' @param x annual income (numeric vector), or a data frame with the columns
-#'   `id` and `annual_income`
+#'   `id` (no repeats) and `annual_income`, and optionally `financial_year`,
+#'   `tax_regime` and the investment columns `declared_NPS`, `declared_80C`,
+#'   `declared_80D`, `declared_24B` and `declared_80TTA` (old regime only).
+#'   A missing (`NA`) investment counts as 0, a negative one is an error, other
+#'   `declared_` columns are ignored with a warning, and any other column is
+#'   ignored.
 #' @param ... additional parameters
 #'
 #' @export
@@ -83,11 +86,12 @@ tax_payable.default <- function(
     financial_year %in% unique(data.taxslabs$financial_year)
   )
 
+  n <- length(x)
   x <- data.frame(
     id = seq_along(x),
     annual_income = x,
-    financial_year = financial_year,
-    tax_regime = tax_regime
+    financial_year = rep(financial_year, n),
+    tax_regime = rep(tax_regime, n)
   )
 
   tax_payable.data.frame(x)
@@ -115,13 +119,52 @@ tax_payable.data.frame <- function(x, ...) {
     stop("Mandatory fields are missing: id, annual_income\n")
   }
 
+  x <- as.data.frame(x)
+  repeated <- unique(x$id[duplicated(x$id)])
+  if (length(repeated) > 0) {
+    stop("`id` must be unique; repeated: ", toString(repeated))
+  }
+  n <- nrow(x)
+
   # handle missing fields ====
   if (!"financial_year" %in% names(x)) {
-    x[, "financial_year"] <- 2026
+    x$financial_year <- rep(2026, n)
   }
   if (!"tax_regime" %in% names(x)) {
-    x[, "tax_regime"] <- "new"
+    x$tax_regime <- rep("new", n)
   }
+  x$tax_regime <- as.character(x$tax_regime)
+
+  # investment declarations ====
+  declared <- grep("^declared_", names(x), value = TRUE)
+  supported <- paste0(
+    "declared_",
+    unique(data.rebate_on_investments$rebate.code)
+  )
+  unsupported <- setdiff(declared, supported)
+  if (length(unsupported) > 0) {
+    warning("Ignoring unsupported column(s): ", toString(unsupported))
+  }
+  investment_declarations <- intersect(declared, supported)
+  for (column in investment_declarations) {
+    value <- x[[column]]
+    if (!is.numeric(value) && !all(is.na(value))) {
+      stop("`", column, "` must be numeric")
+    }
+    if (any(value < 0, na.rm = TRUE)) {
+      stop("`", column, "` must not be negative")
+    }
+  }
+
+  # other columns are dropped: one named like a rule column (`income.limit`)
+  # would otherwise be used in place of the rule
+  x <- x[c(
+    "id",
+    "annual_income",
+    "financial_year",
+    "tax_regime",
+    investment_declarations
+  )]
 
   # validate & replacements for required fields ====
   unknown_year <- !x$financial_year %in% unique(data.taxslabs$financial_year)
@@ -136,49 +179,44 @@ tax_payable.data.frame <- function(x, ...) {
   x$tax_regime[!x$tax_regime %in% unique(data.taxslabs$tax_regime)] <- "new"
 
   # defining output structure ====
+  empty <- rep(NA_real_, n)
   output <- data.frame(
     id = x$id,
     financial_year = x$financial_year,
     tax_regime = x$tax_regime,
     annual_income = x$annual_income,
-    taxable_amount = NA_real_,
-    tax_value = NA_real_,
-    limit_under_basic_exmption = NA_real_,
-    investments_declared = NA_character_,
-    rebate_under_investments = NA_real_,
-    limit_under_investments = NA_real_,
-    tax_from_income_slab = NA_real_,
-    rebate_under_87A = NA_real_,
-    limit_under_87A = NA_real_,
-    surcharge = NA_real_,
-    tax_surcharge = NA_real_
+    taxable_amount = empty,
+    tax_value = empty,
+    limit_under_basic_exmption = empty,
+    investments_declared = rep(NA_character_, n),
+    rebate_under_investments = empty,
+    limit_under_investments = empty,
+    tax_from_income_slab = empty,
+    rebate_under_87A = empty,
+    limit_under_87A = empty,
+    surcharge = empty,
+    tax_surcharge = empty
   )
+  if (n == 0) {
+    return(structure(output, class = c("ITR", "data.frame")))
+  }
 
-  # merge investment declarations ====
-  investment_declarations <- c(
-    "declared_NPS",
-    "declared_80C",
-    "declared_80D",
-    "declared_24B",
-    "declared_80TTA"
-  )
+  if (length(investment_declarations) > 0) {
+    labelled <- lapply(investment_declarations, function(column) {
+      amount <- vapply(
+        x[[column]],
+        format,
+        character(1),
+        scientific = FALSE
+      )
+      paste0(sub("^declared_", "", column), ":", amount)
+    })
+    output$investments_declared <- do.call(paste, c(labelled, sep = ","))
 
-  if (any(investment_declarations %in% names(x))) {
-    investment_declarations <- grep("^declared_", names(x), value = TRUE)
-    inversment_section <- gsub("declared_", "", investment_declarations)
-    output[, "investments_declared"] <-
-      paste0(inversment_section[1], ":", x[, investment_declarations[1]])
-    if (length(investment_declarations) > 1) {
-      for (p in 2:length(investment_declarations)) {
-        output[, "investments_declared"] <- paste(
-          output[, "investments_declared"],
-          paste0(inversment_section[p], ":", x[, investment_declarations[p]]),
-          sep = ","
-        )
-      }
+    # a missing declaration counts as nothing invested
+    for (column in investment_declarations) {
+      x[[column]][is.na(x[[column]])] <- 0
     }
-  } else {
-    output[, "investments_declared"] <- NA_character_
   }
 
   # calculation of payable tax ====
@@ -199,7 +237,7 @@ tax_payable.data.frame <- function(x, ...) {
   ## tax rebates based on investment declaration ====
   ## these are valid only for 'old' regime
 
-  if (any(investment_declarations %in% names(x))) {
+  if (length(investment_declarations) > 0) {
     # prepare declared investments to be compared
     data.roi_wide <- stats::reshape(
       data.rebate_on_investments[, c(key_vars, "rebate.code", "rebate.limit")],
@@ -240,20 +278,28 @@ tax_payable.data.frame <- function(x, ...) {
   }
 
   ## tax based slab adjustments ====
-  dd <- xx[, c("id", key_vars, "taxable_amount")] |>
-    plyr::join(data.taxslabs, by = key_vars, type = "inner") |>
-    plyr::mutate(
-      tax_from_income_slab = make_slab_adjustments(
-        taxable_amount,
-        slab.min,
-        slab.max,
-        slab.percent
-      )
-    ) |>
-    aggregate(tax_from_income_slab ~ id, FUN = "sum")
-  xx <- xx |>
-    plyr::join(dd, by = "id", type = "left") |>
-    plyr::mutate(tax_value = tax_from_income_slab)
+  # rows of a rule table for the regime and year of row `i`
+  rules_for <- function(d, i) {
+    d[
+      d$tax_regime == xx$tax_regime[i] &
+        d$financial_year == xx$financial_year[i],
+    ]
+  }
+  # row by row rather than aggregate(), which drops missing incomes
+  xx$tax_from_income_slab <- vapply(
+    seq_len(nrow(xx)),
+    function(i) {
+      slabs <- rules_for(data.taxslabs, i)
+      sum(make_slab_adjustments(
+        xx$taxable_amount[i],
+        slabs$slab.min,
+        slabs$slab.max,
+        slabs$slab.percent
+      ))
+    },
+    numeric(1)
+  )
+  xx$tax_value <- xx$tax_from_income_slab
 
   # tax adjustment with 87A ====
   # (single entry for given year & regime)
@@ -291,17 +337,11 @@ tax_payable.data.frame <- function(x, ...) {
   xx$surcharge <- vapply(
     seq_len(nrow(xx)),
     function(i) {
-      in_year <- function(d) {
-        d[
-          d$tax_regime == xx$tax_regime[i] &
-            d$financial_year == xx$financial_year[i],
-        ]
-      }
       make_surcharge(
         xx$taxable_amount[i],
         xx$tax_value[i],
-        in_year(data.taxslabs),
-        in_year(data.surcharge)
+        rules_for(data.taxslabs, i),
+        rules_for(data.surcharge, i)
       )
     },
     numeric(1)

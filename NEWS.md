@@ -22,6 +22,11 @@ These can change your results or break old code.
 
 ## 🐛 Fixes
 
+* `tax_payable()` now stops on a repeated `id` (it returned wrong tax), and on negative or non-numeric `declared_*` values.
+* A missing `declared_*` value counts as 0 instead of cancelling all of that person's deductions.
+* Unsupported `declared_*` columns are ignored with a warning, and other extra columns can no longer change the tax.
+* Empty input and missing incomes no longer fail.
+* Declared amounts are no longer shown as `2e+05`. The package no longer sets `options(scipen)`.
 * The basic exemption was taken off twice (once from income, again as the 0% slab), so tax came out too low. Now `taxable_amount` is income less the standard deduction (and old regime investments), and `limit_under_basic_exmption` holds only the standard deduction.
 * The 4% cess is now added (tax was 4% too low).
 * `print.ITR` is now used when printing results (the class order was reversed).
