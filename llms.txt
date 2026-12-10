@@ -144,7 +144,7 @@ works out Indian income tax under the **Old** and **New** regimes. A
 
 | Column | Needed? | What it is |
 |----|:--:|----|
-| `id` | ✅ | A number or name for each person |
+| `id` | ✅ | A number or name for each person, with no repeats |
 | `annual_income` | ✅ | Total yearly income (₹) |
 | `financial_year` | ➖ | Year the financial year starts: `2023` to `2026` (default) |
 | `tax_regime` | ➖ | `"new"` (default) or `"old"` |

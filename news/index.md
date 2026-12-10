@@ -44,6 +44,16 @@ These can change your results or break old code.
 
 ### 🐛 Fixes
 
+- [`tax_payable()`](https://poduval.github.io/EasyCalculator/reference/tax_payable.md)
+  now stops on a repeated `id` (it returned wrong tax), and on negative
+  or non-numeric `declared_*` values.
+- A missing `declared_*` value counts as 0 instead of cancelling all of
+  that person’s deductions.
+- Unsupported `declared_*` columns are ignored with a warning, and other
+  extra columns can no longer change the tax.
+- Empty input and missing incomes no longer fail.
+- Declared amounts are no longer shown as `2e+05`. The package no longer
+  sets `options(scipen)`.
 - The basic exemption was taken off twice (once from income, again as
   the 0% slab), so tax came out too low. Now `taxable_amount` is income
   less the standard deduction (and old regime investments), and
@@ -54,6 +64,8 @@ These can change your results or break old code.
 
 ### 🔧 Behind the scenes
 
+- 🧪 More tests: tax table checks, whole-range properties and investment
+  deductions.
 - 🗂️ Standard R package layout: maintainer material is in `dev/` (left
   out of the build) and the change log is `NEWS.md`.
 - 🧪 Tests added with testthat (`tests/testthat/`).

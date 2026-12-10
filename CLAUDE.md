@@ -29,7 +29,8 @@ Tax logic is in `R/tax_calculator.R`; package-level docs are in
 - Input df needs `id`, `annual_income`; optional `financial_year` (year
   the FY starts in; default 2026), `tax_regime` (“new”/“old”), and
   `declared_NPS|80C|80D|24B|80TTA` columns (investment deductions, old
-  regime only — limits come from the data tables).
+  regime only — limits come from the data tables). `id` must be unique;
+  other columns are dropped before the rule joins.
 - Pipeline: standard deduction (`data.taxrebate`; the basic exemption is
   the 0% slab, never deduct it separately) → investment deductions
   capped by `data.rebate_on_investments` → slab tax via
@@ -117,7 +118,6 @@ error, never a silent fallback.
 - `dev/_make_package.R` is a one-time/maintainer scaffold script (builds
   to `dev/release/`) — don’t run it wholesale; it rewrites DESCRIPTION
   and licences.
-- Package sets `options(scipen = 9999)` at load.
 
 ## 🔁 Workflow
 

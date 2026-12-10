@@ -24,7 +24,12 @@ tax_payable(x, ...)
 - x:
 
   annual income (numeric vector), or a data frame with the columns `id`
-  and `annual_income`
+  (no repeats) and `annual_income`, and optionally `financial_year`,
+  `tax_regime` and the investment columns `declared_NPS`,
+  `declared_80C`, `declared_80D`, `declared_24B` and `declared_80TTA`
+  (old regime only). A missing (`NA`) investment counts as 0, a negative
+  one is an error, other `declared_` columns are ignored with a warning,
+  and any other column is ignored.
 
 - ...:
 

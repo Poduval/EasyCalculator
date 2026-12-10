@@ -52,14 +52,21 @@
 </ul></div>
 <div class="section level3">
 <h3 id="bug-fixes-0-0-1">🐛 Fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-0-0-1"></a></h3>
-<ul><li>The basic exemption was taken off twice (once from income, again as the 0% slab), so tax came out too low. Now <code>taxable_amount</code> is income less the standard deduction (and old regime investments), and <code>limit_under_basic_exmption</code> holds only the standard deduction.</li>
+<ul><li>
+<code><a href="../reference/tax_payable.html">tax_payable()</a></code> now stops on a repeated <code>id</code> (it returned wrong tax), and on negative or non-numeric <code>declared_*</code> values.</li>
+<li>A missing <code>declared_*</code> value counts as 0 instead of cancelling all of that person’s deductions.</li>
+<li>Unsupported <code>declared_*</code> columns are ignored with a warning, and other extra columns can no longer change the tax.</li>
+<li>Empty input and missing incomes no longer fail.</li>
+<li>Declared amounts are no longer shown as <code>2e+05</code>. The package no longer sets <code>options(scipen)</code>.</li>
+<li>The basic exemption was taken off twice (once from income, again as the 0% slab), so tax came out too low. Now <code>taxable_amount</code> is income less the standard deduction (and old regime investments), and <code>limit_under_basic_exmption</code> holds only the standard deduction.</li>
 <li>The 4% cess is now added (tax was 4% too low).</li>
 <li>
 <code>print.ITR</code> is now used when printing results (the class order was reversed).</li>
 </ul></div>
 <div class="section level3">
 <h3 id="wrench-behind-the-scenes-0-0-1">🔧 Behind the scenes<a class="anchor" aria-label="anchor" href="#wrench-behind-the-scenes-0-0-1"></a></h3>
-<ul><li>🗂️ Standard R package layout: maintainer material is in <code>dev/</code> (left out of the build) and the change log is <code>NEWS.md</code>.</li>
+<ul><li>🧪 More tests: tax table checks, whole-range properties and investment deductions.</li>
+<li>🗂️ Standard R package layout: maintainer material is in <code>dev/</code> (left out of the build) and the change log is <code>NEWS.md</code>.</li>
 <li>🧪 Tests added with testthat (<code>tests/testthat/</code>).</li>
 <li>📚 Added <code>dev/INDIAN_TAX_BACKGROUND.md</code> (rules and sources) and concept notes in <code>dev/docs/</code>.</li>
 <li>📖 The documents now present EasyCalculator as a set of calculators, with tables of contents, diagrams and simpler language.</li>
