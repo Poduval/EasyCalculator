@@ -10,7 +10,7 @@ data.taxslabs
 
 ## Format
 
-data.taxslabs: A data frame (10, 7):
+data.taxslabs: A data frame (42, 7):
 
 - slab.id:
 

@@ -1,10 +1,17 @@
-# EasyCalculator — Claude instructions
+# 🤖 EasyCalculator — Claude instructions
+
+**📑 Contents:** [Architecture](#id_-architecture) ·
+[Conventions](#id_-conventions) · [Known
+issues](#id_-known-issues--traps-verify-before-relying-on-them) ·
+[Workflow](#id_-workflow)
 
 R package (`EasyCalculator` 0.0.1, GPL-2, author Rakesh Poduval) that is
 a **collection** of simple financial calculators for India — not a
-tax-only package. Only one calculator exists today:
+tax-only package. Two calculators exist:
 [`tax_payable()`](https://poduval.github.io/EasyCalculator/reference/tax_payable.md)
-(income tax, old vs new regime). GST and loan calculators are backlog
+(income tax, old vs new regime) and
+[`gst_calculator()`](https://poduval.github.io/EasyCalculator/reference/gst_calculator.md)
+(GST add/extract, `R/gst_calculator.R`). The loan calculator is backlog
 (see `NEWS.md`).
 
 See [AGENTS.md](https://poduval.github.io/EasyCalculator/AGENTS.md) for
@@ -12,26 +19,39 @@ the tool-agnostic agent guide and
 [dev/FILE_INDEX.md](https://poduval.github.io/EasyCalculator/dev/FILE_INDEX.md)
 for the index of every file.
 
-## Architecture (tax logic is in `R/tax_calculator.R`; package-level docs in `R/EasyCalculator-package.R`)
+## 🧱 Architecture
+
+Tax logic is in `R/tax_calculator.R`; package-level docs are in
+`R/EasyCalculator-package.R`.
 
 - `tax_payable(x, ...)` S3 generic → `.default` (numeric vector; builds
   a data.frame) → `.data.frame` (the real engine).
-- Input df needs `id`, `annual_income`; optional `financial_year`
-  (default 2024), `tax_regime` (“new”/“old”), and
+- Input df needs `id`, `annual_income`; optional `financial_year` (year
+  the FY starts in; default 2026), `tax_regime` (“new”/“old”), and
   `declared_NPS|80C|80D|24B|80TTA` columns (investment deductions, old
   regime only — limits come from the data tables).
 - Pipeline: standard deduction (`data.taxrebate`; the basic exemption is
   the 0% slab, never deduct it separately) → investment deductions
   capped by `data.rebate_on_investments` → slab tax via
   [`make_slab_adjustments()`](https://poduval.github.io/EasyCalculator/reference/make_slab_adjustments.md)
-  using `data.taxslabs` → 87A rebate (`data.taxrebate_under87A`) → 4%
-  surcharge/cess → returns class `c("data.frame","ITR")`; `print.ITR`
+  using `data.taxslabs` → 87A rebate and marginal relief
+  (`data.taxrebate_under87A`) → surcharge with marginal relief
+  (`data.surcharge`,
+  [`make_surcharge()`](https://poduval.github.io/EasyCalculator/reference/make_surcharge.md))
+  → 4% cess (column `tax_surcharge` is the cess rate; `surcharge` is the
+  surcharge amount) → returns class `c("data.frame","ITR")`; `print.ITR`
   shows a subset of columns.
 - Tax rules are **data, not code**: the `data.*` tables are defined
   inline with `read.table(text=...)` at the bottom of the R file, keyed
   by `tax_regime` + `financial_year`.
 
-## Conventions
+**GST** (`R/gst_calculator.R`) - `gst_calculator(x, ...)` → `.default`
+(builds a data.frame) → `.data.frame` (engine); returns class
+`c("GST","data.frame")`. - The user supplies the rate; `data.gstrates`
+(rate with effective dates) only drives a warning. Invalid input is an
+error, never a silent fallback.
+
+## 📏 Conventions
 
 - `man/*.Rd` and `NAMESPACE` are roxygen-generated: edit roxygen
   comments in `R/`, then run `devtools::document()`. Never hand-edit
@@ -39,9 +59,11 @@ for the index of every file.
 - Data frames use dotted column names (`slab.min`, `rebate.limit`);
   output columns use snake_case. Keep that split.
 - Slab `slab.max = NA` means unbounded (top slab).
-- **Exports:** only
+- **Exports:** only the calculators
   [`tax_payable()`](https://poduval.github.io/EasyCalculator/reference/tax_payable.md)
-  is public. Helpers, `data.*` tables and S3 methods are
+  and
+  [`gst_calculator()`](https://poduval.github.io/EasyCalculator/reference/gst_calculator.md)
+  are public. Helpers, `data.*` tables and S3 methods are
   `@keywords internal` (no `@export`, except S3 registration) and absent
   from `_pkgdown.yml`. When adding a calculator, also update the README
   “Calculators” table, the `_pkgdown.yml` reference (one section per
@@ -69,25 +91,22 @@ for the index of every file.
 - Always ignore `.DS_Store` (untracked; never stage/commit it) and
   `.Rproj.user`.
 
-## Known issues / traps (verify before relying on them)
+## 🚧 Known issues / traps (verify before relying on them)
 
 - `DESCRIPTION` has `License: GPL (>= 2)` and declares Imports (`plyr`,
   `stats`, `utils`); keep them (see usethis note below).
   `dev/_make_package.R` is stale vs. this — don’t re-run it. Check with
   `devtools::check()`.
-- Roxygen examples say
-  [`library(taxcalculator)`](https://rdrr.io/r/base/library.html) — the
-  package is `EasyCalculator`; examples are `\dontrun`.
+- Roxygen examples are `\dontrun`.
 - `data.taxrebate_under87A` shares `@rdname data.taxrebate` and has no
   own Rd.
-- The 87A eligibility threshold is hard-coded in the function
-  (`500000 + (new)*200000`), and the 4% surcharge is hard-coded — not in
-  the data tables. Only FY 2024 data exists, and unknown years silently
-  fall back to 2024 in the data.frame method (but error in the default
+- The 4% cess is hard-coded, not in the data tables. Data covers FY
+  2023-24 to 2026-27 (`2023`–`2026`); unknown years fall back to 2026
+  with a warning in the data.frame method (but error in the default
   method).
 - Tests live in `tests/testthat/` (testthat 3e; `devtools::test()`), all
-  hand-computed for FY 2024. The cess (applied in its own `mutate()`
-  step — [`plyr::mutate`](https://rdrr.io/pkg/plyr/man/mutate.html)
+  hand-computed. The cess (applied in its own `mutate()` step —
+  [`plyr::mutate`](https://rdrr.io/pkg/plyr/man/mutate.html)
   re-evaluates a repeated name) and the `c("ITR","data.frame")` class
   order (needed for `print.ITR`, which calls `print.data.frame` directly
   to avoid recursion) are covered by tests.
@@ -100,7 +119,7 @@ for the index of every file.
   and licences.
 - Package sets `options(scipen = 9999)` at load.
 
-## Workflow
+## 🔁 Workflow
 
 - Check:
   `air format .; devtools::document(); devtools::test(); devtools::check(manual = FALSE)`.

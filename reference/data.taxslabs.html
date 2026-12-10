@@ -43,7 +43,7 @@
 
     <div class="section level2">
     <h2 id="format">Format<a class="anchor" aria-label="anchor" href="#format"></a></h2>
-    <p>data.taxslabs: A data frame (10, 7):</p><dl><dt>slab.id</dt>
+    <p>data.taxslabs: A data frame (42, 7):</p><dl><dt>slab.id</dt>
 <dd><p>slab identification number</p></dd>
 
 <dt>slab.min</dt>
@@ -83,7 +83,16 @@
 
 
 
-
-
-  </body></html>
+  <script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+  const blocks = [...document.querySelectorAll("pre.mermaid")].map((pre) => {
+    const div = document.createElement("div");
+    div.className = "mermaid";
+    div.textContent = pre.textContent;
+    (pre.closest("div.sourceCode") || pre).replaceWith(div);
+    return div;
+  });
+  mermaid.initialize({ startOnLoad: false });
+  await mermaid.run({ nodes: blocks });
+</script></body></html>
 

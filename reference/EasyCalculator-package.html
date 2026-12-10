@@ -48,7 +48,9 @@ once) and returns a transparent, step-by-step result.</p>
 
 
 <ul><li><p><code><a href="tax_payable.html">tax_payable()</a></code>: income tax under the old and new regimes.</p></li>
-</ul><p>More calculators (GST, loan scheduler) are planned.</p>
+<li><p><code><a href="gst_calculator.html">gst_calculator()</a></code>: add GST to a price or extract it from an inclusive
+price.</p></li>
+</ul><p>A loan scheduler is planned.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
@@ -79,7 +81,16 @@ once) and returns a transparent, step-by-step result.</p>
 
 
 
-
-
-  </body></html>
+  <script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+  const blocks = [...document.querySelectorAll("pre.mermaid")].map((pre) => {
+    const div = document.createElement("div");
+    div.className = "mermaid";
+    div.textContent = pre.textContent;
+    (pre.closest("div.sourceCode") || pre).replaceWith(div);
+    return div;
+  });
+  mermaid.initialize({ startOnLoad: false });
+  await mermaid.run({ nodes: blocks });
+</script></body></html>
 

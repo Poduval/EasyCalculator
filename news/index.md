@@ -2,52 +2,73 @@
 
 ## EasyCalculator 0.0.1
 
-This is the initial release.
+🎉 This is the first release.
 
-### Development
+**📑 Contents:** [New features](#id_-new-features) · [Important
+changes](#id_-important-changes) · [Fixes](#id_-fixes) · [Behind the
+scenes](#id_-behind-the-scenes) · [Backlog](#id_-backlog)
 
-- Reorganise to the standard R package layout: maintainer material moved
-  to `dev/` (build-ignored) and the changelog to `NEWS.md`.
+### ✨ New features
 
-- Add testthat test suite (`tests/testthat/`).
+- 🧾 New
+  [`gst_calculator()`](https://poduval.github.io/EasyCalculator/reference/gst_calculator.md):
+  adds GST to a price or extracts it from an inclusive price, split into
+  CGST and SGST or charged as IGST, with optional rupee rounding.
+- 🏔️ Surcharge on income above ₹50 lakh, with marginal relief
+  (`data.surcharge`). The output has a new `surcharge` column.
+- 📅 Tax rules added for FY 2024-25, 2025-26 and 2026-27.
+  `financial_year` is the year the financial year starts in.
+- 🤏 Marginal relief added in the new regime: just above the 87A income
+  limit, tax cannot be more than the extra income. The limit is now
+  stored in `data.taxrebate_under87A`.
 
-- Add `dev/INDIAN_TAX_BACKGROUND.md` (rules and sources).
+### 💥 Important changes
 
-- Add calculator concept notes in `dev/docs/`.
+These can change your results or break old code.
 
-- Fix: the basic exemption was deducted from income and applied again as
-  the 0% slab, so
+- The data earlier labelled `2024` was really FY 2023-24, so it is now
+  `2023`. `2024` now means FY 2024-25.
+- The default `financial_year` is now `2026`. In table input, an unknown
+  year uses 2026 and gives a warning.
+- The first argument of
   [`tax_payable()`](https://poduval.github.io/EasyCalculator/reference/tax_payable.md)
-  understated tax. `taxable_amount` is now income less the standard
-  deduction (and old-regime investments), and
-  `limit_under_basic_exmption` now holds only the standard deduction.
-
-- Fix: 4% cess is now applied in
-  [`tax_payable()`](https://poduval.github.io/EasyCalculator/reference/tax_payable.md)
-  (tax was understated by 4%).
-
-- Fix: `print.ITR` is now used when printing results (class order was
-  reversed).
-
-- Docs now present EasyCalculator as a collection of calculators (README
-  calculators table, package-level help page, pkgdown “Overview” /
-  “Income tax” sections, DESCRIPTION).
-
+  for numbers is now `x`, not `annual_income`. Arguments it does not use
+  now give a warning.
 - Only
   [`tax_payable()`](https://poduval.github.io/EasyCalculator/reference/tax_payable.md)
-  is exported now. The `data.*` tables (`data.taxslabs`,
-  `data.taxrebate`, `data.taxrebate_under87A`,
-  `data.rebate_on_investments`) are internal; use
-  `EasyCalculator:::data.taxslabs` if needed. Internal topics are hidden
-  from the pkgdown reference.
+  and
+  [`gst_calculator()`](https://poduval.github.io/EasyCalculator/reference/gst_calculator.md)
+  are public now. The data tables (`data.taxslabs`, `data.taxrebate`,
+  `data.taxrebate_under87A`, `data.rebate_on_investments`) are internal.
+  Use `EasyCalculator:::data.taxslabs` if you need one.
 
-### Backlog
+### 🐛 Fixes
 
-- Add GST calculator: `gst_calculator()`
-- Add Loan scheduler: `loan_schedular()`
-- Add print, summary, and plot methods for the class `taxcalculator`.
-- Add a cheat sheet.
-- Add a vignette with examples.
-- Add a vignette with concepts implemented in the package.
-- Add an embedded shiny app with a single appraisal.
-- Add links to the reference documents.
+- The basic exemption was taken off twice (once from income, again as
+  the 0% slab), so tax came out too low. Now `taxable_amount` is income
+  less the standard deduction (and old regime investments), and
+  `limit_under_basic_exmption` holds only the standard deduction.
+- The 4% cess is now added (tax was 4% too low).
+- `print.ITR` is now used when printing results (the class order was
+  reversed).
+
+### 🔧 Behind the scenes
+
+- 🗂️ Standard R package layout: maintainer material is in `dev/` (left
+  out of the build) and the change log is `NEWS.md`.
+- 🧪 Tests added with testthat (`tests/testthat/`).
+- 📚 Added `dev/INDIAN_TAX_BACKGROUND.md` (rules and sources) and
+  concept notes in `dev/docs/`.
+- 📖 The documents now present EasyCalculator as a set of calculators,
+  with tables of contents, diagrams and simpler language.
+- 🌐 The website now draws the diagrams, and hides internal help pages.
+
+### 📌 Backlog
+
+- 🏦 Loan scheduler: `loan_schedular()`
+- 📊 `print`, `summary` and `plot` methods for the class `taxcalculator`
+- 📄 A cheat sheet
+- 📘 A vignette (guide) with examples
+- 💡 A vignette that explains the ideas used in the package
+- 💻 A Shiny web app inside the package, for one person at a time
+- 🔗 Links to the reference documents

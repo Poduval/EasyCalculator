@@ -13,33 +13,31 @@ Function to calculate final payable tax
 tax_payable(x, ...)
 
 # Default S3 method
-tax_payable(annual_income, financial_year = 2024, tax_regime = "new")
+tax_payable(x, financial_year = 2026, tax_regime = "new", ...)
 
 # S3 method for class 'data.frame'
-tax_payable(x)
+tax_payable(x, ...)
 ```
 
 ## Arguments
 
 - x:
 
-  annual income
+  annual income (numeric vector), or a data frame with the columns `id`
+  and `annual_income`
 
 - ...:
 
   additional parameters
 
-- annual_income:
-
-  annual income
-
 - financial_year:
 
-  financial year
+  financial year for which tax needs to be calculated, given as the year
+  it starts in: 2026 means FY 2026-27. Available: 2023 to 2026.
 
 - tax_regime:
 
-  tax regime, old or new
+  new or old
 
 ## Examples
 

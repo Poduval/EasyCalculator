@@ -50,10 +50,10 @@ old or new regime, for a numeric vector of incomes or a data frame.</p>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">tax_payable</span><span class="op">(</span><span class="va">x</span>, <span class="va">...</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Default S3 method</span></span>
-<span><span class="fu">tax_payable</span><span class="op">(</span><span class="va">annual_income</span>, financial_year <span class="op">=</span> <span class="fl">2024</span>, tax_regime <span class="op">=</span> <span class="st">"new"</span><span class="op">)</span></span>
+<span><span class="fu">tax_payable</span><span class="op">(</span><span class="va">x</span>, financial_year <span class="op">=</span> <span class="fl">2026</span>, tax_regime <span class="op">=</span> <span class="st">"new"</span>, <span class="va">...</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'data.frame'</span></span>
-<span><span class="fu">tax_payable</span><span class="op">(</span><span class="va">x</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu">tax_payable</span><span class="op">(</span><span class="va">x</span>, <span class="va">...</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -61,23 +61,22 @@ old or new regime, for a numeric vector of incomes or a data frame.</p>
 
 
 <dl><dt id="arg-x">x<a class="anchor" aria-label="anchor" href="#arg-x"></a></dt>
-<dd><p>annual income</p></dd>
+<dd><p>annual income (numeric vector), or a data frame with the columns
+<code>id</code> and <code>annual_income</code></p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
 <dd><p>additional parameters</p></dd>
 
 
-<dt id="arg-annual-income">annual_income<a class="anchor" aria-label="anchor" href="#arg-annual-income"></a></dt>
-<dd><p>annual income</p></dd>
-
-
 <dt id="arg-financial-year">financial_year<a class="anchor" aria-label="anchor" href="#arg-financial-year"></a></dt>
-<dd><p>financial year</p></dd>
+<dd><p>financial year for which tax needs to be calculated,
+given as the year it starts in: 2026 means FY 2026-27. Available: 2023 to
+2026.</p></dd>
 
 
 <dt id="arg-tax-regime">tax_regime<a class="anchor" aria-label="anchor" href="#arg-tax-regime"></a></dt>
-<dd><p>tax regime, old or new</p></dd>
+<dd><p>new or old</p></dd>
 
 </dl></div>
 
@@ -111,7 +110,16 @@ old or new regime, for a numeric vector of incomes or a data frame.</p>
 
 
 
-
-
-  </body></html>
+  <script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+  const blocks = [...document.querySelectorAll("pre.mermaid")].map((pre) => {
+    const div = document.createElement("div");
+    div.className = "mermaid";
+    div.textContent = pre.textContent;
+    (pre.closest("div.sourceCode") || pre).replaceWith(div);
+    return div;
+  });
+  mermaid.initialize({ startOnLoad: false });
+  await mermaid.run({ nodes: blocks });
+</script></body></html>
 

@@ -15,8 +15,8 @@
 <script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Financial calculators">
-<meta name="description" content="A collection of easy to use financial calculators for India. Currently includes an income tax calculator (old and new regimes) that works for one person or a whole data frame; more calculators such as GST and loan schedules are planned.">
-<meta property="og:description" content="A collection of easy to use financial calculators for India. Currently includes an income tax calculator (old and new regimes) that works for one person or a whole data frame; more calculators such as GST and loan schedules are planned.">
+<meta name="description" content="A collection of easy to use financial calculators for India. Currently includes an income tax calculator (old and new regimes) and a Goods and Services Tax (GST) calculator, each working for one value or a whole data frame; more calculators such as loan schedules are planned.">
+<meta property="og:description" content="A collection of easy to use financial calculators for India. Currently includes an income tax calculator (old and new regimes) and a Goods and Services Tax (GST) calculator, each working for one value or a whole data frame; more calculators such as loan schedules are planned.">
 <meta property="og:image" content="https://poduval.github.io/EasyCalculator/logo.png">
 </head>
 <body>
@@ -61,17 +61,43 @@
 <div class="section level3">
 <h3 id="india-simple-transparent-financial-calculators-for-india--built-in-r">🇮🇳 Simple, transparent financial calculators for India — built in R<a class="anchor" aria-label="anchor" href="#india-simple-transparent-financial-calculators-for-india--built-in-r"></a>
 </h3>
-<p>A growing toolbox of financial calculators — <strong>income tax</strong> today, with <strong>GST</strong> and <strong>loan</strong> calculators on the way — each usable for one person or a whole portfolio in a single line of R.</p>
+<p>Money maths made easy. Work out <strong>income tax</strong> and <strong>GST</strong> today, with a <strong>loan</strong> calculator coming later. One line of R works for one person or for hundreds.</p>
 <p>
-<a href="https://poduval.github.io/EasyCalculator/"><img src="https://img.shields.io/badge/docs-pkgdown-blue?logo=readthedocs&amp;logoColor=white" alt="Documentation site"></a> <a href="https://github.com/Poduval/EasyCalculator/actions/workflows/check-standard.yaml" class="external-link"><img src="https://github.com/Poduval/EasyCalculator/actions/workflows/check-standard.yaml/badge.svg" alt="R-CMD-check"></a> <img src="https://img.shields.io/badge/version-0.0.1-blue?logo=semanticweb&amp;logoColor=white" alt="Version 0.0.1"><img src="https://img.shields.io/badge/R-%E2%89%A5%204.1.0-276DC3?logo=r&amp;logoColor=white" alt="R &gt;= 4.1.0” /&gt; &lt;img src=" https: img.shields.io badge license-gpl--2-green?logo="gnu&amp;logoColor=white&quot;"><img src="https://img.shields.io/badge/status-early%20development-orange" alt="Status: early development"><img src="https://img.shields.io/badge/PRs-welcome-brightgreen" alt="PRs welcome"></p>
-<p><a href="#id_-installation">📦 Install</a> · <a href="#id_-quick-start">🚀 Quick start</a> · <a href="#id_-calculators">🧰 Calculators</a> · <a href="#id_-tax-calculator">🧮 Tax calculator</a> · <a href="#id_%EF%B8%8F-roadmap">🗺️ Roadmap</a> · <a href="#id_-contributing">🤝 Contributing</a></p>
+<a href="https://poduval.github.io/EasyCalculator/"><img src="https://img.shields.io/badge/docs-pkgdown-blue?logo=readthedocs&amp;logoColor=white" alt="Documentation site"></a> <a href="https://github.com/Poduval/EasyCalculator/actions/workflows/check-standard.yaml" class="external-link"><img src="https://github.com/Poduval/EasyCalculator/actions/workflows/check-standard.yaml/badge.svg" alt="R-CMD-check"></a> <img src="https://img.shields.io/badge/version-0.0.1-blue?logo=semanticweb&amp;logoColor=white" alt="Version 0.0.1"><img src="https://img.shields.io/badge/R-%E2%89%A5%204.1.0-276DC3?logo=r&amp;logoColor=white" alt="R &gt;= 4.1.0” /&gt; &lt;img src=" https: img.shields.io badge license-gpl%20%28%e2%89%a5%202%29-green?logo="gnu&amp;logoColor=white&quot;" status-early%20development-orange"><img src="https://img.shields.io/badge/PRs-welcome-brightgreen" alt="PRs welcome"></p>
 </div>
 </div>
 </div>
 <blockquote>
-<p>[!WARNING] ### 🚧 Under review — major improvements on the way EasyCalculator is currently <strong>under active review</strong>, and significant improvements are being worked on. 🛠️ In the meantime you may run into bugs, rough edges or results that don’t match the official rules. <strong>Please pardon any problems you find at this stage</strong> 🙏 — and if you spot one, <a href="https://github.com/Poduval/EasyCalculator/issues" class="external-link">opening an issue</a> would be a big help. Thank you for your patience and support! 💙</p>
+<p>[!WARNING] <strong>🚧 Work in progress.</strong> EasyCalculator is still being reviewed and improved. Some results may not match the official rules yet. Sorry for any trouble 🙏 If you spot a problem, please <a href="https://github.com/Poduval/EasyCalculator/issues" class="external-link">open an issue</a>.</p>
 </blockquote>
+<div class="section level2">
+<h2 id="bookmark_tabs-table-of-contents">📑 Table of contents<a class="anchor" aria-label="anchor" href="#bookmark_tabs-table-of-contents"></a>
+</h2>
+<ul>
+<li><a href="#id_-why-easycalculator">✨ Why EasyCalculator?</a></li>
+<li><a href="#id_-calculators">🧰 Calculators</a></li>
+<li><a href="#id_-installation">📦 Installation</a></li>
+<li><a href="#id_-quick-start">🚀 Quick start</a></li>
+<li>
+<a href="#id_-tax-calculator">🧮 Tax calculator</a>
+<ul>
+<li><a href="#id_-what-you-give">📥 What you give</a></li>
+<li><a href="#id_-what-you-get-back">📤 What you get back</a></li>
+<li><a href="#id_-how-it-works">🔄 How it works</a></li>
+<li><a href="#id_-new-or-old-regime">📊 New or old regime?</a></li>
+<li><a href="#id_-tax-slabs">📈 Tax slabs</a></li>
+<li><a href="#id_-deduction-limits">🔖 Deduction limits</a></li>
+</ul>
+</li>
+<li><a href="#id_-gst-calculator">🧾 GST calculator</a></li>
+<li><a href="#id_-roadmap">🧭 Roadmap</a></li>
+<li><a href="#id_-good-to-know">🔔 Good to know</a></li>
+<li><a href="#id_-learn-more">📚 Learn more</a></li>
+<li><a href="#id_-contributing">🤝 Contributing</a></li>
+<li><a href="#id_-license">📄 License</a></li>
+</ul>
 <hr>
+</div>
 <div class="section level2">
 <h2 id="sparkles-why-easycalculator">✨ Why EasyCalculator?<a class="anchor" aria-label="anchor" href="#sparkles-why-easycalculator"></a>
 </h2>
@@ -84,34 +110,34 @@
 <thead><tr>
 <th></th>
 <th>Feature</th>
-<th>What you get</th>
+<th>What it means for you</th>
 </tr></thead>
 <tbody>
 <tr>
 <td>🧰</td>
-<td><strong>Many calculators, one package</strong></td>
-<td>Income tax today; GST and loan calculators planned — all sharing one consistent style.</td>
+<td><strong>One package, many calculators</strong></td>
+<td>They all work in the same way.</td>
 </tr>
 <tr>
 <td>⚡</td>
-<td><strong>One-liner</strong></td>
+<td><strong>One line of code</strong></td>
 <td>
-<code>tax_payable(1150000)</code> — done.</td>
+<code>tax_payable(1150000)</code> and you are done.</td>
 </tr>
 <tr>
 <td>👥</td>
-<td><strong>Bulk-ready</strong></td>
-<td>Pass a data frame of hundreds of people and get one tidy result back.</td>
+<td><strong>Many people at once</strong></td>
+<td>Give it a table of people, get one table back.</td>
 </tr>
 <tr>
 <td>📊</td>
-<td><strong>Data-driven rules</strong></td>
-<td>Rates, slabs and limits live in plain data tables, not buried in code — easy to audit and update.</td>
+<td><strong>Rules kept in tables</strong></td>
+<td>Rates and limits are easy to check and update.</td>
 </tr>
 <tr>
 <td>🔍</td>
-<td><strong>Transparent output</strong></td>
-<td>A step-by-step breakdown, not just a final number.</td>
+<td><strong>Shows the working</strong></td>
+<td>You see each step, not only the final number.</td>
 </tr>
 </tbody>
 </table>
@@ -134,8 +160,8 @@
 </tr>
 <tr>
 <td>🧾 GST</td>
-<td><code>gst_calculator()</code></td>
-<td align="center">🗓️ Planned</td>
+<td><code><a href="reference/gst_calculator.html">gst_calculator()</a></code></td>
+<td align="center">✅ Available</td>
 </tr>
 <tr>
 <td>🏦 Loan scheduler</td>
@@ -144,7 +170,7 @@
 </tr>
 </tbody>
 </table>
-<p>Every calculator is documented on the <a href="https://poduval.github.io/EasyCalculator/reference/index.html">reference page</a> of the package website.</p>
+<p>Each calculator is explained on the <a href="https://poduval.github.io/EasyCalculator/reference/index.html">reference page</a> of the package website.</p>
 <hr>
 </div>
 <div class="section level2">
@@ -163,12 +189,12 @@
 <div class="section level2">
 <h2 id="rocket-quick-start">🚀 Quick start<a class="anchor" aria-label="anchor" href="#rocket-quick-start"></a>
 </h2>
-<p>The examples below use the income tax calculator, the first one available.</p>
+<p>These examples use the income tax calculator. All amounts are in rupees (₹) per year.</p>
 <div class="section level3">
 <h3 id="bust_in_silhouette-a-single-taxpayer">👤 A single taxpayer<a class="anchor" aria-label="anchor" href="#bust_in_silhouette-a-single-taxpayer"></a>
 </h3>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># New regime (default), financial year 2024</span></span>
+<code class="sourceCode R"><span><span class="co"># New regime (default), FY 2026-27 (default)</span></span>
 <span><span class="fu"><a href="reference/tax_payable.html">tax_payable</a></span><span class="op">(</span><span class="fl">1150000</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Old regime</span></span>
@@ -186,7 +212,7 @@
 <span><span class="fu"><a href="reference/tax_payable.html">tax_payable</a></span><span class="op">(</span><span class="va">people</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
-<h3 id="briefcase-with-investment-deductions-old-regime">💼 With investment deductions (old regime)<a class="anchor" aria-label="anchor" href="#briefcase-with-investment-deductions-old-regime"></a>
+<h3 id="briefcase-with-investments-old-regime">💼 With investments (old regime)<a class="anchor" aria-label="anchor" href="#briefcase-with-investments-old-regime"></a>
 </h3>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">person</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
@@ -205,9 +231,9 @@
 <div class="section level2">
 <h2 id="abacus-tax-calculator">🧮 Tax calculator<a class="anchor" aria-label="anchor" href="#abacus-tax-calculator"></a>
 </h2>
-<p><code><a href="reference/tax_payable.html">tax_payable()</a></code> computes Indian income tax under the <strong>Old</strong> and <strong>New</strong> regimes. It handles the standard deduction, investment deductions (NPS, 80C, 80D, 24B, 80TTA — capped at statutory limits, old regime), Section 87A rebate and 4% surcharge/cess.</p>
+<p><code><a href="reference/tax_payable.html">tax_payable()</a></code> works out Indian income tax under the <strong>Old</strong> and <strong>New</strong> regimes. A <strong>regime</strong> is simply a set of tax rules, and you can choose either one.</p>
 <div class="section level3">
-<h3 id="wrench-inputs">🔧 Inputs<a class="anchor" aria-label="anchor" href="#wrench-inputs"></a>
+<h3 id="inbox_tray-what-you-give">📥 What you give<a class="anchor" aria-label="anchor" href="#inbox_tray-what-you-give"></a>
 </h3>
 <table class="table">
 <colgroup>
@@ -217,25 +243,24 @@
 </colgroup>
 <thead><tr>
 <th>Column</th>
-<th align="center">Required</th>
-<th>Description</th>
+<th align="center">Needed?</th>
+<th>What it is</th>
 </tr></thead>
 <tbody>
 <tr>
 <td><code>id</code></td>
 <td align="center">✅</td>
-<td>Identifier for each taxpayer</td>
+<td>A number or name for each person</td>
 </tr>
 <tr>
 <td><code>annual_income</code></td>
 <td align="center">✅</td>
-<td>Gross annual income (₹)</td>
+<td>Total yearly income (₹)</td>
 </tr>
 <tr>
 <td><code>financial_year</code></td>
 <td align="center">➖</td>
-<td>Defaults to <code>2024</code>
-</td>
+<td>Year the financial year starts: <code>2023</code> to <code>2026</code> (default)</td>
 </tr>
 <tr>
 <td><code>tax_regime</code></td>
@@ -249,15 +274,15 @@
 <code>declared_NPS</code> <code>declared_80C</code> <code>declared_80D</code> <code>declared_24B</code> <code>declared_80TTA</code>
 </td>
 <td align="center">➖</td>
-<td>Declared investments / deductions (old regime only)</td>
+<td>Your investments and expenses that save tax (old regime only)</td>
 </tr>
 </tbody>
 </table>
 </div>
 <div class="section level3">
-<h3 id="outbox_tray-output">📤 Output<a class="anchor" aria-label="anchor" href="#outbox_tray-output"></a>
+<h3 id="outbox_tray-what-you-get-back">📤 What you get back<a class="anchor" aria-label="anchor" href="#outbox_tray-what-you-get-back"></a>
 </h3>
-<p>A data frame of class <code>ITR</code> with a readable <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> method and full detail underneath:</p>
+<p>A table with a short, readable print-out. The full details are in these columns:</p>
 <table class="table">
 <colgroup>
 <col width="50%">
@@ -265,95 +290,235 @@
 </colgroup>
 <thead><tr>
 <th>Column</th>
-<th>Meaning</th>
+<th>What it means</th>
 </tr></thead>
 <tbody>
 <tr>
 <td>💰 <code>annual_income</code>
 </td>
-<td>Income you supplied</td>
+<td>The income you gave</td>
 </tr>
 <tr>
 <td>🧾 <code>taxable_amount</code>
 </td>
-<td>Income after exemptions and deductions</td>
+<td>Income that is actually taxed</td>
 </tr>
 <tr>
 <td>📉 <code>rebate_under_investments</code>
 </td>
-<td>Deductions allowed after applying limits</td>
+<td>Investment deductions allowed, after limits</td>
 </tr>
 <tr>
 <td>🧮 <code>tax_from_income_slab</code>
 </td>
-<td>Tax computed from the slabs</td>
+<td>Tax worked out from the slabs</td>
 </tr>
 <tr>
 <td>🎁 <code>rebate_under_87A</code>
 </td>
-<td>Section 87A rebate applied</td>
+<td>Tax waived under Section 87A</td>
+</tr>
+<tr>
+<td>🏔️ <code>surcharge</code>
+</td>
+<td>Extra tax (₹) on income above ₹50 lakh</td>
 </tr>
 <tr>
 <td>🏛️ <code>tax_surcharge</code>
 </td>
-<td>4% surcharge / cess</td>
+<td>The 4% cess rate (an extra charge on tax)</td>
 </tr>
 <tr>
 <td>✅ <code>tax_value</code>
 </td>
-<td>The tax you owe</td>
+<td><strong>The tax you pay</strong></td>
 </tr>
 </tbody>
 </table>
 </div>
 <div class="section level3">
-<h3 id="chart_with_upwards_trend-fy-2024-slabs">📈 FY 2024 slabs<a class="anchor" aria-label="anchor" href="#chart_with_upwards_trend-fy-2024-slabs"></a>
+<h3 id="arrows_counterclockwise-how-it-works">🔄 How it works<a class="anchor" aria-label="anchor" href="#arrows_counterclockwise-how-it-works"></a>
 </h3>
+<pre class="mermaid"><code>flowchart LR
+    A["👤 Income &amp;&lt;br/&gt;declarations"] --&gt; B["🧾 Standard&lt;br/&gt;deduction"]
+    B --&gt; C["💼 Investment deductions&lt;br/&gt;(capped, old regime)"]
+    C --&gt; D["📊 Slab tax"]
+    D --&gt; E["🎁 Section 87A&lt;br/&gt;rebate"]
+    E --&gt; F["🏛️ Surcharge&lt;br/&gt;+ 4% cess"]
+    F --&gt; G["✅ Tax payable"]
+
+    classDef input fill:#E3F2FD,stroke:#1E88E5,color:#0D47A1;
+    classDef step fill:#FFF8E1,stroke:#FB8C00,color:#E65100;
+    classDef out fill:#E8F5E9,stroke:#43A047,color:#1B5E20;
+    class A input;
+    class B,C,D,E,F step;
+    class G out;</code></pre>
 <table class="table">
-<tr>
-<th>
-🆕 New regime
-</th>
-<th>
-🕰️ Old regime
-</th>
-</tr>
-<tr>
-<td>
-<table class="table">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
 <thead><tr>
-<th>Income (₹)</th>
-<th align="right">Rate</th>
+<th>Word</th>
+<th>Simple meaning</th>
 </tr></thead>
 <tbody>
 <tr>
-<td>0 – 3,00,000</td>
-<td align="right">0%</td>
+<td><strong>Standard deduction</strong></td>
+<td>A fixed amount taken off your income before tax</td>
 </tr>
 <tr>
-<td>3,00,000 – 6,00,000</td>
-<td align="right">5%</td>
+<td><strong>Slab</strong></td>
+<td>A band of income with its own tax rate</td>
 </tr>
 <tr>
-<td>6,00,000 – 9,00,000</td>
-<td align="right">10%</td>
+<td><strong>87A rebate</strong></td>
+<td>Tax waived if your taxable income is under a limit</td>
 </tr>
 <tr>
-<td>9,00,000 – 12,00,000</td>
-<td align="right">15%</td>
+<td><strong>Surcharge</strong></td>
+<td>Extra tax when taxable income is above ₹50 lakh</td>
 </tr>
 <tr>
-<td>12,00,000 – 15,00,000</td>
-<td align="right">20%</td>
-</tr>
-<tr>
-<td>Above 15,00,000</td>
-<td align="right">30%</td>
+<td><strong>Cess</strong></td>
+<td>An extra 4% charged on the tax and surcharge</td>
 </tr>
 </tbody>
 </table>
-</td>
-<td>
+<p><strong>🔧 For developers:</strong> this is how the code fits together. New calculators follow the same pattern.</p>
+<pre class="mermaid"><code>flowchart TB
+    G["tax_payable(x, ...)&lt;br/&gt;&lt;i&gt;S3 generic&lt;/i&gt;"] --&gt; N["tax_payable.default&lt;br/&gt;&lt;i&gt;numeric vector&lt;/i&gt;"]
+    G --&gt; DF["tax_payable.data.frame&lt;br/&gt;&lt;i&gt;the engine&lt;/i&gt;"]
+    N --&gt;|builds a data frame| DF
+    DF --&gt; T[("📚 data.* tables&lt;br/&gt;slabs · rebates · limits")]
+    DF --&gt; P["print.ITR&lt;br/&gt;&lt;i&gt;friendly summary&lt;/i&gt;"]</code></pre>
+<blockquote>
+<p>🧠 <strong>Rules are data, not code.</strong> Slabs, rebates and limits sit in tables, listed by regime and year. A new Budget mostly means adding new rows.</p>
+</blockquote>
+</div>
+<div class="section level3">
+<h3 id="bar_chart-new-or-old-regime">📊 New or old regime?<a class="anchor" aria-label="anchor" href="#bar_chart-new-or-old-regime"></a>
+</h3>
+<p><img src="reference/figures/regime-comparison.png" alt="Line chart of tax by income for FY 2026-27. The old regime with no investments costs more than the new regime at higher incomes." width="100%"></p>
+<p>This chart assumes <strong>no investments</strong> under the old regime. Your investments lower the old regime tax, so check both with your own numbers:</p>
+<table class="table">
+<colgroup>
+<col width="33%">
+<col width="33%">
+<col width="33%">
+</colgroup>
+<thead><tr>
+<th align="right">Yearly income (₹)</th>
+<th align="right">New regime tax (₹)</th>
+<th align="right">Old regime tax, no investments (₹)</th>
+</tr></thead>
+<tbody>
+<tr>
+<td align="right">8,00,000</td>
+<td align="right">0</td>
+<td align="right">65,000</td>
+</tr>
+<tr>
+<td align="right">12,00,000</td>
+<td align="right">0</td>
+<td align="right">1,63,800</td>
+</tr>
+<tr>
+<td align="right">15,00,000</td>
+<td align="right">97,500</td>
+<td align="right">2,57,400</td>
+</tr>
+<tr>
+<td align="right">20,00,000</td>
+<td align="right">1,92,400</td>
+<td align="right">4,13,400</td>
+</tr>
+<tr>
+<td align="right">30,00,000</td>
+<td align="right">4,75,800</td>
+<td align="right">7,25,400</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section level3">
+<h3 id="chart_with_upwards_trend-tax-slabs">📈 Tax slabs<a class="anchor" aria-label="anchor" href="#chart_with_upwards_trend-tax-slabs"></a>
+</h3>
+<p>Each rate applies only to the income inside its band. <code>2026</code> means FY 2026-27 (April 2026 to March 2027).</p>
+<p><strong>New regime</strong></p>
+<table style="width:100%;" class="table">
+<colgroup>
+<col width="30%">
+<col width="23%">
+<col width="23%">
+<col width="23%">
+</colgroup>
+<thead><tr>
+<th align="right">Rate</th>
+<th><code>2023</code></th>
+<th><code>2024</code></th>
+<th>
+<code>2025</code>, <code>2026</code>
+</th>
+</tr></thead>
+<tbody>
+<tr>
+<td align="right">0%</td>
+<td>up to 3,00,000</td>
+<td>up to 3,00,000</td>
+<td>up to 4,00,000</td>
+</tr>
+<tr>
+<td align="right">5%</td>
+<td>3–6 lakh</td>
+<td>3–7 lakh</td>
+<td>4–8 lakh</td>
+</tr>
+<tr>
+<td align="right">10%</td>
+<td>6–9 lakh</td>
+<td>7–10 lakh</td>
+<td>8–12 lakh</td>
+</tr>
+<tr>
+<td align="right">15%</td>
+<td>9–12 lakh</td>
+<td>10–12 lakh</td>
+<td>12–16 lakh</td>
+</tr>
+<tr>
+<td align="right">20%</td>
+<td>12–15 lakh</td>
+<td>12–15 lakh</td>
+<td>16–20 lakh</td>
+</tr>
+<tr>
+<td align="right">25%</td>
+<td>none</td>
+<td>none</td>
+<td>20–24 lakh</td>
+</tr>
+<tr>
+<td align="right">30%</td>
+<td>above 15 lakh</td>
+<td>above 15 lakh</td>
+<td>above 24 lakh</td>
+</tr>
+<tr>
+<td align="right">Standard deduction</td>
+<td>50,000</td>
+<td>75,000</td>
+<td>75,000</td>
+</tr>
+<tr>
+<td align="right">87A rebate (taxable income limit)</td>
+<td>25,000 (7 lakh)</td>
+<td>25,000 (7 lakh)</td>
+<td>60,000 (12 lakh)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Old regime</strong> (below 60 years, unchanged from <code>2023</code> to <code>2026</code>)</p>
 <table class="table">
 <thead><tr>
 <th>Income (₹)</th>
@@ -378,13 +543,12 @@
 </tr>
 </tbody>
 </table>
-</td>
-</tr>
-</table>
+<p>Standard deduction ₹50,000; 87A rebate up to ₹12,500 for taxable income up to ₹5 lakh.</p>
 </div>
 <div class="section level3">
-<h3 id="label-deduction-limits-old-regime-fy-2024">🏷️ Deduction limits (old regime, FY 2024)<a class="anchor" aria-label="anchor" href="#label-deduction-limits-old-regime-fy-2024"></a>
+<h3 id="bookmark-deduction-limits">🔖 Deduction limits<a class="anchor" aria-label="anchor" href="#bookmark-deduction-limits"></a>
 </h3>
+<p>These apply to the <strong>old regime</strong> only.</p>
 <table class="table">
 <thead><tr>
 <th align="center">Section</th>
@@ -426,72 +590,146 @@
 </table>
 <hr>
 </div>
-<div class="section level3">
-<h3 id="gear-how-it-works">⚙️ How it works<a class="anchor" aria-label="anchor" href="#gear-how-it-works"></a>
-</h3>
-<pre class="mermaid"><code>flowchart LR
-    A["👤 Income &amp;&lt;br/&gt;declarations"] --&gt; B["🧾 Standard&lt;br/&gt;deduction"]
-    B --&gt; C["💼 Investment deductions&lt;br/&gt;(capped, old regime)"]
-    C --&gt; D["📊 Slab tax"]
-    D --&gt; E["🎁 Section 87A&lt;br/&gt;rebate"]
-    E --&gt; F["🏛️ 4% surcharge&lt;br/&gt;/ cess"]
-    F --&gt; G["✅ Tax payable"]
-
-    classDef input fill:#E3F2FD,stroke:#1E88E5,color:#0D47A1;
-    classDef step fill:#FFF8E1,stroke:#FB8C00,color:#E65100;
-    classDef out fill:#E8F5E9,stroke:#43A047,color:#1B5E20;
-    class A input;
-    class B,C,D,E,F step;
-    class G out;</code></pre>
-<p>The tax calculator is deliberately small and layered (new calculators follow the same generic → method → data-table pattern):</p>
-<pre class="mermaid"><code>flowchart TB
-    G["tax_payable(x, ...)&lt;br/&gt;&lt;i&gt;S3 generic&lt;/i&gt;"] --&gt; N["tax_payable.default&lt;br/&gt;&lt;i&gt;numeric vector&lt;/i&gt;"]
-    G --&gt; DF["tax_payable.data.frame&lt;br/&gt;&lt;i&gt;the engine&lt;/i&gt;"]
-    N --&gt;|builds a data frame| DF
-    DF --&gt; T[("📚 data.* tables&lt;br/&gt;slabs · rebates · limits")]
-    DF --&gt; P["print.ITR&lt;br/&gt;&lt;i&gt;friendly summary&lt;/i&gt;"]</code></pre>
-<blockquote>
-<p>🧠 <strong>Rules are data, not code.</strong> Every slab, exemption and limit is stored in a table keyed by <code>tax_regime</code> and <code>financial_year</code>, so supporting a new Budget is mostly a matter of adding rows.</p>
-</blockquote>
-<hr>
-</div>
 </div>
 <div class="section level2">
-<h2 id="world_map-roadmap">🗺️ Roadmap<a class="anchor" aria-label="anchor" href="#world_map-roadmap"></a>
+<h2 id="receipt-gst-calculator">🧾 GST calculator<a class="anchor" aria-label="anchor" href="#receipt-gst-calculator"></a>
+</h2>
+<p><code><a href="reference/gst_calculator.html">gst_calculator()</a></code> adds GST to a price, or takes it out of a price that already includes it. You give the rate, because the legal rate depends on the HSN or SAC code of the item.</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Add 18% within a state: CGST 900 + SGST 900, total 11800</span></span>
+<span><span class="fu"><a href="reference/gst_calculator.html">gst_calculator</a></span><span class="op">(</span><span class="fl">10000</span>, rate <span class="op">=</span> <span class="fl">18</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Price already includes GST, sale between states</span></span>
+<span><span class="fu"><a href="reference/gst_calculator.html">gst_calculator</a></span><span class="op">(</span><span class="fl">11800</span>, rate <span class="op">=</span> <span class="fl">18</span>, inclusive <span class="op">=</span> <span class="cn">TRUE</span>, supply_type <span class="op">=</span> <span class="st">"inter"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Many bills at once</span></span>
+<span><span class="va">bills</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>id <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">2</span>, amount <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10000</span>, <span class="fl">1000</span><span class="op">)</span>, rate <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">18</span>, <span class="fl">5</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="reference/gst_calculator.html">gst_calculator</a></span><span class="op">(</span><span class="va">bills</span><span class="op">)</span></span></code></pre></div>
+<table class="table">
+<colgroup>
+<col width="21%">
+<col width="35%">
+<col width="21%">
+<col width="21%">
+</colgroup>
+<thead><tr>
+<th>Input</th>
+<th align="center">Required</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td align="center">✅ (table input)</td>
+<td></td>
+<td>Identifier for each bill</td>
+</tr>
+<tr>
+<td><code>amount</code></td>
+<td align="center">✅</td>
+<td></td>
+<td>Price in rupees</td>
+</tr>
+<tr>
+<td><code>rate</code></td>
+<td align="center">✅</td>
+<td></td>
+<td>GST rate in percent</td>
+</tr>
+<tr>
+<td><code>inclusive</code></td>
+<td align="center"></td>
+<td><code>FALSE</code></td>
+<td>Does the price already include GST?</td>
+</tr>
+<tr>
+<td><code>supply_type</code></td>
+<td align="center"></td>
+<td><code>"intra"</code></td>
+<td>
+<code>"intra"</code> (CGST + SGST) or <code>"inter"</code> (IGST)</td>
+</tr>
+<tr>
+<td><code>invoice_date</code></td>
+<td align="center"></td>
+<td>today</td>
+<td>A rate not in force on this date gives a warning</td>
+</tr>
+</tbody>
+</table>
+<p>Set <code>round_tax = TRUE</code> to round each tax to the nearest rupee. For a Union Territory without a legislature, read <code>sgst</code> as UTGST.</p>
+<hr>
+</div>
+<div class="section level2">
+<h2 id="compass-roadmap">🧭 Roadmap<a class="anchor" aria-label="anchor" href="#compass-roadmap"></a>
 </h2>
 <pre class="mermaid"><code>timeline
     title EasyCalculator journey
-    section Released
-        v0.0.1 : 🧮 Income tax calculator
+    section Done
+        v0.0.1 : 🧮 Income tax calculator : 🧾 GST calculator
     section Planned
-        Calculators : 🧾 GST calculator : 🏦 Loan scheduler
-        Insights : 📊 summary &amp; plot methods : 📘 Vignettes &amp; cheat sheet
-        Apps : 🖥️ Embedded Shiny app : 🔗 Links to official references</code></pre>
+        Calculators : 🏦 Loan scheduler
+        Insights : 📊 Summary and charts : 📘 Guides and cheat sheet
+        Apps : 💻 Shiny web app : 🔗 Links to official rules</code></pre>
 <ul class="task-list">
-<li><label><input type="checkbox" checked>🧮 Income tax calculator — <code><a href="reference/tax_payable.html">tax_payable()</a></code></label></li>
-<li><label><input type="checkbox">🧾 GST calculator — <code>gst_calculator()</code></label></li>
-<li><label><input type="checkbox">🏦 Loan scheduler — <code>loan_schedular()</code></label></li>
+<li><label><input type="checkbox" checked>🧮 Income tax calculator, <code><a href="reference/tax_payable.html">tax_payable()</a></code></label></li>
+<li><label><input type="checkbox" checked>📅 Rules for FY 2023-24 to FY 2026-27</label></li>
+<li><label><input type="checkbox" checked>🧾 GST calculator, <code><a href="reference/gst_calculator.html">gst_calculator()</a></code></label></li>
+<li><label><input type="checkbox">🏦 Loan scheduler, <code>loan_schedular()</code></label></li>
 <li><label><input type="checkbox">📊 <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> and <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> methods</label></li>
-<li><label><input type="checkbox">📘 Vignettes (examples and concepts) and a cheat sheet</label></li>
-<li><label><input type="checkbox">🖥️ Embedded Shiny app</label></li>
-<li><label><input type="checkbox">📅 Additional financial years</label></li>
+<li><label><input type="checkbox">📘 Vignettes (guides with examples) and a cheat sheet</label></li>
+<li><label><input type="checkbox">💻 Shiny web app inside the package</label></li>
 </ul>
 <hr>
 </div>
 <div class="section level2">
-<h2 id="warning-good-to-know">⚠️ Good to know<a class="anchor" aria-label="anchor" href="#warning-good-to-know"></a>
+<h2 id="bell-good-to-know">🔔 Good to know<a class="anchor" aria-label="anchor" href="#bell-good-to-know"></a>
 </h2>
 <ul>
-<li>📅 For the tax calculator, only <strong>FY 2024</strong> rules are included today. Unknown years fall back to 2024 in data-frame input.</li>
-<li>🚧 The package is <strong>under review</strong>; expect changes and improvements, and please report any issues you find.</li>
-<li>🧑‍⚖️ This package is an aid for estimation and learning — <strong>not</strong> professional tax advice. Always verify against the official Income Tax Department rules or consult a qualified tax professional.</li>
+<li>📅 Rules cover <strong>FY 2023-24 to FY 2026-27</strong>. In table input, an unknown year is treated as 2026 and you get a warning.</li>
+<li>🧓 <strong>Not covered yet:</strong> senior citizen slabs and income taxed at special rates (such as capital gains).</li>
+<li>🧑‍⚖️ Results are estimates for learning. They are <strong>not</strong> professional tax advice. Please check the Income Tax Department rules or ask a tax expert.</li>
 </ul>
+<hr>
+</div>
+<div class="section level2">
+<h2 id="books-learn-more">📚 Learn more<a class="anchor" aria-label="anchor" href="#books-learn-more"></a>
+</h2>
+<table class="table">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
+<thead><tr>
+<th>I want to…</th>
+<th>Read this</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>🧾 Understand the tax rules used here</td>
+<td><a href="https://github.com/Poduval/EasyCalculator/blob/main/dev/INDIAN_TAX_BACKGROUND.md" class="external-link">Tax background</a></td>
+</tr>
+<tr>
+<td>💡 Read the idea behind each calculator</td>
+<td><a href="https://github.com/Poduval/EasyCalculator/blob/main/dev/docs/README.md" class="external-link">Concept notes</a></td>
+</tr>
+<tr>
+<td>🆕 See what changed</td>
+<td><a href="https://github.com/Poduval/EasyCalculator/blob/main/NEWS.md" class="external-link">Change log</a></td>
+</tr>
+<tr>
+<td>🗂️ Find a file in the project</td>
+<td><a href="https://github.com/Poduval/EasyCalculator/blob/main/dev/FILE_INDEX.md" class="external-link">File index</a></td>
+</tr>
+</tbody>
+</table>
 <hr>
 </div>
 <div class="section level2">
 <h2 id="handshake-contributing">🤝 Contributing<a class="anchor" aria-label="anchor" href="#handshake-contributing"></a>
 </h2>
-<p>Contributions, issues and ideas are welcome! 🙌</p>
+<p>Ideas, bug reports and code are all welcome! 🙌</p>
 <ol style="list-style-type: decimal">
 <li>🍴 Fork the repo and create a feature branch</li>
 <li>🛠️ Make your change (edit roxygen comments in <code>R/</code>, then run <code>devtools::document()</code>)</li>
@@ -504,7 +742,7 @@
 <div class="section level2">
 <h2 id="page_facing_up-license">📄 License<a class="anchor" aria-label="anchor" href="#page_facing_up-license"></a>
 </h2>
-<p>Released under the <strong>GPL-2</strong> license. See <a href="LICENSE.html">LICENSE.md</a>.</p>
+<p>Released under the <strong>GPL (version 2 or later)</strong> license. See <a href="LICENSE.html">LICENSE.md</a>.</p>
 <div align="center">
 <p>Made with ❤️ in R by <a href="https://github.com/Poduval" class="external-link">Rakesh Poduval</a></p>
 <p>⭐ If you find this useful, please consider starring the repository!</p>
@@ -561,7 +799,17 @@
 
 
 
-
-
-  </body>
+  <script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+  const blocks = [...document.querySelectorAll("pre.mermaid")].map((pre) => {
+    const div = document.createElement("div");
+    div.className = "mermaid";
+    div.textContent = pre.textContent;
+    (pre.closest("div.sourceCode") || pre).replaceWith(div);
+    return div;
+  });
+  mermaid.initialize({ startOnLoad: false });
+  await mermaid.run({ nodes: blocks });
+</script>
+</body>
 </html>

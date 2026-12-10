@@ -9,7 +9,10 @@ people at once) and returns a transparent, step-by-step result.
 - [`tax_payable()`](https://poduval.github.io/EasyCalculator/reference/tax_payable.md):
   income tax under the old and new regimes.
 
-More calculators (GST, loan scheduler) are planned.
+- [`gst_calculator()`](https://poduval.github.io/EasyCalculator/reference/gst_calculator.md):
+  add GST to a price or extract it from an inclusive price.
+
+A loan scheduler is planned.
 
 ## See also
 

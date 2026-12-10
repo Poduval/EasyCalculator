@@ -16,7 +16,7 @@ data.taxrebate_under87A
 
 ## Format
 
-data.taxrebate: A data frame (11, 6):
+data.taxrebate: A data frame (8, 6):
 
 - rebate.id:
 
@@ -42,7 +42,7 @@ data.taxrebate: A data frame (11, 6):
 
   comments or additional information
 
-data.taxrebate: A data frame (11, 6):
+data.taxrebate_under87A: A data frame (8, 8):
 
 - rebate.id:
 
@@ -56,13 +56,21 @@ data.taxrebate: A data frame (11, 6):
 
   maximum rebate
 
+- income.limit:
+
+  highest taxable income eligible for the rebate
+
+- marginal.relief:
+
+  whether relief applies just above `income.limit`
+
 - tax_regime:
 
   old or new regime
 
 - financial_year:
 
-  financial year
+  year the financial year starts in
 
 - rebate.info:
 

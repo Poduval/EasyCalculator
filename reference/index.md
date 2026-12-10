@@ -12,3 +12,10 @@ Income tax calculation (old vs new regime).
 
 - [`tax_payable()`](https://poduval.github.io/EasyCalculator/reference/tax_payable.md)
   : Method to calculate final payable tax
+
+## GST
+
+Add GST to a price or extract it from an inclusive price.
+
+- [`gst_calculator()`](https://poduval.github.io/EasyCalculator/reference/gst_calculator.md)
+  : GST calculator

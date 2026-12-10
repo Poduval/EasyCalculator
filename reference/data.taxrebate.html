@@ -54,7 +54,7 @@ band in <code>data.taxslabs</code>.</p>
 
     <div class="section level2">
     <h2 id="format">Format<a class="anchor" aria-label="anchor" href="#format"></a></h2>
-    <p>data.taxrebate: A data frame (11, 6):</p><dl><dt>rebate.id</dt>
+    <p>data.taxrebate: A data frame (8, 6):</p><dl><dt>rebate.id</dt>
 <dd><p>rebate identification number</p></dd>
 
 <dt>rebate.code</dt>
@@ -73,7 +73,7 @@ band in <code>data.taxslabs</code>.</p>
 <dd><p>comments or additional information</p></dd>
 
 
-</dl><p>data.taxrebate: A data frame (11, 6):</p><dl><dt>rebate.id</dt>
+</dl><p>data.taxrebate_under87A: A data frame (8, 8):</p><dl><dt>rebate.id</dt>
 <dd><p>rebate identification number</p></dd>
 
 <dt>rebate.code</dt>
@@ -82,11 +82,17 @@ band in <code>data.taxslabs</code>.</p>
 <dt>rebate.limit</dt>
 <dd><p>maximum rebate</p></dd>
 
+<dt>income.limit</dt>
+<dd><p>highest taxable income eligible for the rebate</p></dd>
+
+<dt>marginal.relief</dt>
+<dd><p>whether relief applies just above <code>income.limit</code></p></dd>
+
 <dt>tax_regime</dt>
 <dd><p>old or new regime</p></dd>
 
 <dt>financial_year</dt>
-<dd><p>financial year</p></dd>
+<dd><p>year the financial year starts in</p></dd>
 
 <dt>rebate.info</dt>
 <dd><p>comments or additional information</p></dd>
@@ -110,7 +116,16 @@ band in <code>data.taxslabs</code>.</p>
 
 
 
-
-
-  </body></html>
+  <script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+  const blocks = [...document.querySelectorAll("pre.mermaid")].map((pre) => {
+    const div = document.createElement("div");
+    div.className = "mermaid";
+    div.textContent = pre.textContent;
+    (pre.closest("div.sourceCode") || pre).replaceWith(div);
+    return div;
+  });
+  mermaid.initialize({ startOnLoad: false });
+  await mermaid.run({ nodes: blocks });
+</script></body></html>
 
