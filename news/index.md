@@ -10,6 +10,7 @@ scenes](#id_-behind-the-scenes) · [Backlog](#id_-backlog)
 
 ### ✨ New features
 
+- 🎨 New hex sticker and website icons: a calculator with a rupee sign.
 - 🧾 New
   [`gst_calculator()`](https://poduval.github.io/EasyCalculator/reference/gst_calculator.md):
   adds GST to a price or extracts it from an inclusive price, split into

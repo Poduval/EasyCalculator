@@ -1,6 +1,7 @@
 # EasyCalculator
 
-![EasyCalculator logo](reference/figures/logo.png)
+![EasyCalculator hex sticker: a calculator with a rupee
+sign](reference/figures/logo.png)
 
 ### 🇮🇳 Simple, transparent financial calculators for India — built in R
 
