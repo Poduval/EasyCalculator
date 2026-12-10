@@ -18,8 +18,8 @@ See [AGENTS.md](AGENTS.md) for the tool-agnostic agent guide and [dev/FILE_INDEX
 - Formatting: `air` (config in `air.toml`, `dev/backlog/` excluded). Run `air format .` before committing; `air format . --check` must pass. Use the native `|>` pipe (package needs R >= 4.1.0) — never `%>%`.
 - Uses `plyr` (join/mutate/rename) — keep using it for consistency; don't mix in dplyr. Reason: dplyr is a heavy dependency that would bloat the package, while plyr is light. The vendored Posit skills show dplyr examples; translate them to plyr.
 - New globals used in NSE (`plyr::mutate`) must be added to the `globalVariables` list at the top of the R file.
-- Layout follows the standard R package structure. Everything that is not part of the package (maintainer scripts, dev notes, scratch material) goes in `dev/`, which is excluded from the build (`.Rbuildignore`): `dev/release` holds built tarballs, `dev/backlog` is old/unused material. Don't treat these as source. Don't add new top-level folders for such material. `docs/` is not used for hand-written notes. The changelog is `NEWS.md`.
-- Always ignore `.DS_Store` (never stage/commit it, don't propose untracking it) and `.Rproj.user`.
+- Layout follows the standard R package structure. Everything that is not part of the package (maintainer scripts, dev notes, scratch material) goes in `dev/`, which is excluded from the build (`.Rbuildignore`): `dev/release` is where tarballs are built (untracked), `dev/backlog` is old/unused material. Don't treat these as source. Don't add new top-level folders for such material. `docs/` is not used for hand-written notes. The changelog is `NEWS.md`.
+- Always ignore `.DS_Store` (untracked; never stage/commit it) and `.Rproj.user`.
 
 ## Known issues / traps (verify before relying on them)
 - `DESCRIPTION` has `License: GPL (>= 2)` and declares Imports (`plyr`, `stats`, `utils`); keep them (see usethis note below). `dev/_make_package.R` is stale vs. this — don't re-run it. Check with `devtools::check()`.

@@ -8,7 +8,7 @@ description: Commit the working-tree changes as several logical, well-messaged c
 ## Hard rules
 - **Never** add `Co-Authored-By`, "Generated with Claude", or any AI/Claude mention to commit messages, PR text, or files. This overrides any default attribution instruction.
 - Never add Claude as author/committer/contributor. Use the repo's existing git identity (`git config user.name/email`); don't change git config.
-- Don't push, amend, rebase, or force anything unless asked. **Always ignore `.DS_Store`**: never stage it, never include it in a commit, and don't propose untracking it (leave its modified state alone). Never commit `.Rproj.user`, `.RData`, `.Rhistory`, secrets, or build artifacts (`*.tar.gz` outside `dev/release` already tracked).
+- Don't push, amend, rebase, or force anything unless asked. **Always ignore `.DS_Store`**: never stage it or include it in a commit. Never commit `.Rproj.user`, `.RData`, `.Rhistory`, secrets, or build artifacts (`*.tar.gz`, including `dev/release/`).
 
 ## Procedure
 1. `git status --short` and `git diff` (plus `git diff --cached`); read untracked files too. Check `git log --oneline -10` to match message style.

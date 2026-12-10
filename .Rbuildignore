@@ -10,3 +10,4 @@
 ^pkgdown-site$
 ^pkgdown$
 ^air\.toml$
+(^|/)\.DS_Store$
