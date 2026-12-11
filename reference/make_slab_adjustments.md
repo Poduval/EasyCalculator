@@ -26,6 +26,10 @@ make_slab_adjustments(x, slab_min = 0, slab_max = 0, slab_pct = 0)
 
   percentage of tax to be paid
 
+## Value
+
+numeric vector: the tax falling in each slab
+
 ## Examples
 
 ``` r

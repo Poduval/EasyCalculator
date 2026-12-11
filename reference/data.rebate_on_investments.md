@@ -1,6 +1,7 @@
 # tax rebates under step 2
 
-tax rebates after tax slab adjustments
+limits on the investment deductions taken from income before the slabs
+are applied (old regime)
 
 ## Usage
 

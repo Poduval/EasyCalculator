@@ -61,6 +61,7 @@
 <li>Declared amounts are no longer shown as <code>2e+05</code>. The package no longer sets <code>options(scipen)</code>.</li>
 <li>The basic exemption was taken off twice (once from income, again as the 0% slab), so tax came out too low. Now <code>taxable_amount</code> is income less the standard deduction (and old regime investments), and <code>limit_under_basic_exmption</code> holds only the standard deduction.</li>
 <li>The 4% cess is now added (tax was 4% too low).</li>
+<li>Printing a result after removing some of its columns no longer fails.</li>
 <li>
 <code>print.ITR</code> is now used when printing results (the class order was reversed).</li>
 </ul></div>
@@ -71,13 +72,13 @@
 <li>🧪 Tests added with testthat (<code>tests/testthat/</code>).</li>
 <li>📚 Added <code>dev/INDIAN_TAX_BACKGROUND.md</code> (rules and sources) and concept notes in <code>dev/docs/</code>.</li>
 <li>📖 The documents now present EasyCalculator as a set of calculators, with tables of contents, diagrams and simpler language.</li>
-<li>🌐 The website now draws the diagrams, and hides internal help pages.</li>
+<li>🌐 The website now draws the diagrams, hides internal help pages, and no longer keeps old or agent-only files.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="pushpin-backlog-0-0-1">📌 Backlog<a class="anchor" aria-label="anchor" href="#pushpin-backlog-0-0-1"></a></h3>
 <ul><li>🏦 Loan scheduler: <code>loan_schedular()</code>
 </li>
-<li>📊 <code>print</code>, <code>summary</code> and <code>plot</code> methods for the class <code>taxcalculator</code>
+<li>📊 <code>summary</code> and <code>plot</code> methods for the class <code>ITR</code>
 </li>
 <li>📄 A cheat sheet</li>
 <li>📘 A vignette (guide) with examples</li>

@@ -3,10 +3,6 @@
 Income tax calculator. Returns the tax amount payable under the old or
 new regime, for a numeric vector of incomes or a data frame.
 
-default method for numeric vector input
-
-Function to calculate final payable tax
-
 ## Usage
 
 ``` r
@@ -33,27 +29,47 @@ tax_payable(x, ...)
 
 - ...:
 
-  additional parameters
+  must be empty; anything here gives a warning
 
 - financial_year:
 
   financial year for which tax needs to be calculated, given as the year
-  it starts in: 2026 means FY 2026-27. Available: 2023 to 2026.
+  it starts in: 2026 means FY 2026-27. Available: 2023 to 2026. Used for
+  numeric input; a data frame carries its own column.
 
 - tax_regime:
 
-  new or old
+  `"new"` or `"old"`. Used for numeric input; a data frame carries its
+  own column.
+
+## Value
+
+a data frame of class `ITR`, one row per taxpayer, with the columns
+`id`, `financial_year`, `tax_regime`, `annual_income`, `taxable_amount`,
+`tax_value` (the tax payable, including cess),
+`limit_under_basic_exmption` (the standard deduction),
+`investments_declared`, `rebate_under_investments`,
+`limit_under_investments`, `tax_from_income_slab`, `rebate_under_87A`,
+`limit_under_87A`, `surcharge` (rupees) and `tax_surcharge` (cess rate)
 
 ## Examples
 
 ``` r
-if (FALSE) { # \dontrun{
 library(EasyCalculator)
 tax_payable(1150000)
-} # }
-if (FALSE) { # \dontrun{
-library(EasyCalculator)
-x <- cbind.data.frame(id = c(1, 2, 3), annual_income = c(1400000, 2000000, 3000000))
-tax_payable(x)
-} # }
+#>   id taxable_amount tax_value financial_year
+#> 1  1        1075000         0           2026
+tax_payable(1150000, tax_regime = "old")
+#>   id taxable_amount tax_value financial_year
+#> 1  1        1100000    148200           2026
+
+people <- data.frame(
+  id = 1:3,
+  annual_income = c(1400000, 2000000, 3000000)
+)
+tax_payable(people)
+#>   id taxable_amount tax_value financial_year
+#> 1  1        1325000     81900           2026
+#> 2  2        1925000    192400           2026
+#> 3  3        2925000    475800           2026
 ```

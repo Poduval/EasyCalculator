@@ -60,6 +60,7 @@ These can change your results or break old code.
   less the standard deduction (and old regime investments), and
   `limit_under_basic_exmption` holds only the standard deduction.
 - The 4% cess is now added (tax was 4% too low).
+- Printing a result after removing some of its columns no longer fails.
 - `print.ITR` is now used when printing results (the class order was
   reversed).
 
@@ -74,12 +75,13 @@ These can change your results or break old code.
   concept notes in `dev/docs/`.
 - 📖 The documents now present EasyCalculator as a set of calculators,
   with tables of contents, diagrams and simpler language.
-- 🌐 The website now draws the diagrams, and hides internal help pages.
+- 🌐 The website now draws the diagrams, hides internal help pages, and
+  no longer keeps old or agent-only files.
 
 ### 📌 Backlog
 
 - 🏦 Loan scheduler: `loan_schedular()`
-- 📊 `print`, `summary` and `plot` methods for the class `taxcalculator`
+- 📊 `summary` and `plot` methods for the class `ITR`
 - 📄 A cheat sheet
 - 📘 A vignette (guide) with examples
 - 💡 A vignette that explains the ideas used in the package

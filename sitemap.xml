@@ -5,6 +5,7 @@
 <url><loc>https://poduval.github.io/EasyCalculator/index.html</loc></url>
 <url><loc>https://poduval.github.io/EasyCalculator/news/index.html</loc></url>
 <url><loc>https://poduval.github.io/EasyCalculator/reference/EasyCalculator-package.html</loc></url>
+<url><loc>https://poduval.github.io/EasyCalculator/reference/as_invoice_date.html</loc></url>
 <url><loc>https://poduval.github.io/EasyCalculator/reference/data.gstrates.html</loc></url>
 <url><loc>https://poduval.github.io/EasyCalculator/reference/data.rebate_on_investments.html</loc></url>
 <url><loc>https://poduval.github.io/EasyCalculator/reference/data.surcharge.html</loc></url>
@@ -16,6 +17,8 @@
 <url><loc>https://poduval.github.io/EasyCalculator/reference/make_surcharge.html</loc></url>
 <url><loc>https://poduval.github.io/EasyCalculator/reference/print.GST.html</loc></url>
 <url><loc>https://poduval.github.io/EasyCalculator/reference/print.ITR.html</loc></url>
+<url><loc>https://poduval.github.io/EasyCalculator/reference/round_half_up.html</loc></url>
 <url><loc>https://poduval.github.io/EasyCalculator/reference/tax_payable.html</loc></url>
+<url><loc>https://poduval.github.io/EasyCalculator/reference/warn_rate_not_in_force.html</loc></url>
 </urlset>
 

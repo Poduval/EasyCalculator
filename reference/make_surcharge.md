@@ -27,3 +27,7 @@ make_surcharge(income, tax, slabs, bands)
 - bands:
 
   rows of `data.surcharge` for the same regime and year
+
+## Value
+
+the surcharge in rupees, `NA` if `income` is missing

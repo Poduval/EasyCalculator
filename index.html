@@ -89,7 +89,15 @@
 <li><a href="#id_-deduction-limits">🔖 Deduction limits</a></li>
 </ul>
 </li>
-<li><a href="#id_-gst-calculator">🧾 GST calculator</a></li>
+<li>
+<a href="#id_-gst-calculator">🧾 GST calculator</a>
+<ul>
+<li><a href="#id_-what-you-give-1">📥 What you give</a></li>
+<li><a href="#id_-what-you-get-back-1">📤 What you get back</a></li>
+<li><a href="#id_-how-it-works-1">🔄 How it works</a></li>
+<li><a href="#id_-gst-rates">📊 GST rates</a></li>
+</ul>
+</li>
 <li><a href="#id_-roadmap">🧭 Roadmap</a></li>
 <li><a href="#id_-good-to-know">🔔 Good to know</a></li>
 <li><a href="#id_-learn-more">📚 Learn more</a></li>
@@ -189,7 +197,7 @@
 <div class="section level2">
 <h2 id="rocket-quick-start">🚀 Quick start<a class="anchor" aria-label="anchor" href="#rocket-quick-start"></a>
 </h2>
-<p>These examples use the income tax calculator. All amounts are in rupees (₹) per year.</p>
+<p>These examples use the income tax calculator, where amounts are in rupees (₹) per year. For GST examples, see the <a href="#id_-gst-calculator">GST calculator</a>.</p>
 <div class="section level3">
 <h3 id="bust_in_silhouette-a-single-taxpayer">👤 A single taxpayer<a class="anchor" aria-label="anchor" href="#bust_in_silhouette-a-single-taxpayer"></a>
 </h3>
@@ -605,6 +613,10 @@
 <span><span class="co"># Many bills at once</span></span>
 <span><span class="va">bills</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>id <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">2</span>, amount <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10000</span>, <span class="fl">1000</span><span class="op">)</span>, rate <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">18</span>, <span class="fl">5</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="reference/gst_calculator.html">gst_calculator</a></span><span class="op">(</span><span class="va">bills</span><span class="op">)</span></span></code></pre></div>
+<div class="section level3">
+<h3 id="inbox_tray-what-you-give-1">📥 What you give<a class="anchor" aria-label="anchor" href="#inbox_tray-what-you-give-1"></a>
+</h3>
+<p>For single values, pass the amounts first and then the rest by name. For many bills, give a table with these columns (<code>amount</code> is the first argument for single values).</p>
 <table class="table">
 <colgroup>
 <col width="21%">
@@ -614,52 +626,201 @@
 </colgroup>
 <thead><tr>
 <th>Input</th>
-<th align="center">Required</th>
+<th align="center">Needed?</th>
 <th>Default</th>
-<th>Meaning</th>
+<th>What it is</th>
 </tr></thead>
 <tbody>
 <tr>
 <td><code>id</code></td>
-<td align="center">✅ (table input)</td>
+<td align="center">✅ (table only)</td>
 <td></td>
-<td>Identifier for each bill</td>
+<td>A number or name for each bill</td>
 </tr>
 <tr>
 <td><code>amount</code></td>
 <td align="center">✅</td>
 <td></td>
-<td>Price in rupees</td>
+<td>Price in rupees, zero or more</td>
 </tr>
 <tr>
 <td><code>rate</code></td>
 <td align="center">✅</td>
 <td></td>
-<td>GST rate in percent</td>
+<td>GST rate in percent (<code>18</code> means 18%)</td>
 </tr>
 <tr>
 <td><code>inclusive</code></td>
-<td align="center"></td>
+<td align="center">➖</td>
 <td><code>FALSE</code></td>
 <td>Does the price already include GST?</td>
 </tr>
 <tr>
 <td><code>supply_type</code></td>
-<td align="center"></td>
+<td align="center">➖</td>
 <td><code>"intra"</code></td>
 <td>
-<code>"intra"</code> (CGST + SGST) or <code>"inter"</code> (IGST)</td>
+<code>"intra"</code> (within a state) or <code>"inter"</code> (between states, and imports)</td>
 </tr>
 <tr>
 <td><code>invoice_date</code></td>
-<td align="center"></td>
+<td align="center">➖</td>
 <td>today</td>
-<td>A rate not in force on this date gives a warning</td>
+<td>A <code>Date</code> or <code>"YYYY-MM-DD"</code>
+</td>
 </tr>
 </tbody>
 </table>
-<p>Set <code>round_tax = TRUE</code> to round each tax to the nearest rupee. For a Union Territory without a legislature, read <code>sgst</code> as UTGST.</p>
+<p><code>round_tax = TRUE</code> rounds each tax to the nearest rupee, with 50 paise going up. It is an argument of the function, not a table column. For a price that includes GST, the rounded total can differ slightly from the price you gave.</p>
+</div>
+<div class="section level3">
+<h3 id="outbox_tray-what-you-get-back-1">📤 What you get back<a class="anchor" aria-label="anchor" href="#outbox_tray-what-you-get-back-1"></a>
+</h3>
+<p>A table with a short print-out (<code>id</code>, <code>rate</code>, <code>taxable_value</code>, <code>cgst</code>, <code>sgst</code>, <code>igst</code>, <code>total</code>). It also holds your inputs and these columns:</p>
+<table class="table">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
+<thead><tr>
+<th>Column</th>
+<th>What it means</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>🧾 <code>taxable_value</code>
+</td>
+<td>Price before GST</td>
+</tr>
+<tr>
+<td>🏛️ <code>cgst</code>
+</td>
+<td>Central GST (sales within a state)</td>
+</tr>
+<tr>
+<td>🏠 <code>sgst</code>
+</td>
+<td>State GST; read it as UTGST in a Union Territory without a legislature</td>
+</tr>
+<tr>
+<td>🚚 <code>igst</code>
+</td>
+<td>Integrated GST (sales between states, and imports)</td>
+</tr>
+<tr>
+<td>🧮 <code>gst_value</code>
+</td>
+<td>Total GST</td>
+</tr>
+<tr>
+<td>✅ <code>total</code>
+</td>
+<td><strong>Price including GST</strong></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section level3">
+<h3 id="arrows_counterclockwise-how-it-works-1">🔄 How it works<a class="anchor" aria-label="anchor" href="#arrows_counterclockwise-how-it-works-1"></a>
+</h3>
+<pre class="mermaid"><code>flowchart LR
+    A["🧾 Amount&lt;br/&gt;and rate"] --&gt; B{"💰 GST already&lt;br/&gt;included?"}
+    B --&gt;|No| C["➕ Add GST"]
+    B --&gt;|Yes| D["➗ Extract GST"]
+    C --&gt; E{"📍 Same state?"}
+    D --&gt; E
+    E --&gt;|Yes| F["CGST + SGST&lt;br/&gt;half each"]
+    E --&gt;|No| G["IGST&lt;br/&gt;full rate"]
+
+    classDef input fill:#E3F2FD,stroke:#1E88E5,color:#0D47A1;
+    classDef step fill:#FFF8E1,stroke:#FB8C00,color:#E65100;
+    classDef out fill:#E8F5E9,stroke:#43A047,color:#1B5E20;
+    class A input;
+    class B,C,D,E step;
+    class F,G out;</code></pre>
+<table class="table">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
+<thead><tr>
+<th>Direction</th>
+<th>Formula (<code>r</code> is the rate, 18% = 0.18)</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>Add GST to a price</td>
+<td>GST = price × <code>r</code>
+</td>
+</tr>
+<tr>
+<td>Extract GST from a price that includes it</td>
+<td>price before GST = price ÷ (1 + <code>r</code>)</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section level3">
+<h3 id="bar_chart-gst-rates">📊 GST rates<a class="anchor" aria-label="anchor" href="#bar_chart-gst-rates"></a>
+</h3>
+<p>You give the rate. The package only checks it against the rates in force on <code>invoice_date</code>. A rate that is not on that list is still used, with a warning.</p>
+<table class="table">
+<colgroup>
+<col width="40%">
+<col width="30%">
+<col width="30%">
+</colgroup>
+<thead><tr>
+<th align="right">Rate</th>
+<th>In force</th>
+<th>Note</th>
+</tr></thead>
+<tbody>
+<tr>
+<td align="right">0%</td>
+<td>from 1 July 2017</td>
+<td>Nil or exempt</td>
+</tr>
+<tr>
+<td align="right">0.25%</td>
+<td>from 1 July 2017</td>
+<td>Rough diamonds</td>
+</tr>
+<tr>
+<td align="right">3%</td>
+<td>from 1 July 2017</td>
+<td>Gold and jewellery</td>
+</tr>
+<tr>
+<td align="right">5%</td>
+<td>from 1 July 2017</td>
+<td>Merit rate</td>
+</tr>
+<tr>
+<td align="right">12%</td>
+<td>1 July 2017 to 21 September 2025</td>
+<td>Replaced by GST 2.0</td>
+</tr>
+<tr>
+<td align="right">18%</td>
+<td>from 1 July 2017</td>
+<td>Standard rate</td>
+</tr>
+<tr>
+<td align="right">28%</td>
+<td>1 July 2017 to 31 January 2026</td>
+<td>Only tobacco and pan masala after 21 September 2025</td>
+</tr>
+<tr>
+<td align="right">40%</td>
+<td>from 22 September 2025</td>
+<td>De-merit rate</td>
+</tr>
+</tbody>
+</table>
+<p>The legal rate depends on the HSN (goods) or SAC (services) code of the item. The <a href="https://github.com/Poduval/EasyCalculator/blob/main/dev/docs/gst.md" class="external-link">GST concept note</a> has examples and sources.</p>
 <hr>
+</div>
 </div>
 <div class="section level2">
 <h2 id="compass-roadmap">🧭 Roadmap<a class="anchor" aria-label="anchor" href="#compass-roadmap"></a>
@@ -689,7 +850,8 @@
 <ul>
 <li>📅 Rules cover <strong>FY 2023-24 to FY 2026-27</strong>. In table input, an unknown year is treated as 2026 and you get a warning.</li>
 <li>🧓 <strong>Not covered yet:</strong> senior citizen slabs and income taxed at special rates (such as capital gains).</li>
-<li>🧑‍⚖️ Results are estimates for learning. They are <strong>not</strong> professional tax advice. Please check the Income Tax Department rules or ask a tax expert.</li>
+<li>🧾 <strong>GST not covered yet:</strong> HSN or SAC rate lookup, compensation cess, input tax credit, composition scheme and returns.</li>
+<li>🧑‍⚖️ Results are estimates for learning. They are <strong>not</strong> professional tax advice. Please check the Income Tax Department and GST (CBIC) rules or ask a tax expert.</li>
 </ul>
 <hr>
 </div>
@@ -709,6 +871,10 @@
 <tr>
 <td>🧾 Understand the tax rules used here</td>
 <td><a href="https://github.com/Poduval/EasyCalculator/blob/main/dev/INDIAN_TAX_BACKGROUND.md" class="external-link">Tax background</a></td>
+</tr>
+<tr>
+<td>🧾 Understand the GST rules used here</td>
+<td><a href="https://github.com/Poduval/EasyCalculator/blob/main/dev/docs/gst.md" class="external-link">GST concept note</a></td>
 </tr>
 <tr>
 <td>💡 Read the idea behind each calculator</td>
