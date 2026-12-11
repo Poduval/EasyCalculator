@@ -68,7 +68,7 @@ flowchart TB
     class I out;
 ```
 
-This is the full rule. The package does not handle exemptions such as HRA, or special-rate income ([section 8](#8--what-the-package-leaves-out)).
+This is the full rule. The package takes HRA as an input, and does not handle other exemptions or special-rate income ([section 8](#8--what-the-package-leaves-out)).
 
 | Step | Rule | Where in the package |
 |:---:|---|---|
@@ -182,6 +182,8 @@ Limits are **Official**, AY 2026-27.
 | 80TTA | Savings interest, below 60 | ₹10,000 | No |
 | 80TTB | Deposit interest, resident senior | ₹50,000 | No |
 
+Employer NPS (80CCD(2)) is capped at a share of basic salary plus DA. The AY 2025-26 and 2026-27 rates are **Official**; FY 2023-24 (10% for other employers in both regimes) and FY 2026-27 are **Secondary**.
+
 ### 📦 What the package accepts
 
 | Input column | Section | Limit in the package (₹) |
@@ -191,6 +193,12 @@ Limits are **Official**, AY 2026-27.
 | `declared_80D` | 80D | 1,00,000 |
 | `declared_24B` | 24(b) | 2,00,000 |
 | `declared_80TTA` | 80TTA | 10,000 |
+| `declared_80CCD2` with `basic_da` and `employer_type` | 80CCD(2), both regimes | 10% or 14% of `basic_da` |
+| `exempt_HRA` (old regime) | 10(13A) | as supplied, see [hra.md](hra.md) |
+
+### ⚖️ Comparing the regimes, `compare_regimes()`
+
+It works out tax under both regimes and the **break-even deduction**: the total of deductions and exemptions, not counting the standard deduction, at which the old regime tax is no more than the new. For FY 2025-26 and gross ₹15,00,000, the new regime tax is ₹97,500. The old regime matches it at a taxable income of ₹9,06,250, so the break-even is 15,00,000 − 50,000 − 9,06,250 = **₹5,43,750**.
 
 ## 7. 📝 Worked examples
 
@@ -217,13 +225,11 @@ Being open about gaps helps you trust the rest.
 | ⚕️ **Simpler 80D** | One ₹1L limit, the highest possible. The real limit can be lower, as it depends on age and on whether parents are covered. Check the [Section 80D rules](https://cleartax.in/s/income-tax-savings) before relying on it |
 | 🧓 **Age slabs** | Senior and super senior slabs |
 | 📈 **Special-rate income** | Capital gains and the like, including their 15% surcharge cap |
-| 🏠 **Exemptions** | HRA, LTA and others |
-| 👔 **Employer NPS** | 80CCD(2) |
+| 🏠 **Exemptions** | LTA and others; HRA is worked out by [`hra_exemption()`](hra.md) |
 | 🌏 **Non-residents** | Not handled |
 
 For later work:
 
-- **HRA exemption** (old regime): the least of HRA received, rent paid less 10% of salary, and 50% (metro) or 40% of salary. From FY 2026-27 the 50% cities are Delhi, Mumbai, Kolkata, Chennai, Bengaluru, Hyderabad, Pune and Ahmedabad (**Secondary**).
 - **Capital gains** on transfers from 23 July 2024 (**Secondary**): listed equity short-term 20%; long-term 12.5% above ₹1.25L a year. For land or buildings bought before that date, a resident individual or HUF may choose 12.5% without indexation or 20% with it.
 
 ### ⚙️ Behaviour to know

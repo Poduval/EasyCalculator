@@ -10,6 +10,8 @@ What each calculator works out, the rules behind it, and where the rules come fr
 |---|---|---|
 | 🧮 Income tax, `tax_payable()` | ✅ Ready (FY 2023-24 to 2026-27) | [income-tax.md](income-tax.md) |
 | 🧾 GST, `gst_calculator()` | ✅ Ready (add and extract) | [gst.md](gst.md) |
+| ⚖️ Regime comparison, `compare_regimes()` | ✅ Ready | [income-tax.md](income-tax.md) |
+| 🏠 HRA exemption, `hra_exemption()` | ✅ Ready | [hra.md](hra.md) |
 | 🏦 Loan scheduler, `loan_schedular()` | 🗓️ Planned | [loan.md](loan.md) |
 | 🌱 Other ideas | 💭 Ideas | [To-do list](../todos/calculators.md) |
 
@@ -20,7 +22,7 @@ flowchart LR
     P["📦 EasyCalculator"] --> T["🧮 Income tax<br/>ready"]
     P --> G["🧾 GST<br/>ready"]
     P -.-> L["🏦 Loan<br/>planned"]
-    P -.-> O["🌱 SIP, HRA, gratuity...<br/>ideas"]
+    P -.-> O["🌱 SIP, gratuity...<br/>ideas"]
     L -.->|home-loan interest| T
 ```
 

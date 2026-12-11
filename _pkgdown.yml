@@ -32,6 +32,11 @@ reference:
     desc: Income tax calculation (old vs new regime).
     contents:
       - tax_payable
+      - compare_regimes
+  - title: HRA exemption
+    desc: The tax free part of House Rent Allowance (old regime).
+    contents:
+      - hra_exemption
   - title: GST
     desc: Add GST to a price or extract it from an inclusive price.
     contents:

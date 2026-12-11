@@ -8,7 +8,10 @@
 
 * 🎨 New hex sticker and website icons: a calculator with a rupee sign.
 * 🧾 New `gst_calculator()`: adds GST to a price or extracts it from an inclusive price, split into CGST and SGST or charged as IGST, with optional rupee rounding.
-* 📊 Results of both calculators now have `summary()` (totals) and `plot()` methods, as well as `print()`.
+* ⚖️ New `compare_regimes()`: tax under both regimes, the cheaper one, and the break-even deduction.
+* 🏠 New `hra_exemption()`: the tax free part of House Rent Allowance.
+* 👔 `tax_payable()` now takes employer NPS (`declared_80CCD2`, with `basic_da` and `employer_type`) and exempt HRA (`exempt_HRA`).
+* 📊 Results of all calculators now have `summary()` (totals) and `plot()` methods, as well as `print()`.
 * 🏔️ Surcharge on income above ₹50 lakh, with marginal relief (`tax_surcharges`). The output has a new `surcharge` column.
 * 📅 Tax rules added for FY 2024-25, 2025-26 and 2026-27. `financial_year` is the year the financial year starts in.
 * 🤏 Marginal relief added in the new regime: just above the 87A income limit, tax cannot be more than the extra income. The limit is stored in `tax_limits`.
@@ -21,7 +24,7 @@ These can change your results or break old code.
 * The default `financial_year` is now `2026`.
 * In table input, a `financial_year` or `tax_regime` with no tax rules (including `NA` or `"Old"`) is now an error. It used to be replaced with `2026` or `"new"`.
 * The first argument of `tax_payable()` for numbers is now `x`, not `annual_income`. Arguments it does not use now give a warning.
-* Only `tax_payable()` and `gst_calculator()` are public now. The rule tables are internal and renamed: `data.taxslabs` is now `tax_slabs`; `data.taxrebate`, `data.taxrebate_under87A` and `data.rebate_on_investments` are combined in `tax_limits`; `data.surcharge` is now `tax_surcharges`; `data.gstrates` is now `gst_rates`. Their columns changed too. Use `EasyCalculator:::tax_slabs` if you need one.
+* Only the calculator functions are public now. The rule tables are internal and renamed: `data.taxslabs` is now `tax_slabs`; `data.taxrebate`, `data.taxrebate_under87A` and `data.rebate_on_investments` are combined in `tax_limits`; `data.surcharge` is now `tax_surcharges`; `data.gstrates` is now `gst_rates`. Their columns changed too. Use `EasyCalculator:::tax_slabs` if you need one.
 
 ## 🐛 Fixes
 

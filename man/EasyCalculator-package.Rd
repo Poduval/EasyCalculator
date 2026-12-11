@@ -14,6 +14,9 @@ once) and returns a transparent, step-by-step result.
 
 \itemize{
 \item \code{\link[=tax_payable]{tax_payable()}}: income tax under the old and new regimes.
+\item \code{\link[=compare_regimes]{compare_regimes()}}: which regime is cheaper, and the break-even
+deduction.
+\item \code{\link[=hra_exemption]{hra_exemption()}}: the tax free part of House Rent Allowance.
 \item \code{\link[=gst_calculator]{gst_calculator()}}: add GST to a price or extract it from an inclusive
 price.
 }

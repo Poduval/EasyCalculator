@@ -7,6 +7,11 @@
 #' @section Calculators:
 #' * [tax_payable()]: income tax under the old and new regimes.
 #'
+#' * [compare_regimes()]: which regime is cheaper, and the break-even
+#'   deduction.
+#'
+#' * [hra_exemption()]: the tax free part of House Rent Allowance.
+#'
 #' * [gst_calculator()]: add GST to a price or extract it from an inclusive
 #'   price.
 #'

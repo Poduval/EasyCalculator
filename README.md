@@ -6,7 +6,7 @@
 
 ### 🇮🇳 Simple, transparent financial calculators for India — built in R
 
-Money maths made easy. Work out **income tax** and **GST** today, with a **loan** calculator coming later. One line of R works for one person or for hundreds.
+Money maths made easy. Work out **income tax**, **HRA exemption** and **GST** today, with a **loan** calculator coming later. One line of R works for one person or for hundreds.
 
 <p>
   <a href="https://poduval.github.io/EasyCalculator/"><img src="https://img.shields.io/badge/docs-pkgdown-blue?logo=readthedocs&logoColor=white" alt="Documentation site" /></a>
@@ -37,6 +37,7 @@ Money maths made easy. Work out **income tax** and **GST** today, with a **loan*
   - [📊 New or old regime?](#-new-or-old-regime)
   - [📈 Tax slabs](#-tax-slabs)
   - [🔖 Deduction limits](#-deduction-limits)
+- [⚖️ Compare regimes and HRA](#️-compare-regimes-and-hra)
 - [🧾 GST calculator](#-gst-calculator)
   - [📥 What you give](#-what-you-give-1)
   - [📤 What you get back](#-what-you-get-back-1)
@@ -68,6 +69,8 @@ Money maths made easy. Work out **income tax** and **GST** today, with a **loan*
 |---|---|:---:|
 | 🧮 Income tax (old vs new regime) | `tax_payable()` | ✅ Available |
 | 🧾 GST | `gst_calculator()` | ✅ Available |
+| ⚖️ Old vs new regime comparison | `compare_regimes()` | ✅ Available |
+| 🏠 HRA exemption | `hra_exemption()` | ✅ Available |
 | 🏦 Loan scheduler | `loan_schedular()` | 🗓️ Planned |
 
 Each calculator is explained on the [reference page](https://poduval.github.io/EasyCalculator/reference/index.html) of the package website.
@@ -160,6 +163,8 @@ plot(bills)      # taxable value and GST
 | `financial_year` | ➖ | Year the financial year starts: `2023` to `2026` (default) |
 | `tax_regime` | ➖ | `"new"` (default) or `"old"` |
 | `declared_NPS` `declared_80C` `declared_80D` `declared_24B` `declared_80TTA` | ➖ | Your investments and expenses that save tax (old regime only) |
+| `declared_80CCD2` `basic_da` `employer_type` | ➖ | Employer NPS contribution (both regimes) |
+| `exempt_HRA` | ➖ | Exempt HRA (old regime only) |
 
 ### 📤 What you get back
 
@@ -272,6 +277,30 @@ These apply to the **old regime** only.
 
 ---
 
+## ⚖️ Compare regimes and HRA
+
+```r
+# which regime is cheaper, and the deductions at which the old one catches up
+compare_regimes(1500000)
+
+# HRA exemption (old regime), amounts for the whole year
+rent <- hra_exemption(600000, hra_received = 300000, rent_paid = 360000, city = "Pune")
+
+# use it in the comparison, with employer NPS
+compare_regimes(data.frame(
+  id              = 1,
+  annual_income   = 1500000,
+  declared_80C    = 150000,
+  declared_80CCD2 = 80000,
+  basic_da        = 600000,
+  exempt_HRA      = rent$exempt_HRA
+))
+```
+
+`basic_da` is basic salary plus dearness allowance. `employer_type = "government"` raises the old regime employer NPS cap. See the [HRA note](https://github.com/Poduval/EasyCalculator/blob/main/dev/docs/hra.md).
+
+---
+
 ## 🧾 GST calculator
 
 `gst_calculator()` adds GST to a price, or takes it out of a price that already includes it. You give the rate, because the legal rate depends on the HSN or SAC code of the item.
@@ -376,12 +405,13 @@ timeline
 - [x] 🧮 Income tax calculator, `tax_payable()`
 - [x] 📅 Rules for FY 2023-24 to FY 2026-27
 - [x] 🧾 GST calculator, `gst_calculator()`
+- [x] ⚖️ Regime comparison and 🏠 HRA exemption
 - [ ] 🏦 Loan scheduler, `loan_schedular()`
 - [x] 📊 `summary()` and `plot()` methods
 - [ ] 📘 Vignettes (guides with examples) and a cheat sheet
 - [ ] 💻 Shiny web app inside the package
 
-More calculators are being considered, such as SIP, HRA, gratuity and retirement. See the [full calculator to-do list](https://github.com/Poduval/EasyCalculator/blob/main/dev/todos/calculators.md).
+More calculators are being considered, such as SIP, gratuity and retirement. See the [full calculator to-do list](https://github.com/Poduval/EasyCalculator/blob/main/dev/todos/calculators.md).
 
 ---
 
