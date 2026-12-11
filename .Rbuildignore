@@ -11,3 +11,4 @@
 ^pkgdown$
 ^air\.toml$
 (^|/)\.DS_Store$
+(^|/)Rplots\.pdf$
