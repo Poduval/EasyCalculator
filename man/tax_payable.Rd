@@ -17,6 +17,14 @@ tax_payable(x, ...)
 \code{id} (no repeats) and \code{annual_income}, and optionally \code{financial_year},
 \code{tax_regime} and the investment columns \code{declared_NPS}, \code{declared_80C},
 \code{declared_80D}, \code{declared_24B} and \code{declared_80TTA} (old regime only).
+
+Employer NPS contribution, 80CCD(2), goes in \code{declared_80CCD2} and applies
+in both regimes. It also needs \code{basic_da} (basic salary plus dearness
+allowance) and takes \code{employer_type}, \code{"other"} (default) or
+\code{"government"}; \code{annual_income} must include the contribution. Exempt HRA,
+for example from \code{\link[=hra_exemption]{hra_exemption()}}, goes in \code{exempt_HRA} and lowers old
+regime tax only.
+
 An income must be numeric, zero or more and finite; a missing (\code{NA})
 income gives a missing tax. Without the optional columns the year is 2026
 and the regime is \code{"new"}; a value with no tax rules, including \code{NA}, is an
@@ -45,7 +53,8 @@ a data frame of class \code{ITR}, one row per taxpayer, with the columns
 The two \verb{_under_investments} columns are \code{NA} where no deduction applies,
 as in the new regime. \code{limit_under_87A} is the same amount as
 \code{rebate_under_87A}, or \code{NA} where there is no rebate; it is not the legal
-maximum.
+maximum. If \code{exempt_HRA} was supplied, it is returned too (\code{NA} in the new
+regime).
 }
 \description{
 Income tax calculator. Returns the tax amount payable under the

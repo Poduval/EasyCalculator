@@ -238,3 +238,133 @@
       ]
     }
 
+# compare_regimes() results are unchanged
+
+    {
+      "type": "list",
+      "attributes": {
+        "names": {
+          "type": "character",
+          "attributes": {},
+          "value": ["id", "financial_year", "annual_income", "tax_new", "tax_old", "better_regime", "tax_saving", "old_deductions", "break_even_deduction"]
+        }
+      },
+      "value": [
+        {
+          "type": "integer",
+          "attributes": {},
+          "value": [1, 2, 3, 4, 5]
+        },
+        {
+          "type": "double",
+          "attributes": {},
+          "value": [2026, 2026, 2026, 2026, 2026]
+        },
+        {
+          "type": "double",
+          "attributes": {},
+          "value": [0, 1285000, 1500000, 5085000, 60000000]
+        },
+        {
+          "type": "double",
+          "attributes": {},
+          "value": [0, 10400, 97500, 1133600, 22824750]
+        },
+        {
+          "type": "double",
+          "attributes": {},
+          "value": [0, 143520, 210600, 1329120, 25293762]
+        },
+        {
+          "type": "character",
+          "attributes": {},
+          "value": ["same", "new", "new", "new", "new"]
+        },
+        {
+          "type": "double",
+          "attributes": {},
+          "value": [0, 133120, 113100, 195520, 2469012]
+        },
+        {
+          "type": "double",
+          "attributes": {},
+          "value": [150000, 150000, 150000, 150000, 150000]
+        },
+        {
+          "type": "double",
+          "attributes": {},
+          "value": [0, 735000, 543750, 776667, 5926278]
+        }
+      ]
+    }
+
+# hra_exemption() results are unchanged
+
+    {
+      "type": "list",
+      "attributes": {
+        "names": {
+          "type": "character",
+          "attributes": {},
+          "value": ["id", "financial_year", "city", "basic_da", "hra_received", "rent_paid", "salary_share", "rent_over_salary", "share_of_salary", "exempt_HRA", "taxable_HRA"]
+        }
+      },
+      "value": [
+        {
+          "type": "integer",
+          "attributes": {},
+          "value": [1, 2, 3]
+        },
+        {
+          "type": "double",
+          "attributes": {},
+          "value": [2025, 2025, 2025]
+        },
+        {
+          "type": "character",
+          "attributes": {},
+          "value": ["Mumbai", "Pune", "Jaipur"]
+        },
+        {
+          "type": "double",
+          "attributes": {},
+          "value": [600000, 600000, 900000]
+        },
+        {
+          "type": "double",
+          "attributes": {},
+          "value": [300000, 300000, 100000]
+        },
+        {
+          "type": "double",
+          "attributes": {},
+          "value": [360000, 240000, 600000]
+        },
+        {
+          "type": "double",
+          "attributes": {},
+          "value": [0.5, 0.4, 0.4]
+        },
+        {
+          "type": "double",
+          "attributes": {},
+          "value": [300000, 180000, 510000]
+        },
+        {
+          "type": "double",
+          "attributes": {},
+          "value": [300000, 240000, 360000]
+        },
+        {
+          "type": "double",
+          "attributes": {},
+          "value": [300000, 180000, 100000]
+        },
+        {
+          "type": "double",
+          "attributes": {},
+          "value": [0, 120000, 0]
+        }
+      ]
+    }
+

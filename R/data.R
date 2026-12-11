@@ -44,9 +44,12 @@ NULL
 #'   \item{rule}{`standard_deduction`, `rebate_87a_max`,
 #'     `rebate_87a_income_limit` (highest taxable income eligible),
 #'     `rebate_87a_marginal_relief` (1 or 0), `cess_rate`, or `deduction_`
-#'     followed by the section, for example `deduction_80C`}
+#'     followed by the section, for example `deduction_80C`, or
+#'     `employer_nps_rate_other` and `employer_nps_rate_government` (80CCD(2)
+#'     limit as a share of basic salary plus DA)}
 #'   \item{regime}{`"old"` or `"new"`}
-#'   \item{value}{rupees, or a share for `cess_rate`}
+#'   \item{value}{rupees, or a share for `cess_rate` and the employer NPS
+#'     rates}
 #'   \item{effective_from, effective_to}{first and last day in force}
 #'   \item{recorded_on}{day the row was added; later rows correct earlier ones}
 #'   \item{source_id}{key into [rule_sources]}
@@ -65,6 +68,22 @@ NULL
 #'   \item{note}{comments}
 #'   \item{effective_from, effective_to}{first and last day in force, the last
 #'     `NA` if still in force}
+#'   \item{recorded_on}{day the row was added; later rows correct earlier ones}
+#'   \item{source_id}{key into [rule_sources]}
+#' }
+#' @keywords internal
+NULL
+
+#' HRA exemption rules
+#' @name hra_limits
+#' @description the shares of salary used by [hra_exemption()]
+#'
+#' @format A data frame:
+#' \describe{
+#'   \item{rule}{`rent_over_salary` (rent counts above this share of salary), or
+#'     `salary_share_` followed by a city in lower case, or `other`}
+#'   \item{value}{a share, so 0.5 is 50%}
+#'   \item{effective_from, effective_to}{first and last day in force}
 #'   \item{recorded_on}{day the row was added; later rows correct earlier ones}
 #'   \item{source_id}{key into [rule_sources]}
 #' }

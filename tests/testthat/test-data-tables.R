@@ -48,7 +48,13 @@ test_that("surcharge bands rise with income", {
 })
 
 test_that("every rule has a known source", {
-  for (d in list(tax_slabs, tax_surcharges, tax_limits, gst_rates)) {
+  for (d in list(
+    tax_slabs,
+    tax_surcharges,
+    tax_limits,
+    gst_rates,
+    hra_limits
+  )) {
     expect_true(all(d$source_id %in% rule_sources$source_id))
   }
 })
@@ -107,5 +113,16 @@ test_that("sysdata.rda holds exactly the data in data-raw", {
   expect_setequal(ls(shipped), names(tables))
   for (name in names(tables)) {
     expect_equal(shipped[[name]], tables[[name]], info = name)
+  }
+})
+
+test_that("HRA rules are shares for every supported year", {
+  expect_true(all(hra_limits$value > 0 & hra_limits$value < 1))
+  expect_false(anyNA(hra_limits$effective_to))
+  for (fy in 2023:2026) {
+    d <- rule_lookup(hra_limits, as.Date(paste0(fy, "-04-01")))
+    expect_true(all(c("rent_over_salary", "salary_share_other") %in% d$rule))
+    expect_false(anyDuplicated(d$rule) > 0)
+    expect_equal(sum(d$value == 0.5), if (fy == 2026) 8 else 4, label = fy)
   }
 })

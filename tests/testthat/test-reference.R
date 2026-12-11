@@ -38,3 +38,25 @@ test_that("gst_calculator() results are unchanged", {
     expect_snapshot_value(as.list(res), style = "json2", tolerance = 1e-8)
   }
 })
+
+test_that("compare_regimes() results are unchanged", {
+  res <- compare_regimes(
+    data.frame(
+      id = 1:5,
+      annual_income = c(0, 1285000, 1500000, 5085000, 60000000),
+      declared_80C = 150000
+    )
+  )
+  expect_snapshot_value(as.list(res), style = "json2", tolerance = 1e-8)
+})
+
+test_that("hra_exemption() results are unchanged", {
+  res <- hra_exemption(
+    c(600000, 600000, 900000),
+    c(300000, 300000, 100000),
+    c(360000, 240000, 600000),
+    c("Mumbai", "Pune", "Jaipur"),
+    financial_year = 2025
+  )
+  expect_snapshot_value(as.list(res), style = "json2", tolerance = 1e-8)
+})

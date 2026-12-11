@@ -20,7 +20,9 @@ globalVariables(c(
   # rule tables in sysdata.rda
   "tax_slabs",
   "tax_surcharges",
-  "tax_limits"
+  "tax_limits",
+  "basic_da",
+  "employer_type"
 ))
 
 # ==== FUNCTIONS ====
@@ -34,6 +36,14 @@ globalVariables(c(
 #'   `id` (no repeats) and `annual_income`, and optionally `financial_year`,
 #'   `tax_regime` and the investment columns `declared_NPS`, `declared_80C`,
 #'   `declared_80D`, `declared_24B` and `declared_80TTA` (old regime only).
+#'
+#'   Employer NPS contribution, 80CCD(2), goes in `declared_80CCD2` and applies
+#'   in both regimes. It also needs `basic_da` (basic salary plus dearness
+#'   allowance) and takes `employer_type`, `"other"` (default) or
+#'   `"government"`; `annual_income` must include the contribution. Exempt HRA,
+#'   for example from [hra_exemption()], goes in `exempt_HRA` and lowers old
+#'   regime tax only.
+#'
 #'   An income must be numeric, zero or more and finite; a missing (`NA`)
 #'   income gives a missing tax. Without the optional columns the year is 2026
 #'   and the regime is `"new"`; a value with no tax rules, including `NA`, is an
@@ -53,7 +63,8 @@ globalVariables(c(
 #'   The two `_under_investments` columns are `NA` where no deduction applies,
 #'   as in the new regime. `limit_under_87A` is the same amount as
 #'   `rebate_under_87A`, or `NA` where there is no rebate; it is not the legal
-#'   maximum.
+#'   maximum. If `exempt_HRA` was supplied, it is returned too (`NA` in the new
+#'   regime).
 #'
 #' @examples
 #' library(EasyCalculator)
@@ -134,20 +145,24 @@ tax_payable.data.frame <- function(x, ...) {
   # investment declarations ====
   declared <- grep("^declared_", names(x), value = TRUE)
   deductions <- grep("^deduction_", unique(tax_limits$rule), value = TRUE)
-  supported <- sub("^deduction_", "declared_", deductions)
+  supported <- c(sub("^deduction_", "declared_", deductions), "declared_80CCD2")
   unsupported <- setdiff(declared, supported)
   if (length(unsupported) > 0) {
     warning("Ignoring unsupported column(s): ", toString(unsupported))
   }
   investment_declarations <- intersect(declared, supported)
   for (column in investment_declarations) {
-    value <- x[[column]]
-    if (!is.numeric(value) && !all(is.na(value))) {
-      stop("`", column, "` must be numeric")
-    }
-    if (any(value < 0, na.rm = TRUE)) {
-      stop("`", column, "` must not be negative")
-    }
+    check_amount(x[[column]], column)
+  }
+
+  has_nps <- "declared_80CCD2" %in% investment_declarations
+  if (has_nps) {
+    x <- check_employer_nps(x)
+  }
+  has_hra <- "exempt_HRA" %in% names(x)
+  if (has_hra) {
+    check_amount(x$exempt_HRA, "exempt_HRA")
+    x$exempt_HRA <- ifelse(is.na(x$exempt_HRA), 0, as.numeric(x$exempt_HRA))
   }
 
   # other columns are dropped: one named like a rule column (`cess_rate`)
@@ -157,7 +172,9 @@ tax_payable.data.frame <- function(x, ...) {
     "annual_income",
     "financial_year",
     "tax_regime",
-    investment_declarations
+    investment_declarations,
+    if (has_nps) c("basic_da", "employer_type"),
+    if (has_hra) "exempt_HRA"
   )]
 
   # validate required fields: no fallbacks, a guessed value would give a wrong
@@ -194,6 +211,9 @@ tax_payable.data.frame <- function(x, ...) {
     surcharge = empty,
     tax_surcharge = empty
   )
+  if (has_hra) {
+    output$exempt_HRA <- empty
+  }
   if (n == 0) {
     return(structure(output, class = c("ITR", "data.frame")))
   }
@@ -250,9 +270,26 @@ tax_payable.data.frame <- function(x, ...) {
       taxable_amount = less_deduction(annual_income, limit_under_basic_exmption)
     )
 
+  ## exempt HRA, in the regime that has deductions ====
+  if (has_hra) {
+    xx$exempt_HRA <- ifelse(xx$tax_regime == "old", xx$exempt_HRA, NA_real_)
+    xx$taxable_amount <- less_deduction(
+      xx$taxable_amount,
+      ifelse(is.na(xx$exempt_HRA), 0, xx$exempt_HRA)
+    )
+  }
+
   ## tax rebates based on investment declaration ====
-  ## only where the regime has deduction limits (the old regime)
+  ## the old regime limits, and the employer NPS cap in both regimes
   if (length(investment_declarations) > 0) {
+    if (has_nps) {
+      rate <- ifelse(
+        xx$employer_type == "government",
+        xx$employer_nps_rate_government,
+        xx$employer_nps_rate_other
+      )
+      xx$deduction_80CCD2 <- employer_nps_cap(xx$basic_da, rate)
+    }
     limit_columns <- sub("^declared_", "deduction_", investment_declarations)
     limit <- as.matrix(xx[limit_columns])
 
@@ -338,8 +375,12 @@ less_deduction <- function(income, deduction) {
 investment_deductions <- function(declared, limit) {
   has_limits <- rowSums(!is.na(limit)) > 0
   list(
-    claimed = ifelse(has_limits, rowSums(pmin(declared, limit)), NA_real_),
-    limit = ifelse(has_limits, rowSums(limit), NA_real_)
+    claimed = ifelse(
+      has_limits,
+      rowSums(pmin(declared, limit), na.rm = TRUE),
+      NA_real_
+    ),
+    limit = ifelse(has_limits, rowSums(limit, na.rm = TRUE), NA_real_)
   )
 }
 
@@ -381,6 +422,61 @@ rebate_87a <- function(
 #'
 add_cess <- function(tax, rate) {
   tax * (1 + rate)
+}
+
+#' Largest employer NPS deduction
+#' @param basic_da basic salary plus dearness allowance
+#' @param rate share allowed for the regime, year and employer type
+#' @return the cap in rupees, `NA` where `basic_da` is missing
+#' @keywords internal
+#'
+employer_nps_cap <- function(basic_da, rate) {
+  basic_da * rate
+}
+
+#' Stop on an amount that cannot be a deduction
+#' @param value a column of amounts; `NA` is allowed
+#' @param name name of the column
+#' @return `NULL`, invisibly; called for the error
+#' @keywords internal
+#'
+check_amount <- function(value, name) {
+  if (!is.numeric(value) && !all(is.na(value))) {
+    stop("`", name, "` must be numeric", call. = FALSE)
+  }
+  if (any(value < 0, na.rm = TRUE)) {
+    stop("`", name, "` must not be negative", call. = FALSE)
+  }
+  invisible()
+}
+
+#' Check the columns that employer NPS needs
+#' @param x input of `tax_payable()` with a `declared_80CCD2` column
+#' @return `x` with `basic_da` numeric and `employer_type` filled in
+#' @keywords internal
+#'
+check_employer_nps <- function(x) {
+  if (!"basic_da" %in% names(x)) {
+    stop("`declared_80CCD2` needs a `basic_da` column", call. = FALSE)
+  }
+  check_amount(x$basic_da, "basic_da")
+  x$basic_da <- as.numeric(x$basic_da)
+  declared <- !is.na(x$declared_80CCD2) & x$declared_80CCD2 > 0
+  if (anyNA(x$basic_da[declared])) {
+    stop(
+      "`basic_da` is missing where `declared_80CCD2` is given",
+      call. = FALSE
+    )
+  }
+  x$employer_type <- if ("employer_type" %in% names(x)) {
+    as.character(x$employer_type)
+  } else {
+    rep("other", nrow(x))
+  }
+  if (!all(x$employer_type %in% c("other", "government"))) {
+    stop("`employer_type` must be \"other\" or \"government\"", call. = FALSE)
+  }
+  x
 }
 
 #' @title make_slab_adjustments
@@ -537,6 +633,147 @@ supported_years <- function() {
     logical(1)
   )
   years[covered]
+}
+
+#' @title Compare the old and new tax regimes
+#' @description Works out income tax under both regimes, says which is lower,
+#' and finds the break-even deduction: the total of deductions and exemptions
+#' (not counting the standard deduction) at which the old regime tax is no more
+#' than the new regime tax.
+#' @param x annual income (numeric vector), or a data frame as for
+#'   [tax_payable()]. A `tax_regime` column is ignored with a warning.
+#' @param ... must be empty
+#' @param financial_year year the financial year starts in, for numeric input
+#' @return a data frame of class `REGIME` with the columns `id`,
+#'   `financial_year`, `annual_income`, `tax_new`, `tax_old`, `better_regime`
+#'   (`"new"`, `"old"` or `"same"`), `tax_saving`, `old_deductions` (what the old
+#'   regime allowed) and `break_even_deduction`, rounded up to the rupee
+#' @examples
+#' library(EasyCalculator)
+#' compare_regimes(1500000)
+#' compare_regimes(data.frame(
+#'   id = 1,
+#'   annual_income = 1500000,
+#'   declared_80C = 150000,
+#'   exempt_HRA = 300000
+#' ))
+#' @export
+#'
+compare_regimes <- function(x, ...) UseMethod("compare_regimes")
+
+#' @rdname compare_regimes
+#' @export
+#'
+compare_regimes.default <- function(x, financial_year = 2026, ...) {
+  stopifnot(
+    "unused argument(s)" = ...length() == 0,
+    length(financial_year) == 1
+  )
+  stop_unsupported(financial_year, "financial_year", supported_years())
+  n <- length(x)
+  compare_regimes.data.frame(data.frame(
+    id = seq_len(n),
+    annual_income = x,
+    financial_year = rep(financial_year, n)
+  ))
+}
+
+#' @rdname compare_regimes
+#' @export
+#'
+compare_regimes.data.frame <- function(x, ...) {
+  stopifnot("unused argument(s)" = ...length() == 0)
+  x <- as.data.frame(x)
+  if ("tax_regime" %in% names(x)) {
+    warning("Ignoring `tax_regime`: both regimes are worked out")
+  }
+  new <- tax_payable.data.frame(replace_regime(x, "new"))
+  old <- tax_payable.data.frame(replace_regime(x, "old"))
+
+  allowed <- function(column) {
+    value <- if (column %in% names(old)) old[[column]] else rep(0, nrow(old))
+    ifelse(is.na(value), 0, value)
+  }
+  difference <- new$tax_value - old$tax_value
+  output <- data.frame(
+    id = new$id,
+    financial_year = new$financial_year,
+    annual_income = new$annual_income,
+    tax_new = new$tax_value,
+    tax_old = old$tax_value,
+    better_regime = better_regime(difference),
+    tax_saving = abs(difference),
+    old_deductions = allowed("rebate_under_investments") +
+      allowed("exempt_HRA"),
+    break_even_deduction = break_even_deduction(
+      new$annual_income,
+      new$financial_year,
+      new$tax_value
+    )
+  )
+  structure(output, class = c("REGIME", "data.frame"))
+}
+
+#' The same taxpayers under one regime
+#' @param x input of `tax_payable()`
+#' @param regime `"new"` or `"old"`
+#' @return `x` with `tax_regime` set to `regime`
+#' @keywords internal
+#'
+replace_regime <- function(x, regime) {
+  x$tax_regime <- rep(regime, nrow(x))
+  x
+}
+
+#' Which regime has the lower tax
+#' @param difference new regime tax less old regime tax
+#' @return `"new"`, `"old"` or `"same"` (within half a paisa), `NA` where
+#'   `difference` is missing
+#' @keywords internal
+#'
+better_regime <- function(difference) {
+  ifelse(
+    abs(difference) < 0.005,
+    "same",
+    ifelse(difference < 0, "new", "old")
+  )
+}
+
+#' Deductions at which the old regime matches a tax
+#' @description found by halving the range, as old regime tax never rises when
+#' deductions rise
+#' @param income annual incomes
+#' @param financial_year financial years, one for each `income`
+#' @param target tax to match, one for each `income`
+#' @return the smallest whole rupee of deductions, `NA` where `income` is missing
+#' @keywords internal
+#'
+break_even_deduction <- function(income, financial_year, target) {
+  result <- rep(NA_real_, length(income))
+  known <- which(!is.na(income))
+  if (length(known) == 0) {
+    return(result)
+  }
+  reaches <- function(deduction) {
+    old <- tax_payable.data.frame(data.frame(
+      id = seq_along(known),
+      annual_income = pmax(0, income[known] - deduction),
+      financial_year = financial_year[known],
+      tax_regime = "old"
+    ))
+    old$tax_value <= target[known] + 0.005
+  }
+  # `low` never reaches the target and `high` always does
+  low <- rep(-1, length(known))
+  high <- ceiling(income[known])
+  while (any(high - low > 1)) {
+    middle <- ifelse(high - low > 1, floor((low + high) / 2), high)
+    enough <- reaches(middle)
+    high <- ifelse(enough, middle, high)
+    low <- ifelse(enough, low, middle)
+  }
+  result[known] <- high
+  result
 }
 
 # ==== METHODS ====
@@ -696,5 +933,118 @@ plot.ITR <- function(x, ...) {
       bty = "n"
     )
   }
+  invisible(x)
+}
+
+#' print.REGIME
+#' @description print method for class "REGIME"
+#' @param x a REGIME class object
+#' @param partial logical, whether to print only the main columns, if all of
+#'   them are there
+#' @param ... additional parameters for print.data.frame
+#' @return `x`, invisibly
+#' @keywords internal
+#' @export
+#'
+print.REGIME <- function(x, partial = TRUE, ...) {
+  cols <- c(
+    "id",
+    "tax_new",
+    "tax_old",
+    "better_regime",
+    "tax_saving",
+    "break_even_deduction"
+  )
+  if (partial && all(cols %in% names(x))) {
+    print.data.frame(x[, cols], ...)
+  } else {
+    print.data.frame(x, ...)
+  }
+  invisible(x)
+}
+
+#' summary.REGIME
+#' @description summary method for class "REGIME": totals for each financial
+#'   year. A taxpayer with a missing income is counted in `missing` and left out
+#'   of the totals.
+#' @param object a REGIME class object. If a column needed for the totals has
+#'   been removed, it is summarised as a plain data frame.
+#' @param ... must be empty
+#' @return a data frame of class `summary.REGIME` with the columns
+#'   `financial_year`, `taxpayers`, `missing`, `tax_new`, `tax_old`,
+#'   `better_new` and `better_old` (numbers of taxpayers)
+#' @keywords internal
+#' @export
+#'
+summary.REGIME <- function(object, ...) {
+  needed <- c("financial_year", "tax_new", "tax_old", "better_regime")
+  if (!all(needed %in% names(object))) {
+    return(NextMethod())
+  }
+  chkDots(...)
+  totals <- function(d) {
+    data.frame(
+      taxpayers = nrow(d),
+      missing = sum(is.na(d$better_regime)),
+      tax_new = sum(d$tax_new, na.rm = TRUE),
+      tax_old = sum(d$tax_old, na.rm = TRUE),
+      better_new = sum(d$better_regime == "new", na.rm = TRUE),
+      better_old = sum(d$better_regime == "old", na.rm = TRUE)
+    )
+  }
+  x <- as.data.frame(object)[needed]
+  output <- if (nrow(x) > 0) {
+    plyr::ddply(x, "financial_year", totals)
+  } else {
+    cbind(x[1, "financial_year", drop = FALSE], totals(x))[0, ]
+  }
+  structure(output, class = c("summary.REGIME", "data.frame"))
+}
+
+#' print.summary.REGIME
+#' @description print method for class "summary.REGIME"
+#' @param x a summary.REGIME class object
+#' @param ... additional parameters for print.data.frame
+#' @return `x`, invisibly
+#' @keywords internal
+#' @export
+#'
+print.summary.REGIME <- function(x, ...) {
+  cat("Old and new regime summary (rupees)\n")
+  print.data.frame(x, row.names = FALSE, ...)
+  invisible(x)
+}
+
+#' plot.REGIME
+#' @description plot method for class "REGIME": the tax under each regime, side
+#'   by side for each taxpayer. Taxpayers with a missing income are left out.
+#' @param x a REGIME class object
+#' @param ... passed to [graphics::barplot()], replacing the defaults
+#' @return `x`, invisibly
+#' @keywords internal
+#' @export
+#'
+plot.REGIME <- function(x, ...) {
+  needed <- c("id", "tax_new", "tax_old")
+  if (!all(needed %in% names(x))) {
+    stop("To plot, `x` needs the columns: ", toString(needed))
+  }
+  d <- as.data.frame(x)[!is.na(x$tax_new), ]
+  if (nrow(d) == 0) {
+    stop("Nothing to plot: there is no taxpayer with an income")
+  }
+  colours <- c("#1F78B4", "#D95F02")
+  settings <- list(
+    height = rbind(d$tax_new, d$tax_old) / 1e5,
+    beside = TRUE,
+    names.arg = d$id,
+    col = colours,
+    main = "Tax by regime",
+    xlab = "id",
+    ylab = "Rs lakh",
+    legend.text = c("New regime", "Old regime"),
+    args.legend = list(x = "topleft", bty = "n")
+  )
+  do.call(graphics::barplot, utils::modifyList(settings, list(...)))
   invisible(x)
 }

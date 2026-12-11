@@ -1,0 +1,11 @@
+rule,value,effective_from,effective_to,recorded_on,source_id
+rent_over_salary,0.1,2023-04-01,2027-03-31,2026-12-11,taxguru_hra
+salary_share_other,0.4,2023-04-01,2027-03-31,2026-12-11,taxguru_hra
+salary_share_delhi,0.5,2023-04-01,2027-03-31,2026-12-11,taxguru_hra
+salary_share_mumbai,0.5,2023-04-01,2027-03-31,2026-12-11,taxguru_hra
+salary_share_kolkata,0.5,2023-04-01,2027-03-31,2026-12-11,taxguru_hra
+salary_share_chennai,0.5,2023-04-01,2027-03-31,2026-12-11,taxguru_hra
+salary_share_bengaluru,0.5,2026-04-01,2027-03-31,2026-12-11,upstox_rules2026
+salary_share_hyderabad,0.5,2026-04-01,2027-03-31,2026-12-11,upstox_rules2026
+salary_share_pune,0.5,2026-04-01,2027-03-31,2026-12-11,upstox_rules2026
+salary_share_ahmedabad,0.5,2026-04-01,2027-03-31,2026-12-11,upstox_rules2026

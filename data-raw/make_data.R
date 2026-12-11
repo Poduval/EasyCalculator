@@ -7,7 +7,8 @@ rule_keys <- list(
   tax_slabs = c("regime", "income_min"),
   tax_surcharges = c("regime", "income_min"),
   tax_limits = c("rule", "regime"),
-  gst_rates = "rate"
+  gst_rates = "rate",
+  hra_limits = "rule"
 )
 
 read_rules <- function(dir) {

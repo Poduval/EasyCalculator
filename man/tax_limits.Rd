@@ -9,9 +9,12 @@ A data frame:
 \item{rule}{\code{standard_deduction}, \code{rebate_87a_max},
 \code{rebate_87a_income_limit} (highest taxable income eligible),
 \code{rebate_87a_marginal_relief} (1 or 0), \code{cess_rate}, or \code{deduction_}
-followed by the section, for example \code{deduction_80C}}
+followed by the section, for example \code{deduction_80C}, or
+\code{employer_nps_rate_other} and \code{employer_nps_rate_government} (80CCD(2)
+limit as a share of basic salary plus DA)}
 \item{regime}{\code{"old"} or \code{"new"}}
-\item{value}{rupees, or a share for \code{cess_rate}}
+\item{value}{rupees, or a share for \code{cess_rate} and the employer NPS
+rates}
 \item{effective_from, effective_to}{first and last day in force}
 \item{recorded_on}{day the row was added; later rows correct earlier ones}
 \item{source_id}{key into \link{rule_sources}}

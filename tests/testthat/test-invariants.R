@@ -78,3 +78,37 @@ test_that("GST heads add up to the total, with and without rounding", {
     expect_equal(res$cgst, res$sgst)
   }
 })
+
+test_that("break-even deduction is the smallest that matches the new regime", {
+  income <- income_grid()
+  for (fy in supported_years()) {
+    res <- compare_regimes(income, financial_year = fy)
+    old_tax <- function(deduction) {
+      tax_payable(
+        pmax(0, income - deduction),
+        financial_year = fy,
+        tax_regime = "old"
+      )$tax_value
+    }
+    d <- res$break_even_deduction
+    expect_true(all(old_tax(d) <= res$tax_new + 0.01), label = fy)
+    short <- old_tax(pmax(0, d - 1)) > res$tax_new + 0.005
+    expect_true(all(short[d > 0]), label = fy)
+  }
+})
+
+test_that("exempt HRA stays within each of its limits", {
+  x <- expand.grid(
+    basic_da = c(0, 3e5, 1e7),
+    hra_received = c(0, 1e5, 5e6),
+    rent_paid = c(0, 5e4, 6e5),
+    city = c("Delhi", "Pune", "Nagpur"),
+    financial_year = 2023:2026,
+    stringsAsFactors = FALSE
+  )
+  x$id <- seq_len(nrow(x))
+  res <- hra_exemption(x)
+  expect_true(all(res$exempt_HRA >= 0 & res$exempt_HRA <= res$hra_received))
+  expect_true(all(res$exempt_HRA <= res$salary_share * res$basic_da))
+  expect_true(all(res$exempt_HRA <= res$rent_paid))
+})

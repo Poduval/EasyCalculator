@@ -472,3 +472,79 @@ test_that("plot() draws few and many taxpayers", {
   expect_error(plot(tax_payable(numeric(0))), "Nothing to plot")
   expect_error(plot(few[, c("id", "tax_value")]), "needs the columns")
 })
+
+# FY 2025-26, gross 15 lakh, basic plus DA 6 lakh, employer NPS 1 lakh
+with_nps <- function(regime = "new", ...) {
+  data.frame(
+    id = 1,
+    annual_income = 1500000,
+    financial_year = 2025,
+    tax_regime = regime,
+    declared_80CCD2 = 100000,
+    basic_da = 600000,
+    ...
+  )
+}
+
+test_that("employer NPS is capped at a share of basic plus DA", {
+  # new: 14% = 84000; taxable 1341000; tax 81150 + cess
+  res <- tax_payable(with_nps())
+  expect_equal(res$rebate_under_investments, 84000)
+  expect_equal(res$limit_under_investments, 84000)
+  expect_equal(res$taxable_amount, 1341000)
+  expect_equal(res$tax_value, 84396)
+  # old: 10% = 60000; taxable 1390000; tax 229500 + cess
+  expect_equal(tax_payable(with_nps("old"))$tax_value, 238680)
+  # old, government employer: 14%; taxable 1366000; tax 222300 + cess
+  res <- tax_payable(with_nps("old", employer_type = "government"))
+  expect_equal(res$tax_value, 231192)
+})
+
+test_that("employer NPS in FY 2023-24 new regime is capped at 10%", {
+  x <- with_nps()
+  x$financial_year <- 2023
+  expect_equal(tax_payable(x)$rebate_under_investments, 60000)
+  x$employer_type <- "government"
+  expect_equal(tax_payable(x)$rebate_under_investments, 84000)
+})
+
+test_that("employer NPS adds to the other old regime deductions", {
+  res <- tax_payable(with_nps("old", declared_80C = 150000))
+  expect_equal(res$rebate_under_investments, 210000)
+  expect_equal(res$limit_under_investments, 210000)
+})
+
+test_that("employer NPS input is checked", {
+  x <- with_nps()
+  x$basic_da <- NULL
+  expect_error(tax_payable(x), "basic_da")
+  x$basic_da <- NA_real_
+  expect_error(tax_payable(x), "basic_da")
+  x$basic_da <- -1
+  expect_error(tax_payable(x), "basic_da")
+  expect_error(tax_payable(with_nps(employer_type = "psu")), "employer_type")
+  # no contribution, so basic_da is not needed
+  x$basic_da <- NA_real_
+  x$declared_80CCD2 <- 0
+  expect_equal(tax_payable(x)$tax_value, 97500)
+})
+
+test_that("exempt HRA lowers old regime tax only", {
+  x <- data.frame(
+    id = 1:2,
+    annual_income = 1500000,
+    financial_year = 2025,
+    tax_regime = c("old", "new"),
+    exempt_HRA = 300000
+  )
+  res <- tax_payable(x)
+  # old: taxable 1150000; tax 157500 + cess
+  expect_equal(res$taxable_amount, c(1150000, 1425000))
+  expect_equal(res$tax_value, c(163800, 97500))
+  expect_equal(res$exempt_HRA, c(300000, NA))
+  x$exempt_HRA <- NA
+  expect_equal(tax_payable(x)$exempt_HRA, c(0, NA))
+  x$exempt_HRA <- -1
+  expect_error(tax_payable(x), "exempt_HRA")
+  expect_false("exempt_HRA" %in% names(tax_payable(1500000)))
+})
