@@ -81,6 +81,44 @@ A **flat** rate charges interest on the original principal for the whole term: E
 
 Daily-rest interest, broken-period interest and moratoriums can come later.
 
+## 🔌 Using it
+
+Give a vector of loan amounts, or a data frame with an `id` column (no repeats). `print()`, `summary()` and `plot()` work on the result.
+
+### 📥 Inputs
+
+| Input | Default | Meaning |
+|---|---|---|
+| `principal` (`x` for a vector) | required | Loan amount, ₹ |
+| `annual_rate` | required | Yearly rate in percent |
+| `months` | required | Term in months |
+| `start_date` | none | Date of the first EMI |
+| `prepayments` | none | Data frame of `month` and `amount`, with `id` to name a loan |
+| `prepay_mode` | `"tenure"` | `"tenure"` keeps the EMI, `"emi"` keeps the term |
+
+### 📤 Outputs
+
+| Column | Meaning |
+|---|---|
+| `id`, `principal`, `annual_rate`, `months` | The inputs |
+| `emi` | Instalment before any prepayment |
+| `months_paid` | Instalments actually paid |
+| `total_interest`, `total_prepaid`, `total_paid` | Totals |
+| `interest_saved` | Against the same loan with no prepayment |
+
+### ▶️ Example
+
+```r
+library(EasyCalculator)
+loan <- loan_schedular(1000000, annual_rate = 9, months = 60, start_date = "2026-05-05")
+head(schedule(loan))         # month by month
+schedule(loan, by = "year")  # by financial year, for 24(b)
+```
+
+### ⛔ Errors
+
+A negative amount or rate, a term that is not a whole number of months, a bad date or prepayment, or a yearly schedule without `start_date`.
+
 ## 5. 🔗 Sources
 
 **Official**

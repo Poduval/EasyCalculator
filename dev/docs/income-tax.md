@@ -236,6 +236,49 @@ For later work:
 - Rules cover FY 2023-24 to FY 2026-27. An unsupported year or regime is an error.
 - The output column `limit_under_basic_exmption` holds only the standard deduction. The basic exemption is applied through the 0% slab.
 
+## 🔌 Using it
+
+Give a vector of incomes, or a data frame with an `id` column (no repeats). `print()`, `summary()` and `plot()` work on the result.
+
+### 📥 Inputs
+
+| Input | Default | Meaning |
+|---|---|---|
+| `annual_income` (`x` for a vector) | required | Yearly income, ₹ |
+| `financial_year` | `2026` | Year the financial year starts in: 2023 to 2026 |
+| `tax_regime` | `"new"` | `"new"` or `"old"` |
+| `age` | under 60 | Age reached in the year |
+| `declared_NPS`, `declared_80C`, `declared_80D`, `declared_24B` | none | Old regime deductions, data frame only |
+| `declared_80TTA`, `declared_80TTB` | none | Interest deductions: under 60, and 60 or over |
+| `declared_80CCD2`, `basic_da`, `employer_type` | none, none, `"other"` | Employer NPS, both regimes |
+| `exempt_HRA` | none | Old regime only, for example from `hra_exemption()` |
+
+### 📤 Outputs
+
+| Column | Meaning |
+|---|---|
+| `id`, `financial_year`, `tax_regime`, `annual_income` | The inputs |
+| `taxable_amount` | Income that is taxed |
+| `tax_value` | Tax to pay, with surcharge and cess |
+| `limit_under_basic_exmption` | Standard deduction |
+| `investments_declared`, `rebate_under_investments`, `limit_under_investments` | Deductions declared, allowed and their limit |
+| `tax_from_income_slab` | Tax from the slabs |
+| `rebate_under_87A`, `limit_under_87A` | 87A rebate |
+| `surcharge`, `tax_surcharge` | Surcharge in ₹, and the cess rate |
+| `exempt_HRA`, `age` | Only if supplied |
+
+### ▶️ Example
+
+```r
+library(EasyCalculator)
+tax_payable(1500000)
+tax_payable(1000000, tax_regime = "old", age = 65)
+```
+
+### ⛔ Errors
+
+An unsupported year or regime, a negative or non-numeric amount, a repeated `id`, or `declared_80CCD2` without `basic_da`.
+
 ## 9. 🔗 Sources and where to check
 
 Treat the [Income Tax Department](https://www.incometaxindia.gov.in/) and the Finance Act of the relevant year as the source of truth. Every other figure the package uses is in the CSV files in [data-raw/](../../data-raw/), each with its source, so you can compare them line by line.

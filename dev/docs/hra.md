@@ -31,9 +31,42 @@ Salary ₹6,00,000, HRA ₹3,00,000, rent ₹3,60,000. Rent less 10% of salary i
 | Mumbai | ₹3,00,000 | ₹3,00,000 |
 | Pune | ₹2,40,000 (40%) | ₹3,00,000 (50%) |
 
-## 🔌 Using it with income tax
+## 🔌 Using it
 
-Put the result in the `exempt_HRA` column of `tax_payable()` or `compare_regimes()`. The two calculators do not call each other.
+Give a vector of salaries, or a data frame with an `id` column (no repeats). `print()`, `summary()` and `plot()` work on the result.
+
+### 📥 Inputs
+
+| Input | Default | Meaning |
+|---|---|---|
+| `basic_da` (`x` for a vector) | required | Yearly basic salary plus DA, ₹ |
+| `hra_received` | required | HRA received in the year |
+| `rent_paid` | required | Rent paid in the year |
+| `city` | required | City of the rented home |
+| `financial_year` | `2026` | Year the financial year starts in: 2023 to 2026 |
+
+### 📤 Outputs
+
+| Column | Meaning |
+|---|---|
+| `id`, `financial_year`, `city`, `basic_da`, `hra_received`, `rent_paid` | The inputs |
+| `salary_share` | 0.5 or 0.4 |
+| `rent_over_salary`, `share_of_salary` | Two of the three amounts compared |
+| `exempt_HRA` | Exempt part |
+| `taxable_HRA` | The rest |
+
+### ▶️ Example
+
+```r
+library(EasyCalculator)
+hra_exemption(600000, hra_received = 300000, rent_paid = 360000, city = "Pune")
+```
+
+### ⛔ Errors
+
+A missing or negative amount, a blank city, a repeated `id` or an unsupported year.
+
+Put `exempt_HRA` in `tax_payable()` or `compare_regimes()`. The calculators do not call each other.
 
 ## 🚧 Left out
 

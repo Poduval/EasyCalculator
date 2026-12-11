@@ -10,13 +10,16 @@ What each calculator works out, the rules behind it, and where the rules come fr
 |---|---|---|
 | 🧮 Income tax, `tax_payable()` | ✅ Ready (FY 2023-24 to 2026-27) | [income-tax.md](income-tax.md) |
 | 🧾 GST, `gst_calculator()` | ✅ Ready (add and extract) | [gst.md](gst.md) |
-| ⚖️ Regime comparison, `compare_regimes()` | ✅ Ready | [income-tax.md](income-tax.md) |
+| ⚖️ Regime comparison, `compare_regimes()` | ✅ Ready | [compare-regimes.md](compare-regimes.md) |
 | 🏠 HRA exemption, `hra_exemption()` | ✅ Ready | [hra.md](hra.md) |
 | 🏦 Loan scheduler, `loan_schedular()` | ✅ Ready | [loan.md](loan.md) |
 | 🏘️ House property, `house_property_income()` | ✅ Ready | [house-property.md](house-property.md) |
 | ⏰ Late filing, `late_filing_cost()` | ✅ Ready | [late-filing.md](late-filing.md) |
 | 🏅 Gratuity, `gratuity_payable()` | ✅ Ready | [gratuity.md](gratuity.md) |
-| 📈 Interest, lump sum, SIP and CAGR | ✅ Ready | [savings.md](savings.md) |
+| ➗ Interest, `interest_value()` | ✅ Ready | [interest.md](interest.md) |
+| 💰 One-time investment, `lumpsum_value()` | ✅ Ready | [lumpsum.md](lumpsum.md) |
+| 📈 Monthly investment, `sip_value()` | ✅ Ready | [sip.md](sip.md) |
+| 📊 Growth rate, `cagr()` | ✅ Ready | [cagr.md](cagr.md) |
 | 🌱 Other ideas | 💭 Ideas | [To-do list](../todos/calculators.md) |
 
 ## 🧭 How the calculators fit

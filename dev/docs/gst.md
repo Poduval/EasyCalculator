@@ -106,6 +106,32 @@ Output: `taxable_value`, `cgst`, `sgst`, `igst`, `gst_value`, `total`, with a cl
 - Keep full precision per line and make rupee rounding an explicit option.
 - Leave HSN lookup, ITC, composition and returns for later.
 
+## 🔌 Using it
+
+Give a vector of amounts, or a data frame with an `id` column (no repeats). `print()`, `summary()` and `plot()` work on the result. The inputs are in the table in [Design](#5--design).
+
+### 📤 Outputs
+
+| Column | Meaning |
+|---|---|
+| `id`, `amount`, `rate`, `inclusive`, `supply_type`, `invoice_date` | The inputs |
+| `taxable_value` | Price before GST |
+| `cgst`, `sgst`, `igst` | Tax heads |
+| `gst_value` | Total GST |
+| `total` | Price with GST |
+
+### ▶️ Example
+
+```r
+library(EasyCalculator)
+gst_calculator(10000, rate = 18)
+gst_calculator(11800, rate = 18, inclusive = TRUE, supply_type = "inter")
+```
+
+### ⛔ Errors
+
+A missing or negative amount or rate, or an unknown supply type. A rate not in force on the invoice date is a warning.
+
 ## 6. 🔗 Sources
 
 **Official**
