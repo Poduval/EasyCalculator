@@ -10,7 +10,7 @@ description: Keep EasyCalculator's public API minimal — only user-facing calcu
 |---|---|---|---|
 | Calculator (`tax_payable`, future `gst_*`, `loan_*`) | yes | no | yes |
 | Helper (`make_slab_adjustments`) | no | yes | no |
-| Data table (`data.taxslabs`, `data.taxrebate`, `data.taxrebate_under87A`, `data.rebate_on_investments`) | no | yes | no |
+| Rule table (`tax_slabs`, `tax_surcharges`, `tax_limits`, `gst_rates`, `rule_sources`) | no | yes | no |
 | S3 method (`print.ITR`, `tax_payable.default`) | yes (registration only) | yes (except methods documented under the generic's `@rdname`) | no |
 
 `@keywords internal` makes pkgdown omit the topic from the index, and `check_pkgdown()` won't demand it be listed. Internal objects are still available to package code, and to tests via `devtools::test()`; users reach them with `EasyCalculator:::name`.

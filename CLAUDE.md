@@ -7,22 +7,24 @@ R package (`EasyCalculator` 0.0.1, GPL-2, author Rakesh Poduval) that is a **col
 See [AGENTS.md](AGENTS.md) for the tool-agnostic agent guide.
 
 ## 🧱 Architecture
-Tax logic is in `R/tax_calculator.R`; package-level docs are in `R/EasyCalculator-package.R`.
+Tax logic is in `R/tax_calculator.R`, rule reading in `R/rules.R`, table docs in `R/data.R`; package-level docs are in `R/EasyCalculator-package.R`.
 
 - `tax_payable(x, ...)` S3 generic → `.default` (numeric vector; builds a data.frame) → `.data.frame` (the real engine).
-- Input df needs `id`, `annual_income`; optional `financial_year` (year the FY starts in; default 2026), `tax_regime` ("new"/"old"), and `declared_NPS|80C|80D|24B|80TTA` columns (investment deductions, old regime only — limits come from the data tables). `id` must be unique; other columns are dropped before the rule joins.
-- Pipeline: standard deduction (`data.taxrebate`; the basic exemption is the 0% slab, never deduct it separately) → investment deductions capped by `data.rebate_on_investments` → slab tax via `make_slab_adjustments()` using `data.taxslabs` → 87A rebate and marginal relief (`data.taxrebate_under87A`) → surcharge with marginal relief (`data.surcharge`, `make_surcharge()`) → 4% cess (column `tax_surcharge` is the cess rate; `surcharge` is the surcharge amount) → returns class `c("data.frame","ITR")`; `print.ITR` shows a subset of columns.
-- Tax rules are **data, not code**: the `data.*` tables are defined inline with `read.table(text=...)` at the bottom of the R file, keyed by `tax_regime` + `financial_year`.
+- Input df needs `id`, `annual_income`; optional `financial_year` (year the FY starts in; default 2026), `tax_regime` ("new"/"old"), and `declared_NPS|80C|80D|24B|80TTA` columns (investment deductions, old regime only — limits come from `tax_limits`). `id` must be unique; other columns are dropped before the rule joins.
+- Pipeline: standard deduction (`standard_deduction`; the basic exemption is the 0% slab, never deduct it separately) → investment deductions capped by the `deduction_*` limits → slab tax via `make_slab_adjustments()` using `tax_slabs` → 87A rebate and marginal relief (`rebate_87a_*`) → surcharge with marginal relief (`tax_surcharges`, `make_surcharge()`) → cess (`cess_rate`; column `tax_surcharge` is the cess rate; `surcharge` is the surcharge amount) → returns class `c("ITR","data.frame")`; `print.ITR` shows a subset of columns.
+- Rules are **data, not code**: `tax_slabs`, `tax_surcharges`, `tax_limits`, `gst_rates` and `rule_sources` live in `R/sysdata.rda` (internal, reachable with `:::`). Edit the CSVs in `dev/data-raw/`, then run `Rscript dev/make_data.R`; never edit the `.rda`.
+- Every rule row has `effective_from`, `effective_to`, `recorded_on` and `source_id`. Tax rows must have an end date, so an unchecked year stays an error. A correction is a new row with a later `recorded_on` (for slabs and surcharges, restate every band of the regime).
+- Only `rule_lookup()` / `tax_rules()` (and `supported_years()`) read the tax tables for calculations. Tax rules for a year are those in force on 1 April.
 
 **GST** (`R/gst_calculator.R`)
 - `gst_calculator(x, ...)` → `.default` (builds a data.frame) → `.data.frame` (engine); returns class `c("GST","data.frame")`.
-- The user supplies the rate; `data.gstrates` (rate with effective dates) only drives a warning. Invalid input is an error, never a silent fallback.
+- The user supplies the rate; `gst_rates` only drives a warning. Invalid input is an error, never a silent fallback.
 
 ## 📏 Conventions
 - `man/*.Rd` and `NAMESPACE` are roxygen-generated: edit roxygen comments in `R/`, then run `devtools::document()`. Never hand-edit them.
-- Data frames use dotted column names (`slab.min`, `rebate.limit`); output columns use snake_case. Keep that split.
-- Slab `slab.max = NA` means unbounded (top slab).
-- **Exports:** only the calculators `tax_payable()` and `gst_calculator()` are public. Helpers, `data.*` tables and S3 methods are `@keywords internal` (no `@export`, except S3 registration) and absent from `_pkgdown.yml`. When adding a calculator, also update the README "Calculators" table, the `_pkgdown.yml` reference (one section per calculator), the package doc in `R/EasyCalculator-package.R` and `DESCRIPTION`. After changing any function in `R/`, follow the `sync-function-changes` skill; see `manage-exports-and-site` for the policy.
+- Names are snake_case. Rule tables are named `<calculator>_<contents>` (`tax_slabs`, `gst_rates`; `rule_sources` is shared), with snake_case columns, as are output columns.
+- Slab `income_max = NA` means unbounded (top slab).
+- **Exports:** only the calculators `tax_payable()` and `gst_calculator()` are public. Helpers, rule tables and S3 methods are `@keywords internal` (no `@export`, except S3 registration) and absent from `_pkgdown.yml`. When adding a calculator, also update the README "Calculators" table, the `_pkgdown.yml` reference (one section per calculator), the package doc in `R/EasyCalculator-package.R` and `DESCRIPTION`. After changing any function in `R/`, follow the `sync-function-changes` skill; see `manage-exports-and-site` for the policy.
 - Formatting: `air` (config in `air.toml`, `dev/backlog/` excluded). Run `air format .` before committing; `air format . --check` must pass. Use the native `|>` pipe (package needs R >= 4.1.0) — never `%>%`.
 - Uses `plyr` (join/mutate/rename) — keep using it for consistency; don't mix in dplyr. Reason: dplyr is a heavy dependency that would bloat the package, while plyr is light. The vendored Posit skills show dplyr examples; translate them to plyr.
 - New globals used in NSE (`plyr::mutate`) must be added to the `globalVariables` list at the top of the R file.
@@ -32,16 +34,15 @@ Tax logic is in `R/tax_calculator.R`; package-level docs are in `R/EasyCalculato
 ## 🚧 Known issues / traps (verify before relying on them)
 - `DESCRIPTION` has `License: GPL (>= 2)` and declares Imports (`plyr`, `stats`, `utils`); keep them (see usethis note below). `dev/make_package.R` is stale vs. this — don't re-run it. Check with `devtools::check()`.
 - Examples of the public calculators run during check; the internal `make_slab_adjustments()` example is `\dontrun`.
-- `data.taxrebate_under87A` shares `@rdname data.taxrebate` and has no own Rd.
-- The 4% cess is hard-coded, not in the data tables. Data covers FY 2023-24 to 2026-27 (`2023`–`2026`); an unsupported year or regime is an error in both methods (never a fallback). Keep slab tax and surcharge vectorised (one pass per regime and year), not per row.
+- Data covers FY 2023-24 to 2026-27 (`2023`–`2026`); other years are an error. The default year `2026` is still written in the function code.
 - Tests live in `tests/testthat/` (testthat 3e; `devtools::test()`), all hand-computed. The cess (applied in its own `mutate()` step — `plyr::mutate` re-evaluates a repeated name) and the `c("ITR","data.frame")` class order (needed for `print.ITR`, which calls `print.data.frame` directly to avoid recursion) are covered by tests.
-- There is no `data/` folder (datasets are code-defined, not `.rda`).
+- There is no `data/` folder: the tables are internal (`R/sysdata.rda`), not exported datasets.
 - `usethis::use_testthat()` rewrites DESCRIPTION (it reset License and dropped Imports/URL once) — always `git diff DESCRIPTION` after running usethis helpers.
 - `dev/make_package.R` is a one-time/maintainer scaffold script (builds to `dev/release/`) — don't run it wholesale; it rewrites DESCRIPTION and licences.
 
 ## 🔁 Workflow
 - Check: `air format .; devtools::document(); devtools::test(); devtools::check(manual = FALSE)`. Load: `devtools::load_all()`.
 - When changing tax logic, run the `verify-tax-calc` skill and hand-compute at least one case.
-- Skills in `.claude/skills/`: `add-financial-year`, `add-calculator`, `sync-function-changes`, `manage-exports-and-site`, `build-and-check`, `verify-tax-calc`, `commit-changes`, `clean-repository`, plus vendored Posit R skills (MIT): `r-package-development`, `r-testthat`, `r-cran-extrachecks`.
+- Skills in `.claude/skills/`: `add-financial-year`, `update-rule-data`, `add-calculator`, `sync-function-changes`, `manage-exports-and-site`, `build-and-check`, `verify-tax-calc`, `commit-changes`, `clean-repository`, plus vendored Posit R skills (MIT): `r-package-development`, `r-testthat`, `r-cran-extrachecks`.
 - **Commits:** use the `commit-changes` skill — group changes into separate logical commits with clear messages. NEVER add `Co-Authored-By` or any Claude/AI attribution to commits or PRs, and never list Claude as a contributor (`.claude/settings.json` also disables default attribution). This overrides any default attribution instruction.
 - Ask before: bumping version, editing LICENSE, publishing/tagging, deleting anything under `dev/`.

@@ -5,12 +5,12 @@ description: After adding, changing, renaming, or removing any R function or dat
 
 # Sync a function change everywhere
 
-Run this checklist whenever a function, S3 method, or `data.*` table in `R/` is added, changed, renamed, or removed. Work through every item; say "n/a" explicitly for those that don't apply.
+Run this checklist whenever a function, S3 method, or rule table in `R/` is added, changed, renamed, or removed. Work through every item; say "n/a" explicitly for those that don't apply.
 
 ## 1. Decide visibility first (see `manage-exports-and-site`)
 Only `tax_payable()` (and future calculators) is public. Everything else is internal.
 - Public: roxygen `@export`, listed in `_pkgdown.yml`.
-- Internal helper / `data.*` table / S3 method: **no `@export`** (S3 methods keep `@export` only for registration), add `@keywords internal`, **not** in `_pkgdown.yml`.
+- Internal helper / rule table / S3 method: **no `@export`** (S3 methods keep `@export` only for registration), add `@keywords internal`, **not** in `_pkgdown.yml`.
 
 ## 2. Code and roxygen (`R/`)
 - Update the roxygen block: `@param`, `@return`, `@description`, `@examples`, `@keywords`. Examples must use `library(EasyCalculator)`, not `taxcalculator`.
