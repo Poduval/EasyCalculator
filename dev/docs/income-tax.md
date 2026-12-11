@@ -1,38 +1,39 @@
 # 🧮 Income tax calculator, `tax_payable()`
 
-Source labels are defined in [README.md](README.md). Figures are for **resident individuals** (people living in India).
+The rules `tax_payable()` follows, where they come from, and what the package leaves out. Figures are for **resident individuals** (people living in India). Source labels (**Official**, **Secondary**, **Unverified**) are defined in [README.md](README.md).
+
+> [!NOTE]
+> These are estimates for learning, not professional tax advice.
 
 ## 📑 Contents
 
-1. [The idea](#1--the-idea)
-2. [Steps to work out tax](#2--steps-to-work-out-tax)
-3. [Slab rates](#3--slab-rates)
-4. [Standard deduction and 87A rebate](#4--standard-deduction-and-87a-rebate)
-5. [Surcharge](#5--surcharge-official-ay-2026-27)
-6. [Deductions](#6--deductions-official-ay-2026-27)
-7. [Not yet in the package](#7--not-yet-in-the-package)
-8. [Worked examples](#8--worked-examples)
-9. [How the current code differs](#9--how-the-current-code-differs)
-10. [Sources](#10--sources)
+1. [💡 The idea](#1--the-idea)
+2. [🔄 How tax is worked out](#2--how-tax-is-worked-out)
+3. [📊 Slab rates](#3--slab-rates)
+4. [🎁 Standard deduction and 87A rebate](#4--standard-deduction-and-87a-rebate)
+5. [💎 Surcharge](#5--surcharge)
+6. [🔖 Deductions](#6--deductions)
+7. [📝 Worked examples](#7--worked-examples)
+8. [🚧 What the package leaves out](#8--what-the-package-leaves-out)
+9. [🔗 Sources and where to check](#9--sources-and-where-to-check)
 
 ## 1. 💡 The idea
 
-Income tax in India uses **slabs**. Income is cut into bands, and each rate applies only to the money inside its band. Higher bands have higher rates. There are two regimes (sets of rules).
+Income tax in India uses **slabs**. Income is cut into bands, and each rate applies only to the money inside its band. Higher bands have higher rates.
 
-- **New regime:** lower rates, few deductions. Default from AY 2024-25 (**Official**).
-- **Old regime:** higher rates, more deductions and exemptions.
+There are two **regimes** (sets of rules), and you can choose either one:
+
+| | 🆕 New regime (Section 115BAC) | 🏛️ Old regime |
+|---|---|---|
+| Rates | Lower | Higher |
+| Deductions and exemptions | Very few | Many: 80C, 80D, NPS, home-loan interest and more |
+| Default? | Yes, from AY 2024-25 (**Official**), so you must opt out to use the old one | No |
+
+This is why `tax_payable()` takes a `tax_regime` argument, and why investment deductions apply to the old regime only.
+
+Read more: [Section 115BAC explained (ClearTax)](https://cleartax.in/s/section-115bac-features-new-tax-regime-benefits) · [Old vs new regime (ClearTax)](https://cleartax.in/s/old-tax-regime-vs-new-tax-regime)
 
 The first band, taxed at 0%, **is** the basic exemption. Do not subtract it from income a second time.
-
-Here is how a taxable income of ₹14,25,000 fills the new regime slabs (FY 2025-26):
-
-| Band | Rate | Money in this band (₹) | Tax (₹) |
-|---|---|---:|---:|
-| 🟩 up to ₹4L | 0% | 4,00,000 | 0 |
-| 🟨 ₹4L–8L | 5% | 4,00,000 | 20,000 |
-| 🟧 ₹8L–12L | 10% | 4,00,000 | 40,000 |
-| 🟥 ₹12L–16L | 15% | 2,25,000 | 33,750 |
-| **Total** | | **14,25,000** | **93,750** |
 
 ### 📅 Year names
 
@@ -44,31 +45,59 @@ Here is how a taxable income of ₹14,25,000 fills the new regime slabs (FY 2025
 
 The Income-tax Act, 2025 replaces the 1961 Act from 1 April 2026 and renumbers sections (**Secondary**): 115BAC → 202, 87A → 156, 80C → 123, 80CCD → 124, 80D → 126. Income up to 31 March 2026 stays under the 1961 Act. Section numbers below are the 1961 ones.
 
-## 2. 🔄 Steps to work out tax
+## 2. 🔄 How tax is worked out
 
 ```mermaid
 flowchart TB
-    A["💰 Gross income"] --> B["➖ Exemptions and standard deduction"]
-    B --> C["➖ Chapter VI-A deductions"]
-    C --> D["🟰 Taxable income"]
+    A["💰 Gross income"] --> B["➖ Exemptions and<br/>standard deduction"]
+    B --> Q{"🔀 Old regime?"}
+    Q -->|Yes| C["💼 Less Chapter VI-A deductions,<br/>up to their limits"]
+    Q -->|No| D["🟰 Taxable income"]
+    C --> D
     D --> E["📊 Slab tax + special-rate tax"]
     E --> F["🎁 87A rebate and marginal relief"]
-    F --> G["➕ Surcharge on high incomes"]
+    F --> G["🏔️ Surcharge on high incomes"]
     G --> H["➕ 4% cess"]
     H --> I["✅ Tax to pay"]
+
+    classDef input fill:#E3F2FD,stroke:#1E88E5,color:#0D47A1;
+    classDef step fill:#FFF8E1,stroke:#FB8C00,color:#E65100;
+    classDef out fill:#E8F5E9,stroke:#43A047,color:#1B5E20;
+    class A input;
+    class B,Q,C,D,E,F,G,H step;
+    class I out;
 ```
 
+This is the full rule. The package does not handle exemptions such as HRA, or special-rate income ([section 8](#8--what-the-package-leaves-out)).
 
-1. Gross income.
-2. Less exemptions and the standard deduction (salary).
-3. Less Chapter VI-A deductions allowed in the chosen regime.
-4. = Total (taxable) income.
-5. Tax at slab rates, plus tax on special-rate income such as capital gains.
-6. Less the Section 87A rebate, then any marginal relief.
-7. Plus surcharge on high incomes, with its own marginal relief.
-8. Plus 4% health and education cess on tax and surcharge (**Official**).
+| Step | Rule | Where in the package |
+|:---:|---|---|
+| 1️⃣ | Subtract the **standard deduction** (salaried) | `data.taxrebate` |
+| 2️⃣ | Old regime only: subtract declared deductions, each **capped** at its limit | `data.rebate_on_investments` |
+| 3️⃣ | Apply **slab rates** to each band of the taxable income | `data.taxslabs`, `make_slab_adjustments()` |
+| 4️⃣ | Subtract the **Section 87A rebate** if taxable income is within the limit; in the new regime, apply marginal relief just above it | `data.taxrebate_under87A` |
+| 5️⃣ | Add **surcharge** above ₹50L, with marginal relief | `data.surcharge`, `make_surcharge()` |
+| 6️⃣ | Add **4% health and education cess** on tax plus surcharge (**Official**) | `tax_surcharge` |
+
+The order matters: slab tax first, then the 87A rebate, then surcharge and cess. If tax is zero after the rebate, the cess is zero too.
+
+Official: [Computation of tax for individuals](https://www.incometaxindia.gov.in/w/computation-of-tax-for-individual-1) · [Income tax rates](https://www.incometaxindia.gov.in/w/tax-rates%E2%80%8B) · [How to compute total tax liability](https://www.incometaxindia.gov.in/w/how-to-compute-the-total-tax-liability-)
 
 ## 3. 📊 Slab rates
+
+The package labels a year by when the FY starts: `2023` is FY 2023-24, up to `2026` for FY 2026-27.
+
+### 🪜 How income fills the slabs
+
+Here is how a taxable income of ₹14,25,000 fills the new regime slabs (FY 2025-26):
+
+| Band | Rate | Money in this band (₹) | Tax (₹) |
+|---|---|---:|---:|
+| 🟩 up to ₹4L | 0% | 4,00,000 | 0 |
+| 🟨 ₹4L–8L | 5% | 4,00,000 | 20,000 |
+| 🟧 ₹8L–12L | 10% | 4,00,000 | 40,000 |
+| 🟥 ₹12L–16L | 15% | 2,25,000 | 33,750 |
+| **Total** | | **14,25,000** | **93,750** |
 
 ### New regime
 
@@ -95,6 +124,8 @@ The same new-regime slabs apply at every age. One official page ([senior citizen
 | 20% | ₹5L–10L | ₹5L–10L | ₹5L–10L |
 | 30% | above ₹10L | above ₹10L | above ₹10L |
 
+The package uses the **below 60** column of the old regime for every year from `2023` to `2026`.
+
 ## 4. 🎁 Standard deduction and 87A rebate
 
 | Item | FY 2023-24 | FY 2024-25 | FY 2025-26 |
@@ -110,7 +141,19 @@ The FY 2025-26 rebate figures are **Official**. The rest are **Secondary**.
 - **Marginal relief (new regime, Secondary):** just above the limit, slab tax cannot be more than the income above the limit. For FY 2025-26 this ends at about ₹12,70,588.
 - From FY 2025-26 the rebate does not reduce tax on special-rate income such as capital gains (**Unverified**).
 
-## 5. 💎 Surcharge (**Official**, AY 2026-27)
+### 🤏 Marginal relief in numbers
+
+| New regime | Income limit | Relief ends at about |
+|---|---:|---:|
+| FY 2023-24 | ₹7,00,000 | ₹7,27,778 |
+| FY 2024-25 | ₹7,00,000 | ₹7,22,222 |
+| FY 2025-26 and 2026-27 | ₹12,00,000 | ₹12,70,588 |
+
+These are taxable incomes, worked out from the package's slab tables. FY 2026-27 uses the same standard deduction and rebate as FY 2025-26.
+
+## 5. 💎 Surcharge
+
+Extra tax on high incomes (**Official**, AY 2026-27).
 
 | Total income | Surcharge on tax |
 |---|---|
@@ -122,7 +165,9 @@ The FY 2025-26 rebate figures are **Official**. The rest are **Secondary**.
 
 Surcharge is capped at 15% on tax from dividends and from income under sections 111A, 112 and 112A. Marginal relief applies at each threshold.
 
-## 6. 🔖 Deductions (**Official**, AY 2026-27)
+## 6. 🔖 Deductions
+
+Limits are **Official**, AY 2026-27.
 
 | Section | What | Limit | New regime |
 |---|---|---|---|
@@ -137,12 +182,17 @@ Surcharge is capped at 15% on tax from dividends and from income under sections 
 | 80TTA | Savings interest, below 60 | ₹10,000 | No |
 | 80TTB | Deposit interest, resident senior | ₹50,000 | No |
 
-## 7. 🧩 Not yet in the package
+### 📦 What the package accepts
 
-- **HRA exemption** (old regime): the least of HRA received, rent paid less 10% of salary, and 50% (metro) or 40% of salary. From FY 2026-27 the 50% cities are Delhi, Mumbai, Kolkata, Chennai, Bengaluru, Hyderabad, Pune and Ahmedabad (**Secondary**).
-- **Capital gains** on transfers from 23 July 2024 (**Secondary**): listed equity short-term 20%; long-term 12.5% above ₹1.25L a year. For land or buildings bought before that date, a resident individual or HUF may choose 12.5% without indexation or 20% with it.
+| Input column | Section | Limit in the package (₹) |
+|---|---|---:|
+| `declared_NPS` | 80CCD(1B) | 50,000 |
+| `declared_80C` | 80C | 1,50,000 |
+| `declared_80D` | 80D | 1,50,000 |
+| `declared_24B` | 24(b) | 2,00,000 |
+| `declared_80TTA` | 80TTA | 10,000 |
 
-## 8. 📝 Worked examples
+## 7. 📝 Worked examples
 
 All are salaried, below 60, resident, with no special-rate income.
 
@@ -158,29 +208,47 @@ Slab tax = 61,500, but income above ₹12L is only 10,000, so tax is 10,000. Ces
 **FY 2023-24, new regime, gross ₹11,50,000**
 Taxable = 11,00,000. Tax = 15,000 + 30,000 + 30,000 = 75,000. Cess 3,000. **Payable ₹78,000.** In the old regime with no deductions: **₹1,48,200.**
 
-## 9. 🚧 How the current code differs
+## 8. 🚧 What the package leaves out
 
-The package holds FY 2023-24 to FY 2026-27, labelled by the year the FY starts in (`2023` to `2026`). 87A marginal relief is applied in the new regime.
+Being open about gaps helps you trust the rest.
 
-### Column name
+| Gap | Detail |
+|---|---|
+| ⚕️ **Simpler 80D** | One ₹1.5L limit. The real limit is far lower and depends on age and on whether parents are covered. Check the [Section 80D rules](https://cleartax.in/s/income-tax-savings) before relying on it |
+| 🧓 **Age slabs** | Senior and super senior slabs |
+| 📈 **Special-rate income** | Capital gains and the like, including their 15% surcharge cap |
+| 🏠 **Exemptions** | HRA, LTA and others |
+| 👔 **Employer NPS** | 80CCD(2) |
+| 🌏 **Non-residents** | Not handled |
 
-`limit_under_basic_exmption` in the output now holds only the standard deduction. The basic exemption is applied through the 0% slab.
+For later work:
 
-### Other gaps
+- **HRA exemption** (old regime): the least of HRA received, rent paid less 10% of salary, and 50% (metro) or 40% of salary. From FY 2026-27 the 50% cities are Delhi, Mumbai, Kolkata, Chennai, Bengaluru, Hyderabad, Pune and Ahmedabad (**Secondary**).
+- **Capital gains** on transfers from 23 July 2024 (**Secondary**): listed equity short-term 20%; long-term 12.5% above ₹1.25L a year. For land or buildings bought before that date, a resident individual or HUF may choose 12.5% without indexation or 20% with it.
 
-- 80D is a single ₹1.5L cap, far above the real limits.
-- No age slabs, special-rate income (including its 15% surcharge cap), HRA or 80CCD(2).
-- The cess rate is hard-coded in the function, not held in data.
+### ⚙️ Behaviour to know
 
-## 10. 🔗 Sources
+- Rules cover FY 2023-24 to FY 2026-27. In table input an unknown year is treated as 2026, with a warning.
+- The output column `limit_under_basic_exmption` holds only the standard deduction. The basic exemption is applied through the 0% slab.
+- The 4% cess is written in the function, not held in a data table.
+
+## 9. 🔗 Sources and where to check
+
+Treat the [Income Tax Department](https://www.incometaxindia.gov.in/) and the Finance Act of the relevant year as the source of truth. Every other figure the package uses is in the `data.*` tables at the bottom of [R/tax_calculator.R](../../R/tax_calculator.R), so you can compare them line by line.
+
+The FY 2025-26 slabs and rebate were checked on the Income Tax Department page for AY 2026-27. The other years and the standard deduction rest on secondary sources.
 
 **Official**
 - [Salaried individuals, AY 2026-27](https://www.incometax.gov.in/iec/foportal/help/individual/return-applicable-1)
 - [Senior and super senior citizens, AY 2026-27](https://www.incometax.gov.in/iec/foportal/help/individual/return-applicable-2)
 
 **Secondary**
+
 - [Budget 2026: slabs unchanged (Upstox)](https://upstox.com/news/personal-finance/tax/budget-2026-no-change-in-income-tax-slab-this-year-here-are-the-details-of-new-and-old-tax-regimes/article-188679/)
 - [Changes from April 2024 (ClearTax)](https://cleartax.in/s/income-tax-changes-from-april-2024)
 - [Income-tax Act 1961 to 2025 section mapping (TaxGuru)](https://taxguru.in/income-tax/income-tax-act-2025-1961-section-mapping-cheat-sheet-sections-day.html)
 - [HRA 50% cities (TaxGuru)](https://taxguru.in/income-tax/hra-exemption-8-cities-qualify-50-percent-exemption-practical-guide.html)
 - [Capital gains changes, Finance (No. 2) Act 2024 (Taxmann)](https://www.taxmann.com/post/blog/key-amendments-to-capital-gains-provisions-under-the-finance-no-2-act)
+- [Section 115BAC explained (ClearTax)](https://cleartax.in/s/section-115bac-features-new-tax-regime-benefits)
+- [Old vs new regime (ClearTax)](https://cleartax.in/s/old-tax-regime-vs-new-tax-regime)
+- [Section 80D rules (ClearTax)](https://cleartax.in/s/income-tax-savings)

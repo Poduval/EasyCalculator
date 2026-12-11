@@ -188,4 +188,4 @@ These show which calculators people use. They are **not** sources for rates or r
 | EPF interest, FY 2025-26 (8.25%) | [IGE Corner](https://igecorner.com/epf-interest-rate-approved-fy-2025-26-order/) | 🟡 Secondary |
 | Income-tax Act, 2025 | [TaxGuru on TDS from April 2026](https://taxguru.in/income-tax/tds-tcs-1st-april-2026.html) | 🟡 Secondary |
 
-More detail and sources are in [INDIAN_TAX_BACKGROUND.md](../INDIAN_TAX_BACKGROUND.md) and [docs/](../docs/README.md). Confirm any Secondary figure against the notification before coding it.
+More detail and sources are in [docs/income-tax.md](../docs/income-tax.md) and [docs/](../docs/README.md). Confirm any Secondary figure against the notification before coding it.

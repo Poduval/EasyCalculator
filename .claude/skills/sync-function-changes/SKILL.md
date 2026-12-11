@@ -38,7 +38,7 @@ Update each hit as needed:
 - `README.md` (usage examples)
 - `NEWS.md` (user-visible change; don't bump the version without asking)
 - `CLAUDE.md` and `AGENTS.md` (architecture / pipeline / traps)
-- `dev/INDIAN_TAX_BACKGROUND.md` (if tax rules changed)
+- `dev/docs/income-tax.md` (if tax rules changed)
 - other skills that mention the function (`add-financial-year`, `add-calculator`, `verify-tax-calc`)
 
 ## 7. Final gate

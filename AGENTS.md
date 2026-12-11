@@ -40,5 +40,5 @@ CI (`.github/workflows`): R-CMD-check, test-coverage, pkgdown on push/PR to main
 - `commit-changes` — split changes into logical commits with good messages; **no** `Co-Authored-By`/AI attribution, no AI contributor.
 
 ## 📚 Docs
-- [dev/INDIAN_TAX_BACKGROUND.md](dev/INDIAN_TAX_BACKGROUND.md) — the tax rules implemented, with sources and known gaps. Read before touching slabs/limits.
+- [dev/docs/income-tax.md](dev/docs/income-tax.md) — the tax rules implemented, with sources and known gaps. Read before touching slabs/limits.
 - [dev/docs/](dev/docs/README.md) — concept notes for each calculator, built and planned. Read before implementing or changing one.

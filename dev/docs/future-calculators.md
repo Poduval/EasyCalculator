@@ -49,7 +49,7 @@ Take the return as an input and label results as illustrations, not promises.
 
 ### 🏠 HRA exemption (old regime)
 
-Least of: HRA received; rent − 10% of salary; 50% (metro) or 40% of salary. See [income-tax.md](income-tax.md#7--not-yet-in-the-package).
+Least of: HRA received; rent − 10% of salary; 50% (metro) or 40% of salary. See [income-tax.md](income-tax.md#8--what-the-package-leaves-out).
 
 ### 🏅 Gratuity
 

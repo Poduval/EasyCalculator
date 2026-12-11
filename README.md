@@ -379,7 +379,7 @@ timeline
 
 | I want to… | Read this |
 |---|---|
-| 🧾 Understand the tax rules used here | [Tax background](https://github.com/Poduval/EasyCalculator/blob/main/dev/INDIAN_TAX_BACKGROUND.md) |
+| 🧾 Understand the tax rules used here | [Income tax notes](https://github.com/Poduval/EasyCalculator/blob/main/dev/docs/income-tax.md) |
 | 🧾 Understand the GST rules used here | [GST concept note](https://github.com/Poduval/EasyCalculator/blob/main/dev/docs/gst.md) |
 | 💡 Read the idea behind each calculator | [Concept notes](https://github.com/Poduval/EasyCalculator/blob/main/dev/docs/README.md) |
 | 🆕 See what changed | [Change log](https://github.com/Poduval/EasyCalculator/blob/main/NEWS.md) |

@@ -38,7 +38,7 @@ These can change your results or break old code.
 * 🧪 More tests: tax table checks, whole-range properties and investment deductions.
 * 🗂️ Standard R package layout: maintainer material is in `dev/` (left out of the build) and the change log is `NEWS.md`.
 * 🧪 Tests added with testthat (`tests/testthat/`).
-* 📚 Added `dev/INDIAN_TAX_BACKGROUND.md` (rules and sources) and concept notes in `dev/docs/`.
+* 📚 Added concept notes in `dev/docs/`, including the tax rules and sources in `income-tax.md`.
 * 📖 The documents now present EasyCalculator as a set of calculators, with tables of contents, diagrams and simpler language.
 * 🌐 The website now draws the diagrams, hides internal help pages, and no longer keeps old or agent-only files.
 
