@@ -13,6 +13,7 @@ devtools::load_all()          # develop
 devtools::document()          # regenerate man/ and NAMESPACE (never edit by hand)
 devtools::test()              # run tests/testthat
 devtools::check(manual = FALSE)
+# all of the above and pkgdown, from a terminal: sh dev/scripts/check_all.sh
 devtools::install()
 ```
 CI (`.github/workflows`): R-CMD-check, test-coverage, pkgdown on push/PR to main/master.

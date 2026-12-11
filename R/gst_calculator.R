@@ -156,15 +156,41 @@ gst_calculator.data.frame <- function(x, round_tax = FALSE, ...) {
 #' @keywords internal
 #'
 as_invoice_date <- function(x) {
-  if (!inherits(x, "Date")) {
-    x <- as.character(x)
-    x[!grepl("^\\d{4}-\\d{2}-\\d{2}$", x)] <- NA
-    x <- as.Date(x, format = "%Y-%m-%d")
-  }
+  x <- parse_invoice_date(x)
   if (anyNA(x)) {
     stop("`invoice_date` must be a Date or a \"YYYY-MM-DD\" string")
   }
   x
+}
+
+#' Read invoice dates one by one
+#' @param x invoice dates
+#' @return a `Date` vector, `NA` where a value is not a `Date` or a
+#'   `"YYYY-MM-DD"` string
+#' @keywords internal
+#'
+parse_invoice_date <- function(x) {
+  if (inherits(x, "Date")) {
+    return(x)
+  }
+  x <- as.character(x)
+  x[!grepl("^\\d{4}-\\d{2}-\\d{2}$", x)] <- NA
+  as.Date(x, format = "%Y-%m-%d")
+}
+
+#' Is each GST rate in force on its date?
+#' @param rate GST rates in percent
+#' @param invoice_date `Date` vector of the same length as `rate`
+#' @return `TRUE` or `FALSE` for each rate
+#' @keywords internal
+#'
+gst_rate_in_force <- function(rate, invoice_date) {
+  in_force <- logical(length(rate))
+  for (rows in split(seq_along(rate), invoice_date)) {
+    on_date <- rule_lookup(gst_rates, invoice_date[rows[1]])
+    in_force[rows] <- rate[rows] %in% on_date$rate
+  }
+  in_force
 }
 
 #' Warn about unexpected GST rates
@@ -176,11 +202,7 @@ as_invoice_date <- function(x) {
 #' @keywords internal
 #'
 warn_rate_not_in_force <- function(rate, invoice_date) {
-  in_force <- logical(length(rate))
-  for (rows in split(seq_along(rate), invoice_date)) {
-    on_date <- rule_lookup(gst_rates, invoice_date[rows[1]])
-    in_force[rows] <- rate[rows] %in% on_date$rate
-  }
+  in_force <- gst_rate_in_force(rate, invoice_date)
 
   if (!all(in_force)) {
     cases <- unique(paste0(rate[!in_force], "% on ", invoice_date[!in_force]))
@@ -233,6 +255,205 @@ gst_split <- function(gst, supply_type, round_tax = FALSE) {
     igst <- round_half_up(igst)
   }
   list(cgst = cgst, sgst = cgst, igst = igst)
+}
+
+# ==== ROW CHECKS AND OVERVIEW ====
+
+#' Check GST input row by row
+#' @description finds every row that [gst_calculator()] would reject, so that
+#'   the others can still be worked out. Numbers and `TRUE`/`FALSE` held as
+#'   text, as in an uploaded file, are converted in the rows returned. A rate
+#'   not in force is not an error.
+#' @param x input of `gst_calculator()` as a data frame
+#' @return a list of `good`, the rows without errors, and `errors`, a data frame
+#'   with the columns `row` (`NA` for a missing column), `column` and `reason`
+#' @keywords internal
+#'
+check_gst_rows <- function(x) {
+  x <- as.data.frame(x)
+  n <- nrow(x)
+  errors <- list(gst_flag(integer(), "", ""))
+  flag <- function(bad, column, reason) {
+    errors[[length(errors) + 1]] <<- gst_flag(which(bad), column, reason)
+  }
+
+  absent <- setdiff(c("id", "amount", "rate"), names(x))
+  if (length(absent) > 0) {
+    errors <- data.frame(
+      row = NA_integer_,
+      column = absent,
+      reason = "column is missing"
+    )
+    return(list(good = x[0, , drop = FALSE], errors = errors))
+  }
+
+  for (column in c("amount", "rate")) {
+    value <- x[[column]]
+    if (!is.numeric(value)) {
+      text <- trimws(as.character(value))
+      text[!nzchar(text)] <- NA
+      value <- suppressWarnings(as.numeric(text))
+      flag(!is.na(text) & is.na(value), column, "is not a number")
+      flag(is.na(text), column, "is missing")
+    } else {
+      flag(is.na(value), column, "is missing")
+    }
+    flag(!is.na(value) & value < 0, column, "is negative")
+    flag(is.infinite(value), column, "is not finite")
+    x[[column]] <- as.numeric(value)
+  }
+
+  if ("inclusive" %in% names(x)) {
+    inclusive <- x$inclusive
+    if (!is.logical(inclusive)) {
+      text <- toupper(trimws(as.character(inclusive)))
+      inclusive <- unname(c("TRUE" = TRUE, "FALSE" = FALSE)[text])
+    }
+    flag(is.na(inclusive), "inclusive", "must be TRUE or FALSE")
+    x$inclusive <- inclusive
+  }
+  if ("supply_type" %in% names(x)) {
+    x$supply_type <- as.character(x$supply_type)
+    flag(
+      !x$supply_type %in% c("intra", "inter"),
+      "supply_type",
+      "must be intra or inter"
+    )
+  }
+  if ("invoice_date" %in% names(x)) {
+    x$invoice_date <- parse_invoice_date(x$invoice_date)
+    flag(
+      is.na(x$invoice_date),
+      "invoice_date",
+      "must be a date written as YYYY-MM-DD"
+    )
+  }
+
+  errors <- do.call(rbind, errors)
+  errors <- errors[order(errors$row), ]
+  rownames(errors) <- NULL
+  list(good = x[!seq_len(n) %in% errors$row, , drop = FALSE], errors = errors)
+}
+
+#' Rows with one kind of error
+#' @param rows row numbers
+#' @param column column at fault
+#' @param reason what is wrong with it
+#' @return a data frame of `row`, `column` and `reason`
+#' @keywords internal
+#'
+gst_flag <- function(rows, column, reason) {
+  data.frame(
+    row = rows,
+    column = rep(column, length(rows)),
+    reason = rep(reason, length(rows))
+  )
+}
+
+#' GST rates used by a result, with their sources
+#' @param result a result of `gst_calculator()`, or `NULL` for every rate held
+#' @return a data frame of `rate`, `note`, `effective_from`, `effective_to`,
+#'   `source_id`, `title`, `url` and `label`. With a result there is one row for
+#'   each `invoice_date` and `rate`, also giving `in_force`; the other columns
+#'   are `NA` for a rate that was not in force.
+#' @keywords internal
+#'
+gst_rates_used <- function(result = NULL) {
+  details <- c("note", "effective_from", "effective_to", "source_id")
+  output <- if (is.null(result)) {
+    gst_rates[c("rate", details)]
+  } else {
+    used <- unique(as.data.frame(result)[c("invoice_date", "rate")])
+    held <- lapply(seq_len(nrow(used)), function(i) {
+      on_date <- rule_lookup(gst_rates, used$invoice_date[i])
+      on_date[match(used$rate[i], on_date$rate), details]
+    })
+    used$in_force <- gst_rate_in_force(used$rate, used$invoice_date)
+    if (nrow(used) > 0) {
+      cbind(used, do.call(rbind, held))
+    } else {
+      cbind(used, gst_rates[0, details])
+    }
+  }
+  source <- match(output$source_id, rule_sources$source_id)
+  output <- cbind(output, rule_sources[source, c("title", "url", "label")])
+  rownames(output) <- NULL
+  output
+}
+
+#' Headline figures of a GST result
+#' @param result a result of `gst_calculator()`
+#' @return a one row data frame of `invoices`, `taxable_value`, `cgst`, `sgst`,
+#'   `igst`, `gst_value`, `total` and `average_rate` (GST as a percentage of the
+#'   taxable value)
+#' @keywords internal
+#'
+gst_indicators <- function(result) {
+  amounts <- c("taxable_value", "cgst", "sgst", "igst", "gst_value", "total")
+  sums <- colSums(as.matrix(as.data.frame(result)[amounts]))
+  data.frame(
+    invoices = nrow(result),
+    as.list(sums),
+    average_rate = if (sums[["taxable_value"]] > 0) {
+      100 * sums[["gst_value"]] / sums[["taxable_value"]]
+    } else {
+      NA_real_
+    }
+  )
+}
+
+#' GST totals by one grouping
+#' @param result a result of `gst_calculator()`
+#' @param by `"rate"`, `"month"` (of the invoice, as `"YYYY-MM"`) or
+#'   `"supply_type"`
+#' @return a data frame with the grouping column and the columns of
+#'   `gst_indicators()`, in order of the group
+#' @keywords internal
+#'
+gst_by <- function(result, by = c("rate", "month", "supply_type")) {
+  by <- match.arg(by)
+  d <- as.data.frame(result)
+  if (by == "month") {
+    d$month <- format(d$invoice_date, "%Y-%m")
+  }
+  if (nrow(d) == 0) {
+    return(cbind(d[by], gst_indicators(d)[0, ]))
+  }
+  groups <- split(d, d[[by]])
+  first <- do.call(rbind, lapply(groups, function(g) g[1, by, drop = FALSE]))
+  output <- cbind(first, do.call(rbind, lapply(groups, gst_indicators)))
+  rownames(output) <- NULL
+  output
+}
+
+#' Things worth noticing in a set of invoices
+#' @param result a result of `gst_calculator()`
+#' @param largest how many of the largest invoices to pick out
+#' @return a data frame with one row for each insight: `insight`, `sentence`,
+#'   `count`, `amount` (their total with GST, rupees) and `rows`, a list column
+#'   of the row numbers of `result`
+#' @keywords internal
+#'
+gst_insights <- function(result, largest = 10) {
+  not_in_force <- which(
+    !gst_rate_in_force(result$rate, result$invoice_date)
+  )
+  top <- utils::head(order(result$total, decreasing = TRUE), largest)
+  rows <- list(not_in_force, top)
+  count <- lengths(rows)
+  data.frame(
+    insight = c("rate_not_in_force", "largest_invoices"),
+    sentence = paste(
+      count,
+      c(
+        "invoices use a rate that was not in force on their date",
+        "largest invoices by total"
+      )
+    ),
+    count = count,
+    amount = c(sum(result$total[not_in_force]), sum(result$total[top])),
+    rows = I(rows)
+  )
 }
 
 # ==== METHODS ====

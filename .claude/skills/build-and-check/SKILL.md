@@ -5,6 +5,8 @@ description: Regenerate docs and run R CMD check, build, or install for EasyCalc
 
 # Build and check
 
+For every check in one go, run `sh dev/scripts/check_all.sh` (format, document, tests, R CMD check, pkgdown); it stops at the first failure. The steps below are for running one part on its own.
+
 Run from the repo root (use `Rscript -e`):
 
 1. `Rscript -e 'devtools::document()'` — regenerates `man/` and `NAMESPACE`. Review the diff; these are generated, never hand-edit.

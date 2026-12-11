@@ -145,14 +145,14 @@ Explanations are in English and live in `inst/app/content/<calculator>/<step>.md
 
 | Step | Choices | What to explain |
 |---|---|---|
-| About you | Financial year; regime: new, old or compare both | FY against tax year; new is the default regime; rules differ by year |
+| About you | Financial year; regime: new, old or compare both; age | FY against tax year; new is the default regime; rules differ by year |
 | Income | Annual salary income | Assumes a salaried resident; the standard deduction is taken for you |
-| Deductions | NPS, 80C, 80D, 24(b), 80TTA | Old regime only; the cap for each, with a bar showing how much is used |
+| Deductions | NPS, 80C, 80D, 24(b), 80TTA or 80TTB (by age), employer NPS, exempt HRA | Old regime only; the cap for each, with a bar showing how much is used |
 | Result | What if: income slider, switch regime or year | Slabs apply only to the income inside each band; 87A rebate; marginal relief; surcharge; 4% cess |
 
 Highlights: which regime costs less and by how much, the deduction needed to break even, effective rate against top slab rate, and a warning near the rebate or surcharge limits.
 
-**Always show what is left out:** capital gains, HRA and LTA, senior-citizen slabs, non-residents, and the age-based 80D limits.
+**Always show what is left out**, taken from the current list in [income-tax.md](../docs/income-tax.md): for example capital gains, LTA, non-residents and the age-based 80D limits.
 
 ### 🧾 GST
 
@@ -351,14 +351,16 @@ sh dev/scripts/check_all.sh
 
 - [x] No silent fallbacks in `tax_payable()`
 - [x] Vectorised tax
-- [ ] Row-level validation for both calculators, returning row, column and reason
-- [ ] A tax breakdown by slab, rebate, surcharge and cess, for the working and charts
-- [ ] `compare_regimes()`, from [calculators.md](calculators.md)
-- [ ] A way to list rates used, with sources (reads the rule tables and `rule_sources`)
-- [ ] Functions for the indicators and insights of section 8
-- [ ] `dev/scripts/check_all.sh`, and `build-and-check` points to it
+- [x] Row-level validation for both calculators, returning row, column and reason
+- [x] A tax breakdown by slab, rebate, surcharge and cess, for the working and charts
+- [x] `compare_regimes()`, from [calculators.md](calculators.md)
+- [x] A way to list rates used, with sources (reads the rule tables and `rule_sources`)
+- [x] Functions for the indicators and insights of section 8
+- [x] `dev/scripts/check_all.sh`, and `build-and-check` points to it
 
 **Done when:** the app needs no calculation of its own, with hand-computed tests.
+
+Done for income tax, GST and HRA. `compare_regimes()` shipped as a public calculator. Calculators added since this plan was written get their row checks and overview functions in stage 7.
 
 ### Stage 1: shell and theme
 

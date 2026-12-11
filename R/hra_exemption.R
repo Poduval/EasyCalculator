@@ -219,6 +219,145 @@ hra_years <- function() {
   years[vapply(years, function(y) length(hra_rules(y)) > 0, logical(1))]
 }
 
+# ==== ROW CHECKS AND OVERVIEW ====
+
+#' Check HRA input row by row
+#' @description finds every row that [hra_exemption()] would reject, so that the
+#'   others can still be worked out. Numbers held as text, as in an uploaded
+#'   file, are converted in the rows returned.
+#' @param x input of `hra_exemption()` as a data frame
+#' @return a list of `good`, the rows without errors, and `errors`, a data frame
+#'   with the columns `row` (`NA` for a missing column), `column` and `reason`
+#' @keywords internal
+#'
+check_hra_rows <- function(x) {
+  x <- as.data.frame(x)
+  n <- nrow(x)
+  errors <- list(hra_flag(integer(), "", ""))
+  flag <- function(bad, column, reason) {
+    errors[[length(errors) + 1]] <<- hra_flag(which(bad), column, reason)
+  }
+
+  amounts <- c("basic_da", "hra_received", "rent_paid")
+  absent <- setdiff(c("id", amounts, "city"), names(x))
+  if (length(absent) > 0) {
+    errors <- data.frame(
+      row = NA_integer_,
+      column = absent,
+      reason = "column is missing"
+    )
+    return(list(good = x[0, , drop = FALSE], errors = errors))
+  }
+
+  flag(is.na(x$id), "id", "is missing")
+  repeated <- duplicated(x$id) | duplicated(x$id, fromLast = TRUE)
+  flag(repeated & !is.na(x$id), "id", "is repeated")
+
+  for (column in amounts) {
+    value <- x[[column]]
+    if (!is.numeric(value)) {
+      text <- trimws(as.character(value))
+      text[!nzchar(text)] <- NA
+      value <- suppressWarnings(as.numeric(text))
+      flag(!is.na(text) & is.na(value), column, "is not a number")
+      flag(is.na(text), column, "is missing")
+    } else {
+      flag(is.na(value), column, "is missing")
+    }
+    flag(!is.na(value) & value < 0, column, "is negative")
+    flag(is.infinite(value), column, "is not finite")
+    x[[column]] <- as.numeric(value)
+  }
+
+  city <- trimws(as.character(x$city))
+  flag(is.na(city) | !nzchar(city), "city", "is missing")
+
+  if ("financial_year" %in% names(x)) {
+    year <- suppressWarnings(as.numeric(as.character(x$financial_year)))
+    flag(
+      !year %in% hra_years(),
+      "financial_year",
+      paste("must be one of", toString(hra_years()))
+    )
+    x$financial_year <- year
+  }
+
+  errors <- do.call(rbind, errors)
+  errors <- errors[order(errors$row), ]
+  rownames(errors) <- NULL
+  list(good = x[!seq_len(n) %in% errors$row, , drop = FALSE], errors = errors)
+}
+
+#' Rows with one kind of error
+#' @param rows row numbers
+#' @param column column at fault
+#' @param reason what is wrong with it
+#' @return a data frame of `row`, `column` and `reason`
+#' @keywords internal
+#'
+hra_flag <- function(rows, column, reason) {
+  data.frame(
+    row = rows,
+    column = rep(column, length(rows)),
+    reason = rep(reason, length(rows))
+  )
+}
+
+#' HRA rules used by a result, with their sources
+#' @param result a result of `hra_exemption()`, or `NULL` for every rule held
+#' @return a data frame of `financial_year` (`NA` when `result` is `NULL`),
+#'   `rule`, `value`, `effective_from`, `effective_to`, `source_id`, `title`,
+#'   `url` and `label`
+#' @keywords internal
+#'
+hra_rates_used <- function(result = NULL) {
+  columns <- c(
+    "rule",
+    "value",
+    "effective_from",
+    "effective_to",
+    "source_id"
+  )
+  output <- if (is.null(result)) {
+    cbind(
+      financial_year = rep(NA_real_, nrow(hra_limits)),
+      hra_limits[columns]
+    )
+  } else {
+    do.call(
+      rbind,
+      lapply(unique(result$financial_year), function(year) {
+        d <- rule_lookup(hra_limits, as.Date(paste0(year, "-04-01")))
+        cbind(financial_year = rep(year, nrow(d)), d[columns])
+      })
+    )
+  }
+  source <- match(output$source_id, rule_sources$source_id)
+  output <- cbind(output, rule_sources[source, c("title", "url", "label")])
+  rownames(output) <- NULL
+  output
+}
+
+#' Headline figures of an HRA result
+#' @param result a result of `hra_exemption()`
+#' @return a one row data frame of `people`, `hra_received`, `rent_paid`,
+#'   `exempt_HRA`, `taxable_HRA` and `share_exempt` (of the HRA received)
+#' @keywords internal
+#'
+hra_indicators <- function(result) {
+  amounts <- c("hra_received", "rent_paid", "exempt_HRA", "taxable_HRA")
+  sums <- colSums(as.matrix(as.data.frame(result)[amounts]))
+  data.frame(
+    people = nrow(result),
+    as.list(sums),
+    share_exempt = if (sums[["hra_received"]] > 0) {
+      sums[["exempt_HRA"]] / sums[["hra_received"]]
+    } else {
+      NA_real_
+    }
+  )
+}
+
 # ==== METHODS ====
 
 #' print.HRA

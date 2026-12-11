@@ -838,6 +838,552 @@ break_even_deduction <- function(income, financial_year, target, age) {
   result
 }
 
+# ==== ROW CHECKS, WORKING AND OVERVIEW ====
+
+#' Check tax input row by row
+#' @description finds every row that [tax_payable()] would reject, so that the
+#'   others can still be worked out. Numbers held as text, as in an uploaded
+#'   file, are converted in the rows returned.
+#' @param x input of `tax_payable()` as a data frame
+#' @return a list of `good`, the rows without errors, and `errors`, a data frame
+#'   with the columns `row` (`NA` for a missing column), `column` and `reason`
+#' @keywords internal
+#'
+check_tax_rows <- function(x) {
+  x <- as.data.frame(x)
+  n <- nrow(x)
+  errors <- list(tax_flag(integer(), "", ""))
+  flag <- function(bad, column, reason) {
+    errors[[length(errors) + 1]] <<- tax_flag(which(bad), column, reason)
+  }
+
+  nps <- "declared_80CCD2" %in% names(x)
+  needed <- c("id", "annual_income", if (nps) "basic_da")
+  absent <- setdiff(needed, names(x))
+  if (length(absent) > 0) {
+    errors <- data.frame(
+      row = NA_integer_,
+      column = absent,
+      reason = "column is missing"
+    )
+    return(list(good = x[0, , drop = FALSE], errors = errors))
+  }
+
+  flag(is.na(x$id), "id", "is missing")
+  repeated <- duplicated(x$id) | duplicated(x$id, fromLast = TRUE)
+  flag(repeated & !is.na(x$id), "id", "is repeated")
+
+  # amounts: missing is allowed, as it is by the calculator
+  deductions <- grep("^deduction_", unique(tax_limits$rule), value = TRUE)
+  amounts <- intersect(
+    c(
+      "annual_income",
+      sub("^deduction_", "declared_", deductions),
+      "declared_80CCD2",
+      "exempt_HRA",
+      if (nps) "basic_da"
+    ),
+    names(x)
+  )
+  for (column in amounts) {
+    number <- tax_number(x[[column]])
+    flag(number$bad, column, "is not a number")
+    flag(!is.na(number$value) & number$value < 0, column, "is negative")
+    if (column == "annual_income") {
+      flag(is.infinite(number$value), column, "is not finite")
+    }
+    x[[column]] <- number$value
+  }
+
+  if (nps) {
+    declared <- !is.na(x$declared_80CCD2) & x$declared_80CCD2 > 0
+    flag(
+      declared & is.na(x$basic_da),
+      "basic_da",
+      "is needed with declared_80CCD2"
+    )
+    if ("employer_type" %in% names(x)) {
+      x$employer_type <- as.character(x$employer_type)
+      flag(
+        !x$employer_type %in% c("other", "government"),
+        "employer_type",
+        "must be other or government"
+      )
+    }
+  }
+
+  if ("age" %in% names(x)) {
+    age <- tax_number(x$age)$value
+    flag(
+      !is.finite(age) | age < 0,
+      "age",
+      "must be zero or a positive number"
+    )
+    x$age <- age
+  }
+  if ("financial_year" %in% names(x)) {
+    year <- tax_number(x$financial_year)$value
+    flag(
+      !year %in% supported_years(),
+      "financial_year",
+      paste("must be one of", toString(supported_years()))
+    )
+    x$financial_year <- year
+  }
+  if ("tax_regime" %in% names(x)) {
+    x$tax_regime <- as.character(x$tax_regime)
+    flag(
+      !x$tax_regime %in% unique(tax_slabs$regime),
+      "tax_regime",
+      "must be new or old"
+    )
+  }
+
+  errors <- do.call(rbind, errors)
+  errors <- errors[order(errors$row), ]
+  rownames(errors) <- NULL
+  list(good = x[!seq_len(n) %in% errors$row, , drop = FALSE], errors = errors)
+}
+
+#' Rows with one kind of error
+#' @param rows row numbers
+#' @param column column at fault
+#' @param reason what is wrong with it
+#' @return a data frame of `row`, `column` and `reason`
+#' @keywords internal
+#'
+tax_flag <- function(rows, column, reason) {
+  data.frame(
+    row = rows,
+    column = rep(column, length(rows)),
+    reason = rep(reason, length(rows))
+  )
+}
+
+#' Read a column as numbers
+#' @param value a numeric, text or all missing column
+#' @return a list of `value` (numeric, `NA` where blank or unreadable) and `bad`
+#'   (`TRUE` where something is there that is not a number)
+#' @keywords internal
+#'
+tax_number <- function(value) {
+  if (is.numeric(value)) {
+    return(list(value = as.numeric(value), bad = rep(FALSE, length(value))))
+  }
+  text <- trimws(as.character(value))
+  text[!nzchar(text)] <- NA
+  number <- suppressWarnings(as.numeric(text))
+  list(value = number, bad = !is.na(text) & is.na(number))
+}
+
+#' Working of a tax result, step by step
+#' @param result a result of `tax_payable()`
+#' @return a data frame with the columns `id`, `component`, `income_min`,
+#'   `income_max`, `rate` (the last three for the slabs only) and `amount` in
+#'   rupees. Deductions are the amounts actually taken off, so that income less
+#'   deductions is the taxable amount.
+#' @keywords internal
+#'
+tax_breakdown <- function(result) {
+  n <- nrow(result)
+  income <- result$annual_income
+  standard <- pmin(income, result$limit_under_basic_exmption)
+  hra <- if ("exempt_HRA" %in% names(result)) result$exempt_HRA else rep(0, n)
+  hra <- pmin(income - standard, ifelse(is.na(hra), 0, hra))
+  rebate <- result$rebate_under_87A
+  cess <- result$tax_value -
+    (result$tax_from_income_slab - rebate + result$surcharge)
+
+  step <- function(order, component, amount, rows = seq_len(n), slab = NULL) {
+    data.frame(
+      row = rows,
+      order = rep(order, length(rows)),
+      id = result$id[rows],
+      component = rep(component, length(rows)),
+      income_min = rep(
+        if (is.null(slab)) NA else slab$income_min,
+        length(rows)
+      ),
+      income_max = rep(
+        if (is.null(slab)) NA else slab$income_max,
+        length(rows)
+      ),
+      rate = rep(if (is.null(slab)) NA else slab$rate, length(rows)),
+      amount = amount
+    )
+  }
+
+  steps <- list(
+    step(1, "annual_income", income),
+    step(2, "standard_deduction", standard),
+    step(3, "hra_exemption", hra),
+    step(
+      4,
+      "investment_deductions",
+      income - standard - hra - result$taxable_amount
+    ),
+    step(5, "taxable_amount", result$taxable_amount),
+    step(100, "tax_from_income_slab", result$tax_from_income_slab),
+    step(101, "rebate_87A", rebate),
+    step(102, "surcharge", result$surcharge),
+    step(103, "cess", cess),
+    step(104, "tax_value", result$tax_value),
+    step(105, "after_tax", income - result$tax_value)
+  )
+
+  age_from <- if ("age" %in% names(result)) {
+    senior_age_from(result$age)
+  } else {
+    rep(0, n)
+  }
+  groups <- split(
+    seq_len(n),
+    paste(result$tax_regime, result$financial_year, age_from)
+  )
+  for (rows in groups) {
+    first <- rows[1]
+    slabs <- tax_rules(
+      result$tax_regime[first],
+      result$financial_year[first],
+      age_from[first]
+    )$slabs
+    for (j in seq_len(nrow(slabs))) {
+      amount <- make_slab_adjustments(
+        result$taxable_amount[rows],
+        slabs$income_min[j],
+        slabs$income_max[j],
+        slabs$rate[j]
+      )
+      steps[[length(steps) + 1]] <- step(
+        5 + j,
+        "slab",
+        amount,
+        rows,
+        slabs[j, ]
+      )
+    }
+  }
+
+  output <- do.call(rbind, steps)
+  output <- output[order(output$row, output$order), -(1:2)]
+  rownames(output) <- NULL
+  output
+}
+
+#' Rules used by a tax result, with their sources
+#' @param result a result of `tax_payable()` or `compare_regimes()` (both
+#'   regimes), or `NULL` for every rule held
+#' @param age ages, one for each row of `result` or one for all, where `result`
+#'   has no `age` column, as with `compare_regimes()`
+#' @return a data frame with the columns `financial_year` (`NA` when `result` is
+#'   `NULL`), `regime`, `age_from` (0, or the age from which senior citizen
+#'   slabs apply), `rule` (`slab`, `surcharge` or a rule of `tax_limits`),
+#'   `income_min`, `income_max`, `value`, `effective_from`, `effective_to`,
+#'   `source_id`, `title`, `url` and `label`
+#' @keywords internal
+#'
+tax_rates_used <- function(result = NULL, age = NULL) {
+  rows <- function(table, rule, value, financial_year) {
+    data.frame(
+      financial_year = rep(financial_year, nrow(table)),
+      regime = table$regime,
+      age_from = if (is.null(table$age_from)) {
+        rep(0, nrow(table))
+      } else {
+        table$age_from
+      },
+      rule = rep(rule, length.out = nrow(table)),
+      income_min = if (is.null(table$income_min)) {
+        rep(NA_real_, nrow(table))
+      } else {
+        table$income_min
+      },
+      income_max = if (is.null(table$income_max)) {
+        rep(NA_real_, nrow(table))
+      } else {
+        table$income_max
+      },
+      value = value,
+      effective_from = table$effective_from,
+      effective_to = table$effective_to,
+      source_id = table$source_id
+    )
+  }
+  all_three <- function(slabs, surcharges, limits, year) {
+    rbind(
+      rows(slabs, "slab", slabs$rate, year),
+      rows(surcharges, "surcharge", surcharges$rate, year),
+      rows(limits, limits$rule, limits$value, year)
+    )
+  }
+
+  output <- if (is.null(result)) {
+    senior <- tax_senior_slabs
+    rbind(
+      all_three(tax_slabs, tax_surcharges, tax_limits, NA_real_),
+      rows(senior, "slab", senior$rate, NA_real_)
+    )
+  } else {
+    n <- nrow(result)
+    if (is.null(age)) {
+      age <- if ("age" %in% names(result)) result$age else 0
+    }
+    taxpayers <- data.frame(
+      financial_year = result$financial_year,
+      age_from = senior_age_from(rep_len(age, n))
+    )
+    # a result with no regime column compares both
+    taxpayers <- if ("tax_regime" %in% names(result)) {
+      cbind(taxpayers, regime = result$tax_regime)
+    } else {
+      do.call(
+        rbind,
+        lapply(unique(tax_slabs$regime), function(regime) {
+          cbind(taxpayers, regime = rep(regime, n))
+        })
+      )
+    }
+    # senior citizen slabs exist in the old regime only
+    taxpayers$age_from[taxpayers$regime != "old"] <- 0
+    used <- unique(taxpayers)
+    do.call(
+      rbind,
+      lapply(seq_len(nrow(used)), function(i) {
+        year <- used$financial_year[i]
+        as_on <- as.Date(paste0(year, "-04-01"))
+        in_force <- function(table) {
+          d <- rule_lookup(table, as_on)
+          d[d$regime == used$regime[i], ]
+        }
+        slabs <- if (used$age_from[i] > 0) {
+          senior <- in_force(tax_senior_slabs)
+          senior[senior$age_from == used$age_from[i], ]
+        } else {
+          in_force(tax_slabs)
+        }
+        all_three(
+          slabs,
+          in_force(tax_surcharges),
+          in_force(tax_limits),
+          year
+        )
+      })
+    )
+  }
+  source <- match(output$source_id, rule_sources$source_id)
+  output <- cbind(output, rule_sources[source, c("title", "url", "label")])
+  rownames(output) <- NULL
+  output
+}
+
+#' Tax as a share of income
+#' @param result a result of `tax_payable()`
+#' @return one share for each row, `NA` where there is no income
+#' @keywords internal
+#'
+tax_effective_rate <- function(result) {
+  ifelse(
+    result$annual_income > 0,
+    result$tax_value / result$annual_income,
+    NA_real_
+  )
+}
+
+#' Surcharge band of each taxpayer
+#' @param result a result of `tax_payable()`
+#' @return the surcharge rate of the band, 0 below the first, `NA` where the
+#'   taxable amount is missing
+#' @keywords internal
+#'
+tax_surcharge_band <- function(result) {
+  band <- rep(NA_real_, nrow(result))
+  groups <- split(
+    seq_len(nrow(result)),
+    paste(result$tax_regime, result$financial_year)
+  )
+  for (rows in groups) {
+    bands <- tax_rules(
+      result$tax_regime[rows[1]],
+      result$financial_year[rows[1]]
+    )$surcharges
+    at <- findInterval(
+      result$taxable_amount[rows],
+      bands$income_min,
+      left.open = TRUE
+    )
+    band[rows] <- c(0, bands$rate)[at + 1]
+  }
+  band
+}
+
+#' Headline figures of a tax result
+#' @param result a result of `tax_payable()`
+#' @return a one row data frame of `taxpayers`, `missing` (no income, and left
+#'   out of the rest), `annual_income`, `tax_value`, `average_tax`,
+#'   `median_tax`, `effective_rate` and `share_zero_tax`
+#' @keywords internal
+#'
+tax_indicators <- function(result) {
+  known <- !is.na(result$tax_value)
+  tax <- result$tax_value[known]
+  income <- sum(result$annual_income[known])
+  any_known <- length(tax) > 0
+  data.frame(
+    taxpayers = nrow(result),
+    missing = sum(!known),
+    annual_income = income,
+    tax_value = sum(tax),
+    average_tax = if (any_known) mean(tax) else NA_real_,
+    median_tax = if (any_known) stats::median(tax) else NA_real_,
+    effective_rate = if (income > 0) sum(tax) / income else NA_real_,
+    share_zero_tax = if (any_known) mean(tax == 0) else NA_real_
+  )
+}
+
+#' Tax by income band
+#' @param result a result of `tax_payable()`
+#' @param breaks band limits in rupees; each band includes its upper limit
+#' @return a data frame of `band`, `taxpayers`, `annual_income`, `tax_value` and
+#'   `effective_rate`, one row per band
+#' @keywords internal
+#'
+tax_by_income_band <- function(
+  result,
+  breaks = c(0, 5e5, 1e6, 2e6, 5e6, 1e7, Inf)
+) {
+  lakh <- breaks / 1e5
+  last <- length(breaks)
+  labels <- c(
+    paste("up to", lakh[2], "lakh"),
+    if (last > 3) paste(lakh[2:(last - 2)], "to", lakh[3:(last - 1)], "lakh"),
+    paste("above", lakh[last - 1], "lakh")
+  )
+  d <- as.data.frame(result)[!is.na(result$tax_value), ]
+  band <- cut(
+    d$annual_income,
+    breaks,
+    labels = labels,
+    include.lowest = TRUE
+  )
+  total <- function(x) as.vector(tapply(x, band, sum, default = 0))
+  income <- total(d$annual_income)
+  tax <- total(d$tax_value)
+  data.frame(
+    band = labels,
+    taxpayers = as.vector(table(band)),
+    annual_income = income,
+    tax_value = tax,
+    effective_rate = ifelse(income > 0, tax / income, NA_real_)
+  )
+}
+
+#' Tax over a range of incomes
+#' @param annual_income the income to place on the curve
+#' @param financial_year year the financial year starts in
+#' @param tax_regime `"new"` or `"old"`
+#' @param points number of evenly spaced incomes
+#' @param age age of the taxpayer, or `NULL` for under 60
+#' @return a data frame of `annual_income`, `tax_value` and `effective_rate`,
+#'   from 0 to twice the income given (at least 20 lakh), including that income
+#' @keywords internal
+#'
+tax_curve <- function(
+  annual_income,
+  financial_year = 2026,
+  tax_regime = "new",
+  points = 101,
+  age = NULL
+) {
+  upper <- max(2e6, 2 * annual_income)
+  income <- sort(unique(c(
+    seq(0, upper, length.out = points),
+    annual_income
+  )))
+  result <- tax_payable.default(income, financial_year, tax_regime, age = age)
+  data.frame(
+    annual_income = income,
+    tax_value = result$tax_value,
+    effective_rate = tax_effective_rate(result)
+  )
+}
+
+#' Things worth noticing in a set of taxpayers
+#' @param x input of `tax_payable()` as a data frame
+#' @param margin how close to a rebate or surcharge limit counts as near, in
+#'   rupees of taxable income
+#' @return a data frame with one row for each insight: `insight`, `sentence`,
+#'   `count`, `amount` (rupees, `NA` where there is none) and `rows`, a list
+#'   column of the row numbers of `x`
+#' @keywords internal
+#'
+tax_insights <- function(x, margin = 50000) {
+  x <- as.data.frame(x)
+  result <- tax_payable.data.frame(x)
+  n <- nrow(result)
+
+  # saving by moving to the cheaper regime; any warning was given above
+  both <- suppressWarnings(compare_regimes.data.frame(
+    x[names(x) != "tax_regime"]
+  ))
+  saving <- result$tax_value - pmin(both$tax_new, both$tax_old)
+  cheaper <- which(saving > 0.005)
+
+  room <- rep(0, n)
+  near <- logical(n)
+  groups <- split(
+    seq_len(n),
+    paste(result$tax_regime, result$financial_year)
+  )
+  for (rows in groups) {
+    regime <- result$tax_regime[rows[1]]
+    rules <- tax_rules(regime, result$financial_year[rows[1]])
+    limits <- unlist(rules$limits[grep("^deduction_", names(rules$limits))])
+    for (rule in names(limits)[!is.na(limits)]) {
+      column <- sub("^deduction_", "declared_", rule)
+      declared <- if (column %in% names(x)) x[[column]][rows] else 0
+      declared <- ifelse(is.na(declared), 0, declared)
+      # 80TTA is for those under 60, 80TTB for 60 and over
+      age <- if ("age" %in% names(x)) x$age[rows] else rep(0, length(rows))
+      eligible <- switch(
+        rule,
+        deduction_80TTA = age < 60,
+        deduction_80TTB = age >= 60,
+        TRUE
+      )
+      room[rows] <- room[rows] +
+        ifelse(eligible, pmax(0, limits[[rule]] - declared), 0)
+    }
+    thresholds <- c(
+      rules$limits$rebate_87a_income_limit,
+      rules$surcharges$income_min
+    )
+    near[rows] <- vapply(
+      result$taxable_amount[rows],
+      function(amount) any(abs(amount - thresholds) <= margin),
+      logical(1)
+    )
+  }
+  unused <- which(room > 0 & result$tax_value > 0)
+  near <- which(near)
+
+  rows <- list(cheaper, unused, near)
+  count <- lengths(rows)
+  data.frame(
+    insight = c("cheaper_regime", "unused_deductions", "near_threshold"),
+    sentence = paste(
+      count,
+      c(
+        "would pay less tax in the other regime",
+        "pay tax and have deduction limits left unused",
+        "are close to a rebate or surcharge limit"
+      )
+    ),
+    count = count,
+    amount = c(sum(saving[cheaper]), sum(room[unused]), NA_real_),
+    rows = I(rows)
+  )
+}
+
 # ==== METHODS ====
 
 #' print.ITR
