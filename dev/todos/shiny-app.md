@@ -252,6 +252,25 @@ my-projects/
 
 A result or a filtered overview can be downloaded as **one HTML file** that opens offline: inputs, results, charts as images, the rates and sources used, and the limits of the estimate. Its figures come from the package functions. It is built so that Excel and PDF can be added later as other writers of the same report content.
 
+#### 🧾 Salary sheet (Excel report, later)
+
+A layout for one salaried person, with both regimes side by side. Columns: **Particulars**, **Per annum**, **Old regime**, **New regime**.
+
+| Block | Rows | Where the figures come from |
+|---|---|---|
+| Salary | Basic, HRA, LTA, special allowances, gross, employee PF, bonus, gross taxable | Entered; totals need a new function |
+| Other income | Savings interest, other income, total income | Entered; total needs a new function |
+| Standard deduction | One line | `tax_breakdown()` |
+| HRA | Rent paid, HRA received, rent less 10% of basic, 40% or 50% of basic, exempt | `hra_exemption()` |
+| Deductions | 24(b); 80C items (LIC, PF, PPF, NSC, ELSS, principal) and total; NPS; 80D; 80TTA or 80TTB | Entered; the amount allowed per section needs a new function (`tax_breakdown()` gives one combined line) |
+| Tax | Taxable income, tax on slabs, 87A rebate, surcharge, cess, total | `tax_breakdown()` |
+| Verdict | Which regime is cheaper and by how much; break-even deduction | `compare_regimes()` |
+
+- The missing totals and per-section amounts become tested internal functions in `R/tax_calculator.R` when the report is built.
+- LTA is shown as entered; the package gives no exemption for it.
+- Cess and surcharge each get their own row, under their own names.
+- HRA uses 50% of basic for the cities in `hra_limits` and 40% elsewhere.
+
 ## 11. 🧱 Structure and dependencies
 
 **One registry** describes each calculator, and the screens are built from it.
@@ -401,7 +420,7 @@ Done for income tax, GST and HRA. `compare_regimes()` shipped as a public calcul
 
 - [ ] Rules and rates page, HTML report, keyboard and contrast pass, user guide, README and `NEWS.md`
 
-Later, not in this plan: Excel and PDF reports.
+Later, not in this plan: Excel and PDF reports. The Excel report starts from the salary sheet layout in section 10.
 
 ### Stage 7: each new calculator
 
