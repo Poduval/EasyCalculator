@@ -101,7 +101,7 @@ Here is how a taxable income of ₹14,25,000 fills the new regime slabs (FY 2025
 
 ### New regime
 
-| Rate | FY 2023-24 (**Secondary**) | FY 2024-25 (**Secondary**) | FY 2025-26 (**Official**) |
+| Rate | FY 2023-24 (**Official**) | FY 2024-25 (**Official**) | FY 2025-26 (**Official**) |
 |---|---|---|---|
 | Nil | up to ₹3L | up to ₹3L | up to ₹4L |
 | 5% | ₹3L–6L | ₹3L–7L | ₹4L–8L |
@@ -135,7 +135,7 @@ The package uses the **below 60** column of the old regime for every year from `
 | 87A, new: maximum / income limit | ₹25,000 / ₹7L | ₹25,000 / ₹7L | ₹60,000 / ₹12L |
 | 87A, old: maximum / income limit | ₹12,500 / ₹5L | ₹12,500 / ₹5L | ₹12,500 / ₹5L |
 
-The FY 2025-26 rebate figures are **Official**. The rest are **Secondary**.
+The FY 2025-26 rebate figures are **Official**, and so are the FY 2024-25 income limits and old-regime maximum. The FY 2023-24 income limits are **Official** too. The rest are **Secondary**. For FY 2024-25 in the new regime the official page gives a maximum of ₹20,000, which equals the slab tax at ₹7L, so the ₹25,000 held by the package gives the same tax.
 
 - The income limit is tested on total income, after deductions.
 - **Marginal relief (new regime, Secondary):** just above the limit, slab tax cannot be more than the income above the limit. For FY 2025-26 this ends at about ₹12,70,588.
@@ -188,7 +188,7 @@ Limits are **Official**, AY 2026-27.
 |---|---|---:|
 | `declared_NPS` | 80CCD(1B) | 50,000 |
 | `declared_80C` | 80C | 1,50,000 |
-| `declared_80D` | 80D | 1,50,000 |
+| `declared_80D` | 80D | 1,00,000 |
 | `declared_24B` | 24(b) | 2,00,000 |
 | `declared_80TTA` | 80TTA | 10,000 |
 
@@ -214,7 +214,7 @@ Being open about gaps helps you trust the rest.
 
 | Gap | Detail |
 |---|---|
-| ⚕️ **Simpler 80D** | One ₹1.5L limit. The real limit is far lower and depends on age and on whether parents are covered. Check the [Section 80D rules](https://cleartax.in/s/income-tax-savings) before relying on it |
+| ⚕️ **Simpler 80D** | One ₹1L limit, the highest possible. The real limit can be lower, as it depends on age and on whether parents are covered. Check the [Section 80D rules](https://cleartax.in/s/income-tax-savings) before relying on it |
 | 🧓 **Age slabs** | Senior and super senior slabs |
 | 📈 **Special-rate income** | Capital gains and the like, including their 15% surcharge cap |
 | 🏠 **Exemptions** | HRA, LTA and others |
@@ -239,7 +239,11 @@ The FY 2025-26 slabs and rebate were checked on the Income Tax Department page f
 
 **Official**
 - [Salaried individuals, AY 2026-27](https://www.incometax.gov.in/iec/foportal/help/individual/return-applicable-1)
+- [Salaried individuals, AY 2025-26](https://www.incometax.gov.in/iec/foportal/help/individual/return-applicable-3)
 - [Senior and super senior citizens, AY 2026-27](https://www.incometax.gov.in/iec/foportal/help/individual/return-applicable-2)
+
+- [Memorandum explaining the Finance Bill, 2023](https://www.indiabudget.gov.in/budget2023-24/doc/memo.pdf)
+- [Highlights of Finance Act, 2023](https://www.incometaxindia.gov.in/documents/20117/14614782/Highlights-of-Finance-Act-2023.pdf/60ae4c1d-f3df-f820-b8ef-f7d795ddc767)
 
 **Secondary**
 

@@ -204,8 +204,8 @@ test_that("unused arguments warn instead of being silently ignored", {
 })
 
 test_that("every investment deduction is capped at its limit", {
-  # 50000 + 150000 + 150000 + 200000 + 10000 = 560000 allowed
-  # taxable 2000000 - 50000 - 560000 = 1390000 -> 12500+100000+117000 = 229500
+  # 50000 + 150000 + 100000 + 200000 + 10000 = 510000 allowed
+  # taxable 2000000 - 50000 - 510000 = 1440000 -> 12500+100000+132000 = 244500
   x <- old_taxpayer(
     2000000,
     declared_NPS = 1e6,
@@ -215,10 +215,22 @@ test_that("every investment deduction is capped at its limit", {
     declared_80TTA = 1e6
   )
   res <- tax_payable(x)
-  expect_equal(res$rebate_under_investments, 560000)
-  expect_equal(res$limit_under_investments, 560000)
-  expect_equal(res$taxable_amount, 1390000)
-  expect_equal(res$tax_value, 229500 * 1.04)
+  expect_equal(res$rebate_under_investments, 510000)
+  expect_equal(res$limit_under_investments, 510000)
+  expect_equal(res$taxable_amount, 1440000)
+  expect_equal(res$tax_value, 244500 * 1.04)
+})
+
+test_that("80D is capped at 1 lakh in every year", {
+  # taxable 1000000 - 50000 - 100000 = 850000 -> 12500 + 70000 = 82500
+  x <- old_taxpayer(
+    rep(1000000, 4),
+    financial_year = 2023:2026,
+    declared_80D = 150000
+  )
+  res <- tax_payable(x)
+  expect_equal(res$rebate_under_investments, rep(100000, 4))
+  expect_equal(res$tax_value, rep(82500 * 1.04, 4))
 })
 
 test_that("declarations are applied row by row", {

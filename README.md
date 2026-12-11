@@ -266,7 +266,7 @@ These apply to the **old regime** only.
 |:---:|---|---:|
 | 🏦 **NPS** | National Pension Scheme | 50,000 |
 | 🛡️ **80C** | Tax-saving investments | 1,50,000 |
-| ⚕️ **80D** | Medical insurance | 1,50,000 |
+| ⚕️ **80D** | Medical insurance | 1,00,000 |
 | 🏠 **24B** | Home-loan interest | 2,00,000 |
 | 💳 **80TTA** | Savings-account interest | 10,000 |
 
