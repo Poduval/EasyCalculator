@@ -1,6 +1,6 @@
 # 🏦 Loan scheduler, `loan_schedular()` (planned)
 
-Source labels are defined in [README.md](README.md). Not yet programmed. `loan_schedular` is the backlog name; `loan_schedule()` would read better if it can still be changed.
+Source labels are defined in [README.md](README.md). Not yet programmed. `loan_schedular` is the chosen function name; keep this spelling.
 
 ## 📑 Contents
 

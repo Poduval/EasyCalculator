@@ -41,7 +41,7 @@ Rscript -e 'devtools::check(manual = FALSE)'
 | Rule table | `<topic>_<what>`, snake_case | `gst_rates` |
 | Helper | verb or noun saying what it does; unique across the package | `warn_rate_not_in_force` |
 
-`loan_schedular` in the NEWS backlog is misspelt: ask before using that spelling. Older tax names (`R/tax_calculator.R`, `tax_surcharge`, `limit_under_basic_exmption`) are not a pattern to copy.
+`loan_schedular` is the chosen name for the loan calculator: keep that spelling. Older tax names (`R/tax_calculator.R`, `tax_surcharge`, `limit_under_basic_exmption`) are not a pattern to copy.
 
 ## 3. Independence
 
