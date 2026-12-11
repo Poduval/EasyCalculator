@@ -296,7 +296,7 @@ These apply to the **old regime** only.
 |:------------:|--------------------------|----------:|
 |  🏦 **NPS**  | National Pension Scheme  |    50,000 |
 |  🛡️ **80C**  | Tax-saving investments   |  1,50,000 |
-|  ⚕️ **80D**  | Medical insurance        |  1,50,000 |
+|  ⚕️ **80D**  | Medical insurance        |  1,00,000 |
 |  🏠 **24B**  | Home-loan interest       |  2,00,000 |
 | 💳 **80TTA** | Savings-account interest |    10,000 |
 
@@ -434,6 +434,10 @@ timeline
 📘 Vignettes (guides with examples) and a cheat sheet
 
 💻 Shiny web app inside the package
+
+More calculators are being considered, such as SIP, HRA, gratuity and
+retirement. See the [full calculator to-do
+list](https://github.com/Poduval/EasyCalculator/blob/main/dev/todos/calculators.md).
 
 ------------------------------------------------------------------------
 

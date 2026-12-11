@@ -69,6 +69,9 @@ These can change your results or break old code.
   less the standard deduction (and old regime investments), and
   `limit_under_basic_exmption` holds only the standard deduction.
 - The 4% cess is now added (tax was 4% too low).
+- The 80D limit is now ₹1,00,000, not ₹1,50,000 (old regime tax could
+  come out too low). The real limit can be lower: it depends on age and
+  on who is insured.
 - [`tax_payable()`](https://poduval.github.io/EasyCalculator/reference/tax_payable.md)
   now stops on an income that is negative, infinite or not a number, and
   on a missing `id`. Some of these used to give a tax of zero.

@@ -63,6 +63,7 @@
 <li>Declared amounts are no longer shown as <code>2e+05</code>. The package no longer sets <code>options(scipen)</code>.</li>
 <li>The basic exemption was taken off twice (once from income, again as the 0% slab), so tax came out too low. Now <code>taxable_amount</code> is income less the standard deduction (and old regime investments), and <code>limit_under_basic_exmption</code> holds only the standard deduction.</li>
 <li>The 4% cess is now added (tax was 4% too low).</li>
+<li>The 80D limit is now ₹1,00,000, not ₹1,50,000 (old regime tax could come out too low). The real limit can be lower: it depends on age and on who is insured.</li>
 <li>
 <code><a href="../reference/tax_payable.html">tax_payable()</a></code> now stops on an income that is negative, infinite or not a number, and on a missing <code>id</code>. Some of these used to give a tax of zero.</li>
 <li>
