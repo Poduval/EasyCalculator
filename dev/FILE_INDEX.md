@@ -26,14 +26,13 @@ flowchart LR
 | `DESCRIPTION` | Package metadata (EasyCalculator 0.0.1, deps R >= 4.1.0, roxygen2 8.1.1). License GPL (>= 2); Imports plyr/stats/utils; Suggests testthat (3e); URL/BugReports set. |
 | `NAMESPACE` | Roxygen-generated: S3 methods (`print.ITR`, `print.GST`, `tax_payable.*`, `gst_calculator.*`), exports (`tax_payable`, `gst_calculator`), `import(plyr)`, stats imports. |
 | `EasyCalculator.Rproj` | RStudio project file (build-ignored). |
-| `.Rbuildignore` | Excludes Rproj, `.Rproj.user`, `.github`, `LICENSE.md`, `dev`, `.claude`, `AGENTS.md`, `CLAUDE.md`, `_pkgdown.yml`, `pkgdown`, `pkgdown-site`, `air.toml`, `.DS_Store`. |
+| `.Rbuildignore` | Excludes Rproj, `.Rproj.user`, `.github`, `LICENSE.md`, `dev`, `.claude`, `AGENTS.md`, `CLAUDE.md`, `_pkgdown.yml`, `pkgdown`, `pkgdown-site`, `air.toml`, `.DS_Store`, `Rplots.pdf`. |
 | `.gitignore` | Ignores `.Rproj.user`, `.Rhistory`, `.RData`, `.Ruserdata`, `.Renviron`, `.DS_Store`, `Rplots.pdf`, `pkgdown-site`, `*.Rcheck/`, root-level `*.tar.gz` and `dev/release/`. |
-| `README.md` | Overview with contents, chart and diagrams, install via `devtools::install_github("Poduval/EasyCalculator")`, calculators overview table, usage guide, tax slab tables, roadmap, "under review" notice. |
+| `README.md` | Overview with contents, chart and diagrams, install via `devtools::install_github("Poduval/EasyCalculator")`, calculators overview table, usage guides for tax and GST, tax slab and GST rate tables, roadmap, "under review" notice. |
 | `LICENSE.md` | GPL licence text. |
 | `NEWS.md` | Changelog: 0.0.1 initial release + backlog (loan scheduler, summary/plot methods, vignettes, shiny app). |
 | `_pkgdown.yml` | pkgdown site configuration (output `pkgdown-site/`, untracked). |
 | `air.toml` | Formatter config (`dev/backlog` excluded). |
-| `.DS_Store` | macOS junk; always ignore (never stage). |
 | `CLAUDE.md` / `AGENTS.md` | Agent instructions (this guidance set). |
 
 ## 🧮 R/
@@ -94,6 +93,7 @@ flowchart LR
 | `verify-tax-calc` | Hand-check recipe for `tax_payable()`. |
 | `sync-function-changes` | Checklist to propagate R function changes to man, NAMESPACE, tests, pkgdown, README, NEWS, docs. |
 | `manage-exports-and-site` | Export policy and pkgdown index upkeep. |
+| `clean-repository` | Find and remove junk, leftovers, caches and empty files or folders. |
 | `commit-changes` | Group changes into logical commits; no AI attribution. |
 | `.claude/settings.json` | Disables default commit/PR attribution (no Co-Authored-By). |
 

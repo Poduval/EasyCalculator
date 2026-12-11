@@ -30,6 +30,7 @@ These can change your results or break old code.
 * Declared amounts are no longer shown as `2e+05`. The package no longer sets `options(scipen)`.
 * The basic exemption was taken off twice (once from income, again as the 0% slab), so tax came out too low. Now `taxable_amount` is income less the standard deduction (and old regime investments), and `limit_under_basic_exmption` holds only the standard deduction.
 * The 4% cess is now added (tax was 4% too low).
+* Printing a result after removing some of its columns no longer fails.
 * `print.ITR` is now used when printing results (the class order was reversed).
 
 ## 🔧 Behind the scenes
@@ -39,12 +40,12 @@ These can change your results or break old code.
 * 🧪 Tests added with testthat (`tests/testthat/`).
 * 📚 Added `dev/INDIAN_TAX_BACKGROUND.md` (rules and sources) and concept notes in `dev/docs/`.
 * 📖 The documents now present EasyCalculator as a set of calculators, with tables of contents, diagrams and simpler language.
-* 🌐 The website now draws the diagrams, and hides internal help pages.
+* 🌐 The website now draws the diagrams, hides internal help pages, and no longer keeps old or agent-only files.
 
 ## 📌 Backlog
 
 * 🏦 Loan scheduler: `loan_schedular()`
-* 📊 `print`, `summary` and `plot` methods for the class `taxcalculator`
+* 📊 `summary` and `plot` methods for the class `ITR`
 * 📄 A cheat sheet
 * 📘 A vignette (guide) with examples
 * 💡 A vignette that explains the ideas used in the package

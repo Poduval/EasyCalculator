@@ -37,6 +37,10 @@ Money maths made easy. Work out **income tax** and **GST** today, with a **loan*
   - [📈 Tax slabs](#-tax-slabs)
   - [🔖 Deduction limits](#-deduction-limits)
 - [🧾 GST calculator](#-gst-calculator)
+  - [📥 What you give](#-what-you-give-1)
+  - [📤 What you get back](#-what-you-get-back-1)
+  - [🔄 How it works](#-how-it-works-1)
+  - [📊 GST rates](#-gst-rates)
 - [🧭 Roadmap](#-roadmap)
 - [🔔 Good to know](#-good-to-know)
 - [📚 Learn more](#-learn-more)
@@ -86,7 +90,7 @@ library(EasyCalculator)
 
 ## 🚀 Quick start
 
-These examples use the income tax calculator. All amounts are in rupees (₹) per year.
+These examples use the income tax calculator, where amounts are in rupees (₹) per year. For GST examples, see the [GST calculator](#-gst-calculator).
 
 ### 👤 A single taxpayer
 
@@ -267,16 +271,75 @@ bills <- data.frame(id = 1:2, amount = c(10000, 1000), rate = c(18, 5))
 gst_calculator(bills)
 ```
 
-| Input | Required | Default | Meaning |
-|---|:---:|---|---|
-| `id` | ✅ (table input) | | Identifier for each bill |
-| `amount` | ✅ | | Price in rupees |
-| `rate` | ✅ | | GST rate in percent |
-| `inclusive` | | `FALSE` | Does the price already include GST? |
-| `supply_type` | | `"intra"` | `"intra"` (CGST + SGST) or `"inter"` (IGST) |
-| `invoice_date` | | today | A rate not in force on this date gives a warning |
+### 📥 What you give
 
-Set `round_tax = TRUE` to round each tax to the nearest rupee. For a Union Territory without a legislature, read `sgst` as UTGST.
+For single values, pass the amounts first and then the rest by name. For many bills, give a table with these columns (`amount` is the first argument for single values).
+
+| Input | Needed? | Default | What it is |
+|---|:---:|---|---|
+| `id` | ✅ (table only) | | A number or name for each bill |
+| `amount` | ✅ | | Price in rupees, zero or more |
+| `rate` | ✅ | | GST rate in percent (`18` means 18%) |
+| `inclusive` | ➖ | `FALSE` | Does the price already include GST? |
+| `supply_type` | ➖ | `"intra"` | `"intra"` (within a state) or `"inter"` (between states, and imports) |
+| `invoice_date` | ➖ | today | A `Date` or `"YYYY-MM-DD"` |
+
+`round_tax = TRUE` rounds each tax to the nearest rupee, with 50 paise going up. It is an argument of the function, not a table column. For a price that includes GST, the rounded total can differ slightly from the price you gave.
+
+### 📤 What you get back
+
+A table with a short print-out (`id`, `rate`, `taxable_value`, `cgst`, `sgst`, `igst`, `total`). It also holds your inputs and these columns:
+
+| Column | What it means |
+|---|---|
+| 🧾 `taxable_value` | Price before GST |
+| 🏛️ `cgst` | Central GST (sales within a state) |
+| 🏠 `sgst` | State GST; read it as UTGST in a Union Territory without a legislature |
+| 🚚 `igst` | Integrated GST (sales between states, and imports) |
+| 🧮 `gst_value` | Total GST |
+| ✅ `total` | **Price including GST** |
+
+### 🔄 How it works
+
+```mermaid
+flowchart LR
+    A["🧾 Amount<br/>and rate"] --> B{"💰 GST already<br/>included?"}
+    B -->|No| C["➕ Add GST"]
+    B -->|Yes| D["➗ Extract GST"]
+    C --> E{"📍 Same state?"}
+    D --> E
+    E -->|Yes| F["CGST + SGST<br/>half each"]
+    E -->|No| G["IGST<br/>full rate"]
+
+    classDef input fill:#E3F2FD,stroke:#1E88E5,color:#0D47A1;
+    classDef step fill:#FFF8E1,stroke:#FB8C00,color:#E65100;
+    classDef out fill:#E8F5E9,stroke:#43A047,color:#1B5E20;
+    class A input;
+    class B,C,D,E step;
+    class F,G out;
+```
+
+| Direction | Formula (`r` is the rate, 18% = 0.18) |
+|---|---|
+| Add GST to a price | GST = price × `r` |
+| Extract GST from a price that includes it | price before GST = price ÷ (1 + `r`) |
+
+### 📊 GST rates
+
+You give the rate. The package only checks it against the rates in force on `invoice_date`. A rate that is not on that list is still used, with a warning.
+
+| Rate | In force | Note |
+|---:|---|---|
+| 0% | from 1 July 2017 | Nil or exempt |
+| 0.25% | from 1 July 2017 | Rough diamonds |
+| 3% | from 1 July 2017 | Gold and jewellery |
+| 5% | from 1 July 2017 | Merit rate |
+| 12% | 1 July 2017 to 21 September 2025 | Replaced by GST 2.0 |
+| 18% | from 1 July 2017 | Standard rate |
+| 28% | 1 July 2017 to 31 January 2026 | Only tobacco and pan masala after 21 September 2025 |
+| 40% | from 22 September 2025 | De-merit rate |
+
+The legal rate depends on the HSN (goods) or SAC (services) code of the item. The [GST concept note](https://github.com/Poduval/EasyCalculator/blob/main/dev/docs/gst.md) has examples and sources.
 
 ---
 
@@ -307,7 +370,8 @@ timeline
 
 - 📅 Rules cover **FY 2023-24 to FY 2026-27**. In table input, an unknown year is treated as 2026 and you get a warning.
 - 🧓 **Not covered yet:** senior citizen slabs and income taxed at special rates (such as capital gains).
-- 🧑‍⚖️ Results are estimates for learning. They are **not** professional tax advice. Please check the Income Tax Department rules or ask a tax expert.
+- 🧾 **GST not covered yet:** HSN or SAC rate lookup, compensation cess, input tax credit, composition scheme and returns.
+- 🧑‍⚖️ Results are estimates for learning. They are **not** professional tax advice. Please check the Income Tax Department and GST (CBIC) rules or ask a tax expert.
 
 ---
 
@@ -316,6 +380,7 @@ timeline
 | I want to… | Read this |
 |---|---|
 | 🧾 Understand the tax rules used here | [Tax background](https://github.com/Poduval/EasyCalculator/blob/main/dev/INDIAN_TAX_BACKGROUND.md) |
+| 🧾 Understand the GST rules used here | [GST concept note](https://github.com/Poduval/EasyCalculator/blob/main/dev/docs/gst.md) |
 | 💡 Read the idea behind each calculator | [Concept notes](https://github.com/Poduval/EasyCalculator/blob/main/dev/docs/README.md) |
 | 🆕 See what changed | [Change log](https://github.com/Poduval/EasyCalculator/blob/main/NEWS.md) |
 | 🗂️ Find a file in the project | [File index](https://github.com/Poduval/EasyCalculator/blob/main/dev/FILE_INDEX.md) |

@@ -102,7 +102,7 @@ Tax payable is rounded to the nearest rupee, with 50 paise rounded up.
 Output: `taxable_value`, `cgst`, `sgst`, `igst`, `gst_value`, `total`, with a class and print method like `tax_payable()`.
 
 - Hold allowed rates in a data table with `effective_from` and `effective_to`, so older invoices can still be computed.
-- Warn on a rate that is not in the table.
+- Warn on a rate that was not in force on the invoice date, and still apply it.
 - Keep full precision per line and make rupee rounding an explicit option.
 - Leave HSN lookup, ITC, composition and returns for later.
 
