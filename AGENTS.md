@@ -22,7 +22,7 @@ CI (`.github/workflows`): R-CMD-check, test-coverage, pkgdown on push/PR to main
 1. Rules live in CSV files in `data-raw/`, built into `R/sysdata.rda` by `Rscript data-raw/make_data.R`; prefer changing data over adding branching logic.
 2. Use snake_case throughout; name rule tables `<calculator>_<contents>`. Each calculator is one script holding its class and its `print`, `summary`, `print.summary` and `plot` methods.
 3. Edit roxygen, then run `document()`. Commit regenerated `man/` and `NAMESPACE`.
-4. Non-package material lives in `dev/` (excluded from build); rule data sources are in `data-raw/` (also excluded). Don't touch its archives (the comparison spreadsheet `dev/Old vs New Regime.xlsx`, `dev/release`), `LICENSE.md`, or run `dev/make_package.R` wholesale.
+4. Non-package material lives in `dev/` (excluded from build); rule data sources are in `data-raw/` (also excluded). Don't touch its archives (`dev/release`), `LICENSE.md`, or run `dev/make_package.R` wholesale.
 5. Any new tax logic needs a test in `tests/testthat/` with hand-computed expected values.
 6. Don't invent tax law. Cite the Finance Act/Budget source for any new slab/limit in `rule_sources.csv` (referenced by `source_id`), and flag anything uncertain.
 7. Commits: grouped by purpose, specific `git add` paths, no AI attribution trailers of any kind.
