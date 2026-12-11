@@ -381,6 +381,8 @@ timeline
 - [ ] 📘 Vignettes (guides with examples) and a cheat sheet
 - [ ] 💻 Shiny web app inside the package
 
+More calculators are being considered, such as SIP, HRA, gratuity and retirement. See the [full calculator to-do list](https://github.com/Poduval/EasyCalculator/blob/main/dev/todos/calculators.md).
+
 ---
 
 ## 🔔 Good to know
