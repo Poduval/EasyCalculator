@@ -38,16 +38,15 @@ Risks to manage:
 
 Do these before the next calculator, so that each new one is built once.
 
-- [ ] 🚨 **Stop silent fallbacks in `tax_payable()`.** Table input turns FY 2019 into 2026 (warning only), and `tax_regime = "Old"` into `"new"` with no warning. Make both errors. This changes behaviour, so note it in `NEWS.md`.
-- [ ] 🐢 **Vectorise slab tax and surcharge.** Both loop over rows. Measured on this machine:
+- [x] 🚨 **Stop silent fallbacks in `tax_payable()`.** An unsupported year or regime is now an error.
+- [x] 🐢 **Vectorise slab tax and surcharge.** One pass per regime and year, with the same results:
 
-  | Rows | `tax_payable()` | `gst_calculator()` |
-  |---|---|---|
-  | 1,000 | 0.12 s | 0.01 s |
-  | 10,000 | 1.08 s | 0.10 s |
-  | 50,000 | 5.24 s | 0.40 s |
+  | Rows | Before | After | `gst_calculator()` |
+  |---|---|---|---|
+  | 1,000 | 0.10 s | 0.01 s | 0.01 s |
+  | 10,000 | 1.02 s | 0.04 s | 0.10 s |
+  | 50,000 | 5.13 s | 0.22 s | 0.40 s |
 
-  Group rows by regime and year, then run each slab over the whole group.
 - [ ] 🗄️ **Build the rate database** (section 3) and move the `data.*` tables into it. The existing tests should pass unchanged.
 - [ ] 🧩 **Agree one contract for every calculator** (below).
 - [ ] ✅ **Add row-level validation** that returns every bad row and reason, for bulk input.

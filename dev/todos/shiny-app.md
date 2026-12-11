@@ -107,7 +107,7 @@ flowchart LR
 - The upload is run as one data frame, never row by row.
 - Show a preview and totals, and page the table rather than drawing every row.
 
-⚠️ **Speed depends on the engine, not the app.** GST already does 50,000 rows in 0.4 s. Tax takes 5.2 s because it still loops over rows. Fix that first (Phase 0).
+⚡ **Speed depends on the engine, not the app.** Both calculators handle 50,000 rows in under half a second.
 
 ## 6. 🧱 Structure and dependencies
 
