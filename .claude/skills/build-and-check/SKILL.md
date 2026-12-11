@@ -11,4 +11,4 @@ Run from the repo root (use `Rscript -e`):
 2. `Rscript -e 'devtools::check(manual = FALSE)'` — report ERRORs/WARNINGs/NOTEs verbatim. A clean run has 0 errors, 0 warnings and 0 notes.
 3. Optional: `mkdir -p dev/release; Rscript -e 'devtools::build(path = "dev/release")'`, `devtools::install()`.
 
-Don't run `dev/_make_package.R` as a whole. Don't build/install without being asked.
+Don't run `dev/make_package.R` as a whole. Don't build/install without being asked.

@@ -16,7 +16,7 @@ description: Commit the working-tree changes as several logical, well-messaged c
    - R code / tax logic (`R/`) — with its regenerated `man/` and `NAMESPACE`
    - tests (`tests/`)
    - data/rate updates (e.g. new financial year)
-   - package metadata (`DESCRIPTION`, `.Rbuildignore`, `dev/_make_package.R`)
+   - package metadata (`DESCRIPTION`, `.Rbuildignore`, `dev/make_package.R`)
    - CI (`.github/`)
    - docs (`README.md`, `NEWS.md`, `dev/*.md`)
    - agent config (`CLAUDE.md`, `AGENTS.md`, `.claude/`)

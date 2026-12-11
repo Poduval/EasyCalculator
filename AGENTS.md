@@ -21,7 +21,7 @@ CI (`.github/workflows`): R-CMD-check, test-coverage, pkgdown on push/PR to main
 1. Tax rules live in the `data.*` tables at the bottom of `R/tax_calculator.R`; prefer changing data over adding branching logic.
 2. Keep dotted names for table columns, snake_case for output columns.
 3. Edit roxygen, then run `document()`. Commit regenerated `man/` and `NAMESPACE`.
-4. Non-package material lives in `dev/` (excluded from build). Don't touch its archives (`dev/backlog`, `dev/developments`, `dev/release`), `LICENSE.md`, or run `dev/_make_package.R` wholesale.
+4. Non-package material lives in `dev/` (excluded from build). Don't touch its archives (`dev/backlog`, `dev/developments`, `dev/release`), `LICENSE.md`, or run `dev/make_package.R` wholesale.
 5. Any new tax logic needs a test in `tests/testthat/` with hand-computed expected values.
 6. Don't invent tax law. Cite the Finance Act/Budget source for any new slab/limit in the data table's info column or the PR description, and flag anything uncertain.
 7. Commits: grouped by purpose, specific `git add` paths, no AI attribution trailers of any kind.
