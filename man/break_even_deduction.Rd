@@ -4,7 +4,7 @@
 \alias{break_even_deduction}
 \title{Deductions at which the old regime matches a tax}
 \usage{
-break_even_deduction(income, financial_year, target)
+break_even_deduction(income, financial_year, target, age)
 }
 \arguments{
 \item{income}{annual incomes}
@@ -12,6 +12,8 @@ break_even_deduction(income, financial_year, target)
 \item{financial_year}{financial years, one for each \code{income}}
 
 \item{target}{tax to match, one for each \code{income}}
+
+\item{age}{ages, one for each \code{income}}
 }
 \value{
 the smallest whole rupee of deductions, \code{NA} where \code{income} is missing

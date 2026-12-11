@@ -15,7 +15,23 @@
 #' * [gst_calculator()]: add GST to a price or extract it from an inclusive
 #'   price.
 #'
-#' A loan scheduler is planned.
+#' * [loan_schedular()]: eMI, prepayment and repayment schedule.
+#'
+#' * [house_property_income()]: income or loss from a property.
+#'
+#' * [late_filing_cost()]: late fee and interest on a late return.
+#'
+#' * [gratuity_payable()]: gratuity and its tax exemption.
+#'
+#' * [interest_value()]: simple and compound interest.
+#'
+#' * [lumpsum_value()]: value of a one-time investment.
+#'
+#' * [sip_value()]: value of a monthly investment (SIP).
+#'
+#' * [cagr()]: compound annual growth rate.
+#'
+#' Advance tax and capital gains are planned.
 #'
 #' @keywords internal
 "_PACKAGE"

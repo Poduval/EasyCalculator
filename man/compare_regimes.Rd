@@ -8,7 +8,7 @@
 \usage{
 compare_regimes(x, ...)
 
-\method{compare_regimes}{default}(x, financial_year = 2026, ...)
+\method{compare_regimes}{default}(x, financial_year = 2026, age = NULL, ...)
 
 \method{compare_regimes}{data.frame}(x, ...)
 }
@@ -19,6 +19,8 @@ compare_regimes(x, ...)
 \item{...}{must be empty}
 
 \item{financial_year}{year the financial year starts in, for numeric input}
+
+\item{age}{age reached in the financial year, for numeric input}
 }
 \value{
 a data frame of class \code{REGIME} with the columns \code{id},

@@ -548,3 +548,40 @@ test_that("exempt HRA lowers old regime tax only", {
   expect_error(tax_payable(x), "exempt_HRA")
   expect_false("exempt_HRA" %in% names(tax_payable(1500000)))
 })
+
+# FY 2025-26 old regime, income 10 lakh: taxable 950000
+test_that("senior citizens have higher nil slabs in the old regime", {
+  tax <- function(age, regime = "old") {
+    tax_payable(1e6, financial_year = 2025, tax_regime = regime, age = age)
+  }
+  expect_equal(tax(59)$tax_value, 106600)
+  expect_equal(tax(60)$tax_value, 104000)
+  expect_equal(tax(79)$tax_value, 104000)
+  expect_equal(tax(80)$tax_value, 93600)
+  expect_equal(tax(80, "new")$tax_value, tax(30, "new")$tax_value)
+  expect_error(tax(-1), "age")
+  expect_error(tax(NA), "age")
+})
+
+test_that("80TTA is for those under 60 and 80TTB from 60", {
+  x <- data.frame(
+    id = 1:2,
+    annual_income = 1e6,
+    tax_regime = "old",
+    age = c(40, 65),
+    declared_80TTB = 80000
+  )
+  expect_warning(res <- tax_payable(x), "80TTB")
+  expect_equal(res$rebate_under_investments, c(0, 50000))
+  x$declared_80TTA <- 20000
+  x$declared_80TTB <- NULL
+  expect_warning(res <- tax_payable(x), "80TTA")
+  expect_equal(res$rebate_under_investments, c(10000, 0))
+})
+
+test_that("compare_regimes() takes age", {
+  res <- compare_regimes(1e6, financial_year = 2025, age = 65)
+  expect_equal(res$tax_old, 104000)
+  # new tax is nil, so the old regime needs taxable income of 5 lakh
+  expect_equal(res$break_even_deduction, 450000)
+})

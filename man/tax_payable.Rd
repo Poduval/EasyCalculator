@@ -8,7 +8,7 @@
 \usage{
 tax_payable(x, ...)
 
-\method{tax_payable}{default}(x, financial_year = 2026, tax_regime = "new", ...)
+\method{tax_payable}{default}(x, financial_year = 2026, tax_regime = "new", age = NULL, ...)
 
 \method{tax_payable}{data.frame}(x, ...)
 }
@@ -24,6 +24,11 @@ allowance) and takes \code{employer_type}, \code{"other"} (default) or
 \code{"government"}; \code{annual_income} must include the contribution. Exempt HRA,
 for example from \code{\link[=hra_exemption]{hra_exemption()}}, goes in \code{exempt_HRA} and lowers old
 regime tax only.
+
+\code{age} is the age reached in the financial year, under 60 if not given. From
+60 the old regime has higher nil slabs, and interest on deposits goes in
+\code{declared_80TTB} in place of \code{declared_80TTA}. New regime slabs do not
+depend on age.
 
 An income must be numeric, zero or more and finite; a missing (\code{NA})
 income gives a missing tax. Without the optional columns the year is 2026
@@ -41,6 +46,8 @@ given as the year it starts in: 2026 means FY 2026-27. Available: 2023 to
 
 \item{tax_regime}{\code{"new"} or \code{"old"}. Used for numeric input; a data frame
 carries its own column.}
+
+\item{age}{age reached in the financial year; \code{NULL} means under 60}
 }
 \value{
 a data frame of class \code{ITR}, one row per taxpayer, with the columns
@@ -54,7 +61,7 @@ The two \verb{_under_investments} columns are \code{NA} where no deduction appli
 as in the new regime. \code{limit_under_87A} is the same amount as
 \code{rebate_under_87A}, or \code{NA} where there is no rebate; it is not the legal
 maximum. If \code{exempt_HRA} was supplied, it is returned too (\code{NA} in the new
-regime).
+regime). \code{age} is returned if it was supplied.
 }
 \description{
 Income tax calculator. Returns the tax amount payable under the

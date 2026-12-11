@@ -11,6 +11,10 @@
 * ⚖️ New `compare_regimes()`: tax under both regimes, the cheaper one, and the break-even deduction.
 * 🏠 New `hra_exemption()`: the tax free part of House Rent Allowance.
 * 👔 `tax_payable()` now takes employer NPS (`declared_80CCD2`, with `basic_da` and `employer_type`) and exempt HRA (`exempt_HRA`).
+* 🏦 New `loan_schedular()` with `schedule()`: EMI, prepayments and yearly interest.
+* 🏘️ New `house_property_income()`, ⏰ `late_filing_cost()` and 🏅 `gratuity_payable()`.
+* 📈 New `interest_value()`, `lumpsum_value()`, `sip_value()` and `cagr()`.
+* 🧓 `tax_payable()` and `compare_regimes()` take `age`, with senior citizen slabs and `declared_80TTB`.
 * 📊 Results of all calculators now have `summary()` (totals) and `plot()` methods, as well as `print()`.
 * 🏔️ Surcharge on income above ₹50 lakh, with marginal relief (`tax_surcharges`). The output has a new `surcharge` column.
 * 📅 Tax rules added for FY 2024-25, 2025-26 and 2026-27. `financial_year` is the year the financial year starts in.
@@ -55,7 +59,7 @@ These can change your results or break old code.
 
 ## 📌 Backlog
 
-* 🏦 Loan scheduler: `loan_schedular()`
+* 🧮 Advance tax and capital gains
 * 📄 A cheat sheet
 * 📘 A vignette (guide) with examples
 * 💡 A vignette that explains the ideas used in the package

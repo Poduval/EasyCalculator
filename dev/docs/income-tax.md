@@ -124,7 +124,7 @@ The same new-regime slabs apply at every age. One official page ([senior citizen
 | 20% | ₹5L–10L | ₹5L–10L | ₹5L–10L |
 | 30% | above ₹10L | above ₹10L | above ₹10L |
 
-The package uses the **below 60** column of the old regime for every year from `2023` to `2026`.
+The package uses the below 60 column unless you give `age`. The senior columns are **Official** for FY 2025-26 and **Secondary** for other years. New regime slabs are the same at every age in the package. Interest on deposits is claimed as `declared_80TTB` (up to ₹50,000) from age 60, and savings interest as `declared_80TTA` under 60.
 
 ## 4. 🎁 Standard deduction and 87A rebate
 
@@ -223,7 +223,6 @@ Being open about gaps helps you trust the rest.
 | Gap | Detail |
 |---|---|
 | ⚕️ **Simpler 80D** | One ₹1L limit, the highest possible. The real limit can be lower, as it depends on age and on whether parents are covered. Check the [Section 80D rules](https://cleartax.in/s/income-tax-savings) before relying on it |
-| 🧓 **Age slabs** | Senior and super senior slabs |
 | 📈 **Special-rate income** | Capital gains and the like, including their 15% surcharge cap |
 | 🏠 **Exemptions** | LTA and others; HRA is worked out by [`hra_exemption()`](hra.md) |
 | 🌏 **Non-residents** | Not handled |

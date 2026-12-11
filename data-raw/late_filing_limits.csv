@@ -1,0 +1,6 @@
+rule,value,effective_from,effective_to,recorded_on,source_id
+fee,5000,2023-04-01,2028-03-31,2026-12-11,itd_itr1_faq
+fee_small_income,1000,2023-04-01,2028-03-31,2026-12-11,indiafilings_fees
+small_income_limit,500000,2023-04-01,2028-03-31,2026-12-11,indiafilings_fees
+no_fee_income,250000,2023-04-01,2028-03-31,2026-12-11,indiafilings_fees
+interest_per_month,0.01,2023-04-01,2028-03-31,2026-12-11,indiafilings_fees

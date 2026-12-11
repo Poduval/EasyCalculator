@@ -19,6 +19,7 @@ globalVariables(c(
   "surcharge",
   # rule tables in sysdata.rda
   "tax_slabs",
+  "tax_senior_slabs",
   "tax_surcharges",
   "tax_limits",
   "basic_da",
@@ -44,6 +45,11 @@ globalVariables(c(
 #'   for example from [hra_exemption()], goes in `exempt_HRA` and lowers old
 #'   regime tax only.
 #'
+#'   `age` is the age reached in the financial year, under 60 if not given. From
+#'   60 the old regime has higher nil slabs, and interest on deposits goes in
+#'   `declared_80TTB` in place of `declared_80TTA`. New regime slabs do not
+#'   depend on age.
+#'
 #'   An income must be numeric, zero or more and finite; a missing (`NA`)
 #'   income gives a missing tax. Without the optional columns the year is 2026
 #'   and the regime is `"new"`; a value with no tax rules, including `NA`, is an
@@ -64,7 +70,7 @@ globalVariables(c(
 #'   as in the new regime. `limit_under_87A` is the same amount as
 #'   `rebate_under_87A`, or `NA` where there is no rebate; it is not the legal
 #'   maximum. If `exempt_HRA` was supplied, it is returned too (`NA` in the new
-#'   regime).
+#'   regime). `age` is returned if it was supplied.
 #'
 #' @examples
 #' library(EasyCalculator)
@@ -87,12 +93,14 @@ tax_payable <- function(x, ...) UseMethod("tax_payable")
 #'   2026. Used for numeric input; a data frame carries its own column.
 #' @param tax_regime `"new"` or `"old"`. Used for numeric input; a data frame
 #'   carries its own column.
+#' @param age age reached in the financial year; `NULL` means under 60
 #' @export
 #'
 tax_payable.default <- function(
   x,
   financial_year = 2026,
   tax_regime = "new",
+  age = NULL,
   ...
 ) {
   chkDots(...)
@@ -110,6 +118,10 @@ tax_payable.default <- function(
     financial_year = rep(financial_year, n),
     tax_regime = rep(tax_regime, n)
   )
+  if (!is.null(age)) {
+    stopifnot(length(age) == 1)
+    x$age <- rep(age, n)
+  }
 
   tax_payable.data.frame(x)
 }
@@ -155,6 +167,10 @@ tax_payable.data.frame <- function(x, ...) {
     check_amount(x[[column]], column)
   }
 
+  has_age <- "age" %in% names(x)
+  if (has_age && !(is.numeric(x$age) && all(is.finite(x$age) & x$age >= 0))) {
+    stop("`age` must be zero or a positive number")
+  }
   has_nps <- "declared_80CCD2" %in% investment_declarations
   if (has_nps) {
     x <- check_employer_nps(x)
@@ -174,7 +190,8 @@ tax_payable.data.frame <- function(x, ...) {
     "tax_regime",
     investment_declarations,
     if (has_nps) c("basic_da", "employer_type"),
-    if (has_hra) "exempt_HRA"
+    if (has_hra) "exempt_HRA",
+    if (has_age) "age"
   )]
 
   # validate required fields: no fallbacks, a guessed value would give a wrong
@@ -214,6 +231,9 @@ tax_payable.data.frame <- function(x, ...) {
   if (has_hra) {
     output$exempt_HRA <- empty
   }
+  if (has_age) {
+    output$age <- x$age
+  }
   if (n == 0) {
     return(structure(output, class = c("ITR", "data.frame")))
   }
@@ -235,14 +255,16 @@ tax_payable.data.frame <- function(x, ...) {
   }
 
   # calculation of payable tax ====
-  key_vars <- c("tax_regime", "financial_year")
+  key_vars <- c("tax_regime", "financial_year", "age_from")
+  x$age_from <- if (has_age) senior_age_from(x$age) else rep(0, n)
 
   ## rules for each regime and financial year present ====
   ## one pass per rule set, not per row, so large inputs stay fast
-  rule_set <- paste(x$tax_regime, x$financial_year)
+  rule_set <- paste(x$tax_regime, x$financial_year, x$age_from)
   groups <- split(seq_len(n), rule_set)
   rules <- lapply(groups, function(rows) {
-    tax_rules(x$tax_regime[rows[1]], x$financial_year[rows[1]])
+    first <- rows[1]
+    tax_rules(x$tax_regime[first], x$financial_year[first], x$age_from[first])
   })
   by_rule_set <- function(calculate) {
     result <- rep(NA_real_, n)
@@ -289,6 +311,23 @@ tax_payable.data.frame <- function(x, ...) {
         xx$employer_nps_rate_other
       )
       xx$deduction_80CCD2 <- employer_nps_cap(xx$basic_da, rate)
+    }
+    # 80TTA is for those under 60, 80TTB for 60 and over
+    senior <- xx$age_from > 0
+    for (section in c("80TTA", "80TTB")) {
+      column <- paste0("declared_", section)
+      if (column %in% investment_declarations) {
+        eligible <- if (section == "80TTB") senior else !senior
+        if (any(!eligible & xx$tax_regime == "old" & xx[[column]] > 0)) {
+          warning("`", column, "` is not allowed at this age and counts as 0")
+        }
+        limit_name <- paste0("deduction_", section)
+        xx[[limit_name]] <- ifelse(
+          eligible | is.na(xx[[limit_name]]),
+          xx[[limit_name]],
+          0
+        )
+      }
     }
     limit_columns <- sub("^declared_", "deduction_", investment_declarations)
     limit <- as.matrix(xx[limit_columns])
@@ -479,6 +518,15 @@ check_employer_nps <- function(x) {
   x
 }
 
+#' Age band of the senior citizen slabs
+#' @param age ages
+#' @return 0 under 60, 60 from 60, 80 from 80
+#' @keywords internal
+#'
+senior_age_from <- function(age) {
+  ifelse(age >= 80, 80, ifelse(age >= 60, 60, 0))
+}
+
 #' @title make_slab_adjustments
 #' @rdname make_slab_adjustments
 #' @name make_slab_adjustments
@@ -591,18 +639,23 @@ stop_unsupported <- function(value, name, supported) {
 #' @description the rules in force on 1 April of the year
 #' @param regime `"new"` or `"old"`
 #' @param financial_year year the financial year starts in
+#' @param age_from 0, or 60 or 80 for the senior citizen slabs of the old regime
 #' @return a list of `slabs` and `surcharges` (sorted by `income_min`) and
 #'   `limits`, a one row data frame with a column for every rule in
 #'   `tax_limits` (`NA` where the rule does not apply)
 #' @keywords internal
 #'
-tax_rules <- function(regime, financial_year) {
+tax_rules <- function(regime, financial_year, age_from = 0) {
   as_on <- as.Date(paste0(financial_year, "-04-01"))
   in_force <- function(table) {
     d <- rule_lookup(table, as_on)
     d[d$regime == regime, ]
   }
   slabs <- in_force(tax_slabs)
+  if (regime == "old" && age_from > 0) {
+    senior <- in_force(tax_senior_slabs)
+    slabs <- senior[senior$age_from == age_from, ]
+  }
   surcharges <- in_force(tax_surcharges)
   limits <- in_force(tax_limits)
   rules <- unique(tax_limits$rule)
@@ -644,6 +697,7 @@ supported_years <- function() {
 #'   [tax_payable()]. A `tax_regime` column is ignored with a warning.
 #' @param ... must be empty
 #' @param financial_year year the financial year starts in, for numeric input
+#' @param age age reached in the financial year, for numeric input
 #' @return a data frame of class `REGIME` with the columns `id`,
 #'   `financial_year`, `annual_income`, `tax_new`, `tax_old`, `better_regime`
 #'   (`"new"`, `"old"` or `"same"`), `tax_saving`, `old_deductions` (what the old
@@ -664,18 +718,23 @@ compare_regimes <- function(x, ...) UseMethod("compare_regimes")
 #' @rdname compare_regimes
 #' @export
 #'
-compare_regimes.default <- function(x, financial_year = 2026, ...) {
+compare_regimes.default <- function(x, financial_year = 2026, age = NULL, ...) {
   stopifnot(
     "unused argument(s)" = ...length() == 0,
     length(financial_year) == 1
   )
   stop_unsupported(financial_year, "financial_year", supported_years())
   n <- length(x)
-  compare_regimes.data.frame(data.frame(
+  input <- data.frame(
     id = seq_len(n),
     annual_income = x,
     financial_year = rep(financial_year, n)
-  ))
+  )
+  if (!is.null(age)) {
+    stopifnot(length(age) == 1)
+    input$age <- rep(age, n)
+  }
+  compare_regimes.data.frame(input)
 }
 
 #' @rdname compare_regimes
@@ -708,7 +767,8 @@ compare_regimes.data.frame <- function(x, ...) {
     break_even_deduction = break_even_deduction(
       new$annual_income,
       new$financial_year,
-      new$tax_value
+      new$tax_value,
+      if ("age" %in% names(x)) x$age else rep(0, nrow(new))
     )
   )
   structure(output, class = c("REGIME", "data.frame"))
@@ -745,10 +805,11 @@ better_regime <- function(difference) {
 #' @param income annual incomes
 #' @param financial_year financial years, one for each `income`
 #' @param target tax to match, one for each `income`
+#' @param age ages, one for each `income`
 #' @return the smallest whole rupee of deductions, `NA` where `income` is missing
 #' @keywords internal
 #'
-break_even_deduction <- function(income, financial_year, target) {
+break_even_deduction <- function(income, financial_year, target, age) {
   result <- rep(NA_real_, length(income))
   known <- which(!is.na(income))
   if (length(known) == 0) {
@@ -759,7 +820,8 @@ break_even_deduction <- function(income, financial_year, target) {
       id = seq_along(known),
       annual_income = pmax(0, income[known] - deduction),
       financial_year = financial_year[known],
-      tax_regime = "old"
+      tax_regime = "old",
+      age = age[known]
     ))
     old$tax_value <= target[known] + 0.005
   }

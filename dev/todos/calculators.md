@@ -108,14 +108,14 @@ No rate tables. The user supplies the rate.
 
 | Done | Calculator and function | Description | Covers on Groww |
 |---|---|---|---|
-| [ ] | 🏦 Loan, `loan_schedular()` | EMI, amortisation, prepayment, rate changes, loan eligibility. See [loan.md](../docs/loan.md) | [EMI](https://groww.in/calculators/emi-calculator), [home](https://groww.in/calculators/home-loan-emi-calculator), [car](https://groww.in/calculators/car-loan-emi-calculator) |
+| [x] | 🏦 Loan, `loan_schedular()` | EMI, amortisation, prepayment, rate changes, loan eligibility. See [loan.md](../docs/loan.md) | [EMI](https://groww.in/calculators/emi-calculator), [home](https://groww.in/calculators/home-loan-emi-calculator), [car](https://groww.in/calculators/car-loan-emi-calculator) |
 | [x] | ⚖️ `compare_regimes()` | Old against new, with the break-even deduction. Reuses `tax_payable()` | [Income tax](https://groww.in/calculators/income-tax-calculator) |
-| [ ] | 📈 `sip_value()` | SIP, step-up SIP, and the monthly amount needed for a goal | [SIP](https://groww.in/calculators/sip-calculator), [step-up](https://groww.in/calculators/step-up-sip-calculator) |
-| [ ] | 💰 `lumpsum_value()` | One-time investment | [Lumpsum](https://groww.in/calculators/lumpsum-calculator), [mutual fund](https://groww.in/calculators/mutual-fund-returns-calculator) |
+| [x] | 📈 `sip_value()` | SIP, step-up SIP, and the monthly amount needed for a goal | [SIP](https://groww.in/calculators/sip-calculator), [step-up](https://groww.in/calculators/step-up-sip-calculator) |
+| [x] | 💰 `lumpsum_value()` | One-time investment | [Lumpsum](https://groww.in/calculators/lumpsum-calculator), [mutual fund](https://groww.in/calculators/mutual-fund-returns-calculator) |
 | [ ] | 💸 `swp_value()` | Regular withdrawals from a corpus | [SWP](https://groww.in/calculators/swp-calculator) |
 | [ ] | 🏧 `deposit_value()` | FD and RD maturity | [FD](https://groww.in/calculators/fd-calculator), [RD](https://groww.in/calculators/rd-calculator) |
-| [ ] | ➗ `interest_value()` | Simple and compound interest | [Simple](https://groww.in/calculators/simple-interest-calculator), [compound](https://groww.in/calculators/compound-interest-calculator) |
-| [ ] | 📊 `cagr()`, `xirr()` | Returns, including irregular cash flows (also IRR and ROI) | [CAGR](https://groww.in/calculators/cagr-calculator), [XIRR](https://groww.in/calculators/xirr-calculator), [IRR](https://groww.in/calculators/irr-calculator), [ROI](https://groww.in/calculators/roi-calculator) |
+| [x] | ➗ `interest_value()` | Simple and compound interest | [Simple](https://groww.in/calculators/simple-interest-calculator), [compound](https://groww.in/calculators/compound-interest-calculator) |
+| [x] | 📊 `cagr()`, `xirr()` | Returns, including irregular cash flows (also IRR and ROI) | [CAGR](https://groww.in/calculators/cagr-calculator), [XIRR](https://groww.in/calculators/xirr-calculator), [IRR](https://groww.in/calculators/irr-calculator), [ROI](https://groww.in/calculators/roi-calculator) |
 | [ ] | 🔔 `flat_to_reducing()` | The true rate behind a flat rate | [Flat vs reducing](https://groww.in/calculators/flat-vs-reducing-rate-calculator) |
 | [ ] | 🎈 `inflation_value()` | Future cost and real value | [Inflation](https://groww.in/calculators/inflation-calculator) |
 | [ ] | 🌴 `retirement_corpus()` | Corpus needed, including a FIRE option | [Retirement](https://groww.in/calculators/retirement-calculator), [FIRE](https://groww.in/calculators/fire-calculator) |
@@ -127,7 +127,7 @@ Needs the rate database.
 | Done | Calculator and function | Description | Reference |
 |---|---|---|---|
 | [x] | 🏠 `hra_exemption()` | Feeds the tax calculator. The metro list differs by year (check the 2026 Rules) | [Groww](https://groww.in/calculators/hra-calculator), [ClearTax](https://cleartax.in/paytax/hracalculator) |
-| [ ] | 🏅 `gratuity_payable()` | 15/26 formula, ceiling, rules before and after 21 November 2025 | [Groww](https://groww.in/calculators/gratuity-calculator), [TaxGuru](https://taxguru.in/corporate-law/gratuity-law-labour-code.html) |
+| [x] | 🏅 `gratuity_payable()` | 15/26 formula, ceiling, rules before and after 21 November 2025 | [Groww](https://groww.in/calculators/gratuity-calculator), [TaxGuru](https://taxguru.in/corporate-law/gratuity-law-labour-code.html) |
 | [ ] | 🐷 `ppf_value()` | 15 years, rate by quarter | [Groww](https://groww.in/calculators/ppf-calculator) |
 | [ ] | 👧 `ssy_value()` | Sukanya Samriddhi | [Groww](https://groww.in/calculators/sukanya-samriddhi-yojana-calculator) |
 | [ ] | 📜 `nsc_value()` | National Savings Certificate | [Groww](https://groww.in/calculators/nsc-calculator) |

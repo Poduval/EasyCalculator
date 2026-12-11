@@ -8,7 +8,11 @@ rule_keys <- list(
   tax_surcharges = c("regime", "income_min"),
   tax_limits = c("rule", "regime"),
   gst_rates = "rate",
-  hra_limits = "rule"
+  hra_limits = "rule",
+  tax_senior_slabs = c("regime", "age_from", "income_min"),
+  late_filing_limits = "rule",
+  house_property_limits = c("rule", "regime"),
+  gratuity_limits = "rule"
 )
 
 read_rules <- function(dir) {

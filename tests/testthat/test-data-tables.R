@@ -126,3 +126,16 @@ test_that("HRA rules are shares for every supported year", {
     expect_equal(sum(d$value == 0.5), if (fy == 2026) 8 else 4, label = fy)
   }
 })
+
+test_that("senior slabs join up for every year", {
+  for (fy in supported_years()) {
+    for (age in c(60, 80)) {
+      slabs <- tax_rules("old", fy, age)$slabs
+      n <- nrow(slabs)
+      expect_equal(slabs$income_min[1], 0)
+      expect_equal(slabs$rate[1], 0)
+      expect_equal(slabs$income_min[-1], slabs$income_max[-n])
+      expect_true(is.na(slabs$income_max[n]))
+    }
+  }
+})

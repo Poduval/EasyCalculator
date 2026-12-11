@@ -4,12 +4,14 @@
 \alias{tax_rules}
 \title{Tax rules for one regime and financial year}
 \usage{
-tax_rules(regime, financial_year)
+tax_rules(regime, financial_year, age_from = 0)
 }
 \arguments{
 \item{regime}{\code{"new"} or \code{"old"}}
 
 \item{financial_year}{year the financial year starts in}
+
+\item{age_from}{0, or 60 or 80 for the senior citizen slabs of the old regime}
 }
 \value{
 a list of \code{slabs} and \code{surcharges} (sorted by \code{income_min}) and

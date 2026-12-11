@@ -1,0 +1,9 @@
+rule,regime,value,effective_from,effective_to,recorded_on,source_id
+standard_deduction_share,new,0.3,2023-04-01,2027-03-31,2026-12-11,itd_houseproperty_secondary
+self_occupied_interest_limit,new,0,2023-04-01,2027-03-31,2026-12-11,itd_ay2627
+loss_set_off_limit,new,0,2023-04-01,2027-03-31,2026-12-11,itd_ay2627
+carry_forward,new,0,2023-04-01,2027-03-31,2026-12-11,itd_ay2627
+standard_deduction_share,old,0.3,2023-04-01,2027-03-31,2026-12-11,itd_houseproperty_secondary
+self_occupied_interest_limit,old,200000,2023-04-01,2027-03-31,2026-12-11,itd_ay2627
+loss_set_off_limit,old,200000,2023-04-01,2027-03-31,2026-12-11,itd_ay2627
+carry_forward,old,1,2023-04-01,2027-03-31,2026-12-11,itd_ay2627

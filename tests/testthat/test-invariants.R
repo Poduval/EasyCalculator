@@ -112,3 +112,27 @@ test_that("exempt HRA stays within each of its limits", {
   expect_true(all(res$exempt_HRA <= res$salary_share * res$basic_da))
   expect_true(all(res$exempt_HRA <= res$rent_paid))
 })
+
+test_that("older taxpayers never pay more", {
+  income <- income_grid()
+  for (fy in supported_years()) {
+    tax <- function(age) {
+      tax_payable(income, fy, "old", age = age)$tax_value
+    }
+    expect_true(all(tax(60) <= tax(40) + 1e-6), label = fy)
+    expect_true(all(tax(80) <= tax(60) + 1e-6), label = fy)
+    expect_true(all(diff(tax(80)) >= -1e-6), label = fy)
+  }
+})
+
+test_that("a loan is repaid in full whatever the terms", {
+  x <- expand.grid(
+    principal = c(1, 1e5, 1e8),
+    annual_rate = c(0, 0.5, 9, 36),
+    months = c(1, 12, 360)
+  )
+  x$id <- seq_len(nrow(x))
+  res <- loan_schedular(x)
+  repaid <- rowsum(schedule(res)$principal, schedule(res)$id)
+  expect_equal(as.vector(repaid), x$principal)
+})

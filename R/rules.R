@@ -18,7 +18,7 @@ rule_lookup <- function(table, as_on) {
   if (nrow(d) == 0) {
     return(d)
   }
-  keys <- intersect(c("rule", "regime", "rate"), names(d))
+  keys <- intersect(c("rule", "regime", "age_from", "rate"), names(d))
   recorded <- as.numeric(d$recorded_on)
   d[recorded == stats::ave(recorded, d[keys], FUN = max), ]
 }

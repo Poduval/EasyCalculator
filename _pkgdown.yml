@@ -41,3 +41,36 @@ reference:
     desc: Add GST to a price or extract it from an inclusive price.
     contents:
       - gst_calculator
+  - title: "Loan scheduler"
+    desc: EMI, prepayment and repayment schedule.
+    contents:
+      - loan_schedular
+      - schedule
+  - title: "House property income"
+    desc: Income or loss from a property.
+    contents:
+      - house_property_income
+  - title: "Late filing cost"
+    desc: Late fee and interest on a late return.
+    contents:
+      - late_filing_cost
+  - title: "Gratuity"
+    desc: Gratuity and its tax exemption.
+    contents:
+      - gratuity_payable
+  - title: "Interest"
+    desc: Simple and compound interest.
+    contents:
+      - interest_value
+  - title: "One-time investment"
+    desc: Value of a one-time investment.
+    contents:
+      - lumpsum_value
+  - title: "Monthly investment"
+    desc: Value of a monthly investment (SIP).
+    contents:
+      - sip_value
+  - title: "Growth rate"
+    desc: Compound annual growth rate.
+    contents:
+      - cagr

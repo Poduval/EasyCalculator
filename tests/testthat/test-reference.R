@@ -60,3 +60,30 @@ test_that("hra_exemption() results are unchanged", {
   )
   expect_snapshot_value(as.list(res), style = "json2", tolerance = 1e-8)
 })
+
+test_that("the other calculators' results are unchanged", {
+  results <- list(
+    loan = loan_schedular(c(1e6, 5e5), 9, c(60, 12)),
+    late = late_filing_cost(
+      1200000,
+      20000,
+      "2026-09-15",
+      financial_year = 2025
+    ),
+    house = house_property_income(360000, 20000, 500000, tax_regime = "old"),
+    gratuity = gratuity_payable(c(50000, 520000), c(7, 20)),
+    interest = interest_value(1e5, 10, 3, type = "compound"),
+    lumpsum = lumpsum_value(1e5, 12, 5),
+    sip = sip_value(10000, 12, 10),
+    growth = cagr(1e5, 2e5, 5)
+  )
+  results$late$due_date <- format(results$late$due_date)
+  results$late$filing_date <- format(results$late$filing_date)
+  for (res in results) {
+    expect_snapshot_value(
+      as.list(as.data.frame(res)),
+      style = "json2",
+      tolerance = 1e-8
+    )
+  }
+})

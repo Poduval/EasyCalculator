@@ -1,6 +1,6 @@
-# 🏦 Loan scheduler, `loan_schedular()` (planned)
+# 🏦 Loan scheduler, `loan_schedular()`
 
-Source labels are defined in [README.md](README.md). Not yet programmed. `loan_schedular` is the chosen function name; keep this spelling.
+Source labels are defined in [README.md](README.md). `loan_schedular` is the chosen function name; keep this spelling.
 
 ## 📑 Contents
 
@@ -71,11 +71,11 @@ A **flat** rate charges interest on the original principal for the whole term: E
 | Floating rate resets | **Secondary.** Borrowers are offered a higher EMI, a longer tenure, both, or a switch to fixed |
 | Tax relief | Home-loan interest under 24(b), see [income-tax.md](income-tax.md). Principal repayment counts within 80C (old regime) |
 
-## 4. 🔧 Suggested design
+## 4. 🔧 Design
 
-**Inputs:** `principal`, `annual_rate` (percent), `months`; optional `start_date`, `prepayments` (month, amount, mode), `rate_changes` (month, new rate), `rate_type` (`"reducing"` or `"flat"`).
+**Inputs:** `principal`, `annual_rate` (percent), `months`; optional `start_date` (first EMI), `prepayments` (month, amount) and `prepay_mode` (`"tenure"` or `"emi"`). **Not built yet:** rate changes, flat rates and loan eligibility.
 
-**Outputs:** a summary (EMI, total interest, total paid) and a schedule (month, opening balance, EMI, interest, principal, prepayment, closing balance), with print and plot methods.
+**Outputs:** one row for each loan (EMI, months paid, interest, total paid, interest saved), and `schedule()` for the month by month or financial year table. The yearly interest is what you claim under 24(b).
 
 **Edge cases to test:** zero rate, one month, prepayment larger than the balance, an EMI too small to cover interest after a rate rise, rounding in the last instalment.
 

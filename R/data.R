@@ -90,6 +90,62 @@ NULL
 #' @keywords internal
 NULL
 
+#' Old regime slabs for senior citizens
+#' @name tax_senior_slabs
+#' @description slabs for residents aged 60 to 79 (`age_from` 60) and 80 or over (80)
+#'
+#' @format A data frame:
+#' \describe{
+#'   \item{regime, age_from, income_min, income_max, rate}{as in [tax_slabs], with the age the slabs start at}
+#'   \item{effective_from, effective_to}{first and last day in force}
+#'   \item{recorded_on}{day the row was added; later rows correct earlier ones}
+#'   \item{source_id}{key into [rule_sources]}
+#' }
+#' @keywords internal
+NULL
+
+#' Late filing fee and interest
+#' @name late_filing_limits
+#' @description used by [late_filing_cost()]
+#'
+#' @format A data frame:
+#' \describe{
+#'   \item{rule, value}{the fee in rupees, income limits in rupees and the monthly interest share}
+#'   \item{effective_from, effective_to}{first and last day in force}
+#'   \item{recorded_on}{day the row was added; later rows correct earlier ones}
+#'   \item{source_id}{key into [rule_sources]}
+#' }
+#' @keywords internal
+NULL
+
+#' House property rules
+#' @name house_property_limits
+#' @description used by [house_property_income()]
+#'
+#' @format A data frame:
+#' \describe{
+#'   \item{rule, regime, value}{shares, rupee limits, and `carry_forward` as 1 or 0}
+#'   \item{effective_from, effective_to}{first and last day in force}
+#'   \item{recorded_on}{day the row was added; later rows correct earlier ones}
+#'   \item{source_id}{key into [rule_sources]}
+#' }
+#' @keywords internal
+NULL
+
+#' Gratuity rules
+#' @name gratuity_limits
+#' @description used by [gratuity_payable()]
+#'
+#' @format A data frame:
+#' \describe{
+#'   \item{rule, value}{the exemption limit in rupees and the formula constants}
+#'   \item{effective_from, effective_to}{first and last day in force}
+#'   \item{recorded_on}{day the row was added; later rows correct earlier ones}
+#'   \item{source_id}{key into [rule_sources]}
+#' }
+#' @keywords internal
+NULL
+
 #' Sources of the rules
 #' @name rule_sources
 #' @description where each figure in the rule tables comes from

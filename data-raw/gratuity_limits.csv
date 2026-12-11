@@ -1,0 +1,5 @@
+rule,value,effective_from,effective_to,recorded_on,source_id
+exemption_limit,2000000,2023-04-01,2027-03-31,2026-12-11,gratuity_secondary
+covered_days,15,2023-04-01,2027-03-31,2026-12-11,gratuity_secondary
+covered_month_days,26,2023-04-01,2027-03-31,2026-12-11,gratuity_secondary
+not_covered_share,0.5,2023-04-01,2027-03-31,2026-12-11,gratuity_secondary

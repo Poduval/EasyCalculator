@@ -368,3 +368,563 @@
       ]
     }
 
+# the other calculators' results are unchanged
+
+    {
+      "type": "list",
+      "attributes": {
+        "names": {
+          "type": "character",
+          "attributes": {},
+          "value": ["id", "principal", "annual_rate", "months", "emi", "months_paid", "total_interest", "total_prepaid", "total_paid", "interest_saved"]
+        },
+        "loans": {
+          "type": "list",
+          "attributes": {
+            "names": {
+              "type": "character",
+              "attributes": {},
+              "value": ["id", "principal", "annual_rate", "months", "start_date"]
+            },
+            "class": {
+              "type": "character",
+              "attributes": {},
+              "value": ["data.frame"]
+            },
+            "row.names": {
+              "type": "integer",
+              "attributes": {},
+              "value": [1, 2]
+            }
+          },
+          "value": [
+            {
+              "type": "integer",
+              "attributes": {},
+              "value": [1, 2]
+            },
+            {
+              "type": "double",
+              "attributes": {},
+              "value": [1000000, 500000]
+            },
+            {
+              "type": "double",
+              "attributes": {},
+              "value": [9, 9]
+            },
+            {
+              "type": "double",
+              "attributes": {},
+              "value": [60, 12]
+            },
+            {
+              "type": "double",
+              "attributes": {
+                "class": {
+                  "type": "character",
+                  "attributes": {},
+                  "value": ["Date"]
+                }
+              },
+              "value": ["NA", "NA"]
+            }
+          ]
+        },
+        "prepayments": {
+          "type": "list",
+          "attributes": {
+            "names": {
+              "type": "character",
+              "attributes": {},
+              "value": ["id", "month", "amount"]
+            },
+            "class": {
+              "type": "character",
+              "attributes": {},
+              "value": ["data.frame"]
+            },
+            "row.names": {
+              "type": "integer",
+              "attributes": {},
+              "value": []
+            }
+          },
+          "value": [
+            {
+              "type": "integer",
+              "attributes": {},
+              "value": []
+            },
+            {
+              "type": "double",
+              "attributes": {},
+              "value": []
+            },
+            {
+              "type": "double",
+              "attributes": {},
+              "value": []
+            }
+          ]
+        },
+        "prepay_mode": {
+          "type": "character",
+          "attributes": {},
+          "value": ["tenure"]
+        }
+      },
+      "value": [
+        {
+          "type": "integer",
+          "attributes": {},
+          "value": [1, 2]
+        },
+        {
+          "type": "double",
+          "attributes": {},
+          "value": [1000000, 500000]
+        },
+        {
+          "type": "double",
+          "attributes": {},
+          "value": [9, 9]
+        },
+        {
+          "type": "double",
+          "attributes": {},
+          "value": [60, 12]
+        },
+        {
+          "type": "double",
+          "attributes": {},
+          "value": [20758.35522635, 43725.73838496]
+        },
+        {
+          "type": "double",
+          "attributes": {},
+          "value": [60, 12]
+        },
+        {
+          "type": "double",
+          "attributes": {},
+          "value": [245501.31358124, 24708.86061953]
+        },
+        {
+          "type": "double",
+          "attributes": {},
+          "value": [0, 0]
+        },
+        {
+          "type": "double",
+          "attributes": {},
+          "value": [1245501.31358124, 524708.86061953]
+        },
+        {
+          "type": "double",
+          "attributes": {},
+          "value": [0, 0]
+        }
+      ]
+    }
+
+---
+
+    {
+      "type": "list",
+      "attributes": {
+        "names": {
+          "type": "character",
+          "attributes": {},
+          "value": ["id", "total_income", "tax_unpaid", "due_date", "filing_date", "months_late", "late_fee", "interest", "total_cost"]
+        }
+      },
+      "value": [
+        {
+          "type": "integer",
+          "attributes": {},
+          "value": [1]
+        },
+        {
+          "type": "double",
+          "attributes": {},
+          "value": [1200000]
+        },
+        {
+          "type": "double",
+          "attributes": {},
+          "value": [20000]
+        },
+        {
+          "type": "character",
+          "attributes": {},
+          "value": ["2026-07-31"]
+        },
+        {
+          "type": "character",
+          "attributes": {},
+          "value": ["2026-09-15"]
+        },
+        {
+          "type": "double",
+          "attributes": {},
+          "value": [2]
+        },
+        {
+          "type": "double",
+          "attributes": {},
+          "value": [5000]
+        },
+        {
+          "type": "double",
+          "attributes": {},
+          "value": [400]
+        },
+        {
+          "type": "double",
+          "attributes": {},
+          "value": [5400]
+        }
+      ]
+    }
+
+---
+
+    {
+      "type": "list",
+      "attributes": {
+        "names": {
+          "type": "character",
+          "attributes": {},
+          "value": ["id", "financial_year", "tax_regime", "use", "annual_rent", "municipal_tax", "loan_interest", "net_annual_value", "standard_deduction", "interest_allowed", "income_from_property", "loss_set_off", "loss_carried_forward"]
+        }
+      },
+      "value": [
+        {
+          "type": "integer",
+          "attributes": {},
+          "value": [1]
+        },
+        {
+          "type": "double",
+          "attributes": {},
+          "value": [2026]
+        },
+        {
+          "type": "character",
+          "attributes": {},
+          "value": ["old"]
+        },
+        {
+          "type": "character",
+          "attributes": {},
+          "value": ["let_out"]
+        },
+        {
+          "type": "double",
+          "attributes": {},
+          "value": [360000]
+        },
+        {
+          "type": "double",
+          "attributes": {},
+          "value": [20000]
+        },
+        {
+          "type": "double",
+          "attributes": {},
+          "value": [500000]
+        },
+        {
+          "type": "double",
+          "attributes": {},
+          "value": [340000]
+        },
+        {
+          "type": "double",
+          "attributes": {},
+          "value": [102000]
+        },
+        {
+          "type": "double",
+          "attributes": {},
+          "value": [500000]
+        },
+        {
+          "type": "double",
+          "attributes": {},
+          "value": [-262000]
+        },
+        {
+          "type": "double",
+          "attributes": {},
+          "value": [200000]
+        },
+        {
+          "type": "double",
+          "attributes": {},
+          "value": [62000]
+        }
+      ]
+    }
+
+---
+
+    {
+      "type": "list",
+      "attributes": {
+        "names": {
+          "type": "character",
+          "attributes": {},
+          "value": ["id", "financial_year", "monthly_wages", "years", "counted_years", "covered", "government", "payable", "received", "exempt", "taxable"]
+        }
+      },
+      "value": [
+        {
+          "type": "integer",
+          "attributes": {},
+          "value": [1, 2]
+        },
+        {
+          "type": "double",
+          "attributes": {},
+          "value": [2026, 2026]
+        },
+        {
+          "type": "double",
+          "attributes": {},
+          "value": [50000, 520000]
+        },
+        {
+          "type": "double",
+          "attributes": {},
+          "value": [7, 20]
+        },
+        {
+          "type": "double",
+          "attributes": {},
+          "value": [7, 20]
+        },
+        {
+          "type": "logical",
+          "attributes": {},
+          "value": [true, true]
+        },
+        {
+          "type": "logical",
+          "attributes": {},
+          "value": [false, false]
+        },
+        {
+          "type": "double",
+          "attributes": {},
+          "value": [201923.07692308, 2000000]
+        },
+        {
+          "type": "double",
+          "attributes": {},
+          "value": [201923.07692308, 2000000]
+        },
+        {
+          "type": "double",
+          "attributes": {},
+          "value": [201923.07692308, 2000000]
+        },
+        {
+          "type": "double",
+          "attributes": {},
+          "value": [0, 0]
+        }
+      ]
+    }
+
+---
+
+    {
+      "type": "list",
+      "attributes": {
+        "names": {
+          "type": "character",
+          "attributes": {},
+          "value": ["id", "principal", "rate", "years", "type", "per_year", "interest", "value"]
+        }
+      },
+      "value": [
+        {
+          "type": "integer",
+          "attributes": {},
+          "value": [1]
+        },
+        {
+          "type": "double",
+          "attributes": {},
+          "value": [100000]
+        },
+        {
+          "type": "double",
+          "attributes": {},
+          "value": [10]
+        },
+        {
+          "type": "double",
+          "attributes": {},
+          "value": [3]
+        },
+        {
+          "type": "character",
+          "attributes": {},
+          "value": ["compound"]
+        },
+        {
+          "type": "double",
+          "attributes": {},
+          "value": [1]
+        },
+        {
+          "type": "double",
+          "attributes": {},
+          "value": [33100]
+        },
+        {
+          "type": "double",
+          "attributes": {},
+          "value": [133100]
+        }
+      ]
+    }
+
+---
+
+    {
+      "type": "list",
+      "attributes": {
+        "names": {
+          "type": "character",
+          "attributes": {},
+          "value": ["id", "amount", "rate", "years", "gain", "value"]
+        }
+      },
+      "value": [
+        {
+          "type": "integer",
+          "attributes": {},
+          "value": [1]
+        },
+        {
+          "type": "double",
+          "attributes": {},
+          "value": [100000]
+        },
+        {
+          "type": "double",
+          "attributes": {},
+          "value": [12]
+        },
+        {
+          "type": "double",
+          "attributes": {},
+          "value": [5]
+        },
+        {
+          "type": "double",
+          "attributes": {},
+          "value": [76234.16832]
+        },
+        {
+          "type": "double",
+          "attributes": {},
+          "value": [176234.16832]
+        }
+      ]
+    }
+
+---
+
+    {
+      "type": "list",
+      "attributes": {
+        "names": {
+          "type": "character",
+          "attributes": {},
+          "value": ["id", "monthly", "rate", "years", "invested", "gain", "value"]
+        }
+      },
+      "value": [
+        {
+          "type": "integer",
+          "attributes": {},
+          "value": [1]
+        },
+        {
+          "type": "double",
+          "attributes": {},
+          "value": [10000]
+        },
+        {
+          "type": "double",
+          "attributes": {},
+          "value": [12]
+        },
+        {
+          "type": "double",
+          "attributes": {},
+          "value": [10]
+        },
+        {
+          "type": "double",
+          "attributes": {},
+          "value": [1200000]
+        },
+        {
+          "type": "double",
+          "attributes": {},
+          "value": [1123390.76351941]
+        },
+        {
+          "type": "double",
+          "attributes": {},
+          "value": [2323390.76351941]
+        }
+      ]
+    }
+
+---
+
+    {
+      "type": "list",
+      "attributes": {
+        "names": {
+          "type": "character",
+          "attributes": {},
+          "value": ["id", "start_value", "end_value", "years", "cagr"]
+        }
+      },
+      "value": [
+        {
+          "type": "integer",
+          "attributes": {},
+          "value": [1]
+        },
+        {
+          "type": "double",
+          "attributes": {},
+          "value": [100000]
+        },
+        {
+          "type": "double",
+          "attributes": {},
+          "value": [200000]
+        },
+        {
+          "type": "double",
+          "attributes": {},
+          "value": [5]
+        },
+        {
+          "type": "double",
+          "attributes": {},
+          "value": [14.8698355]
+        }
+      ]
+    }
+

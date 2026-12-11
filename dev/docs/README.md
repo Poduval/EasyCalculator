@@ -12,17 +12,21 @@ What each calculator works out, the rules behind it, and where the rules come fr
 | 🧾 GST, `gst_calculator()` | ✅ Ready (add and extract) | [gst.md](gst.md) |
 | ⚖️ Regime comparison, `compare_regimes()` | ✅ Ready | [income-tax.md](income-tax.md) |
 | 🏠 HRA exemption, `hra_exemption()` | ✅ Ready | [hra.md](hra.md) |
-| 🏦 Loan scheduler, `loan_schedular()` | 🗓️ Planned | [loan.md](loan.md) |
+| 🏦 Loan scheduler, `loan_schedular()` | ✅ Ready | [loan.md](loan.md) |
+| 🏘️ House property, `house_property_income()` | ✅ Ready | [house-property.md](house-property.md) |
+| ⏰ Late filing, `late_filing_cost()` | ✅ Ready | [late-filing.md](late-filing.md) |
+| 🏅 Gratuity, `gratuity_payable()` | ✅ Ready | [gratuity.md](gratuity.md) |
+| 📈 Interest, lump sum, SIP and CAGR | ✅ Ready | [savings.md](savings.md) |
 | 🌱 Other ideas | 💭 Ideas | [To-do list](../todos/calculators.md) |
 
 ## 🧭 How the calculators fit
 
 ```mermaid
 flowchart LR
-    P["📦 EasyCalculator"] --> T["🧮 Income tax<br/>ready"]
-    P --> G["🧾 GST<br/>ready"]
-    P -.-> L["🏦 Loan<br/>planned"]
-    P -.-> O["🌱 SIP, gratuity...<br/>ideas"]
+    P["📦 EasyCalculator"] --> T["🧮 Tax, HRA, house property,<br/>late filing, gratuity"]
+    P --> G["🧾 GST"]
+    P --> L["🏦 Loan"]
+    P --> S["📈 Interest and investments"]
     L -.->|home-loan interest| T
 ```
 
