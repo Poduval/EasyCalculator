@@ -7,23 +7,26 @@ R package (`EasyCalculator` 0.0.1, GPL-2, author Rakesh Poduval) that is a **col
 See [AGENTS.md](AGENTS.md) for the tool-agnostic agent guide.
 
 ## 🧱 Architecture
-Tax logic is in `R/tax_calculator.R`, rule reading in `R/rules.R`, table docs in `R/data.R`; package-level docs are in `R/EasyCalculator-package.R`.
+Tax logic, including `tax_rules()` and `supported_years()`, is in `R/tax_calculator.R`; the shared `rule_lookup()` is in `R/rules.R`, table docs in `R/data.R`; package-level docs are in `R/EasyCalculator-package.R`.
 
 - `tax_payable(x, ...)` S3 generic → `.default` (numeric vector; builds a data.frame) → `.data.frame` (the real engine).
 - Input df needs `id`, `annual_income`; optional `financial_year` (year the FY starts in; default 2026), `tax_regime` ("new"/"old"), and `declared_NPS|80C|80D|24B|80TTA` columns (investment deductions, old regime only — limits come from `tax_limits`). `id` must be unique; other columns are dropped before the rule joins.
-- Pipeline: standard deduction (`standard_deduction`; the basic exemption is the 0% slab, never deduct it separately) → investment deductions capped by the `deduction_*` limits → slab tax via `make_slab_adjustments()` using `tax_slabs` → 87A rebate and marginal relief (`rebate_87a_*`) → surcharge with marginal relief (`tax_surcharges`, `make_surcharge()`) → cess (`cess_rate`; column `tax_surcharge` is the cess rate; `surcharge` is the surcharge amount) → returns class `c("ITR","data.frame")`; `print.ITR` shows a subset of columns.
+- Pipeline: standard deduction (`standard_deduction`; the basic exemption is the 0% slab, never deduct it separately) → investment deductions capped by the `deduction_*` limits (`investment_deductions()`; both steps subtract via `less_deduction()`) → slab tax via `make_slab_adjustments()` using `tax_slabs` → 87A rebate and marginal relief (`rebate_87a()`, rules `rebate_87a_*`) → surcharge with marginal relief (`tax_surcharges`, `make_surcharge()`) → cess (`add_cess()`, rule `cess_rate`; column `tax_surcharge` is the cess rate; `surcharge` is the surcharge amount) → returns class `c("ITR","data.frame")`; `print.ITR` shows a subset of columns.
 - Rules are **data, not code**: `tax_slabs`, `tax_surcharges`, `tax_limits`, `gst_rates` and `rule_sources` live in `R/sysdata.rda` (internal, reachable with `:::`). Edit the CSVs in `data-raw/`, then run `Rscript data-raw/make_data.R`; never edit the `.rda`.
 - Every rule row has `effective_from`, `effective_to`, `recorded_on` and `source_id`. Tax rows must have an end date, so an unchecked year stays an error. A correction is a new row with a later `recorded_on` (for slabs and surcharges, restate every band of the regime).
 - Only `rule_lookup()` / `tax_rules()` (and `supported_years()`) read the tax tables for calculations. Tax rules for a year are those in force on 1 April.
 
 **GST** (`R/gst_calculator.R`)
 - `gst_calculator(x, ...)` → `.default` (builds a data.frame) → `.data.frame` (engine); returns class `c("GST","data.frame")`.
+- The calculation is `gst_price()` (taxable value and GST) then `gst_split()` (CGST/SGST/IGST).
 - The user supplies the rate; `gst_rates` only drives a warning. Invalid input is an error, never a silent fallback.
 
 **Class methods** (every calculator)
 - Each calculator is one script, `R/<name>.R`, holding its generic, `.default`, `.data.frame`, helpers and class methods: `print.<CLASS>`, `summary.<CLASS>` (totals, class `summary.<CLASS>`), `print.summary.<CLASS>` and `plot.<CLASS>` (base graphics). A new calculator needs all of them; don't share methods between calculators.
 
 ## 📏 Conventions
+- Every function belonging to one calculator lives in that calculator's `R/<name>.R`. Only functions used by several calculators (`rule_lookup()`) live elsewhere.
+- Each independent calculation is its own function, taking plain values and returning a result, so it can be used on its own. The `.data.frame` engine only validates, looks up rules and assembles the output. Such helpers are internal unless the user asks to export one.
 - `man/*.Rd` and `NAMESPACE` are roxygen-generated: edit roxygen comments in `R/`, then run `devtools::document()`. Never hand-edit them.
 - Names are snake_case. Rule tables are named `<calculator>_<contents>` (`tax_slabs`, `gst_rates`; `rule_sources` is shared), with snake_case columns, as are output columns.
 - Slab `income_max = NA` means unbounded (top slab).
