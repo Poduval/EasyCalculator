@@ -44,10 +44,10 @@ jobs:
 
       - name: Remove agent pages from site
         run: |
-          rm -f pkgdown-site/AGENTS.html pkgdown-site/CLAUDE.html
-          grep -vE '/(AGENTS|CLAUDE)\.html<' pkgdown-site/sitemap.xml > sitemap.tmp
+          rm -f pkgdown-site/{AGENTS,CLAUDE}.{html,md}
+          grep -vE '/(AGENTS|CLAUDE)\.(html|md)<' pkgdown-site/sitemap.xml > sitemap.tmp
           mv sitemap.tmp pkgdown-site/sitemap.xml
-          jq -c 'map(select((.path | tostring) | test("/(AGENTS|CLAUDE)\\.html$") | not))' \
+          jq -c 'map(select((.path | tostring) | test("/(AGENTS|CLAUDE)\\.(html|md)$") | not))' \
             pkgdown-site/search.json > search.tmp
           mv search.tmp pkgdown-site/search.json
 
@@ -55,6 +55,7 @@ jobs:
         if: github.event_name != 'pull_request'
         uses: JamesIves/github-pages-deploy-action@v4.4.1
         with:
-          clean: false
+          # remove pages that are no longer built
+          clean: true
           branch: gh-pages
           folder: pkgdown-site
