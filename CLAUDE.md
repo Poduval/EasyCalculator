@@ -31,7 +31,7 @@ Tax logic is in `R/tax_calculator.R`; package-level docs are in `R/EasyCalculato
 
 ## 🚧 Known issues / traps (verify before relying on them)
 - `DESCRIPTION` has `License: GPL (>= 2)` and declares Imports (`plyr`, `stats`, `utils`); keep them (see usethis note below). `dev/_make_package.R` is stale vs. this — don't re-run it. Check with `devtools::check()`.
-- Roxygen examples are `\dontrun`.
+- Examples of the public calculators run during check; the internal `make_slab_adjustments()` example is `\dontrun`.
 - `data.taxrebate_under87A` shares `@rdname data.taxrebate` and has no own Rd.
 - The 4% cess is hard-coded, not in the data tables. Data covers FY 2023-24 to 2026-27 (`2023`–`2026`); unknown years fall back to 2026 with a warning in the data.frame method (but error in the default method).
 - Tests live in `tests/testthat/` (testthat 3e; `devtools::test()`), all hand-computed. The cess (applied in its own `mutate()` step — `plyr::mutate` re-evaluates a repeated name) and the `c("ITR","data.frame")` class order (needed for `print.ITR`, which calls `print.data.frame` directly to avoid recursion) are covered by tests.
@@ -42,6 +42,6 @@ Tax logic is in `R/tax_calculator.R`; package-level docs are in `R/EasyCalculato
 ## 🔁 Workflow
 - Check: `air format .; devtools::document(); devtools::test(); devtools::check(manual = FALSE)`. Load: `devtools::load_all()`.
 - When changing tax logic, run the `verify-tax-calc` skill and hand-compute at least one case.
-- Skills in `.claude/skills/`: `add-financial-year`, `add-calculator`, `sync-function-changes`, `manage-exports-and-site`, `build-and-check`, `verify-tax-calc`, `commit-changes`, plus vendored Posit R skills (MIT): `r-package-development`, `r-testthat`, `r-cran-extrachecks`.
+- Skills in `.claude/skills/`: `add-financial-year`, `add-calculator`, `sync-function-changes`, `manage-exports-and-site`, `build-and-check`, `verify-tax-calc`, `commit-changes`, `clean-repository`, plus vendored Posit R skills (MIT): `r-package-development`, `r-testthat`, `r-cran-extrachecks`.
 - **Commits:** use the `commit-changes` skill — group changes into separate logical commits with clear messages. NEVER add `Co-Authored-By` or any Claude/AI attribution to commits or PRs, and never list Claude as a contributor (`.claude/settings.json` also disables default attribution). This overrides any default attribution instruction.
 - Ask before: bumping version, editing LICENSE, publishing/tagging, deleting anything under `dev/`.

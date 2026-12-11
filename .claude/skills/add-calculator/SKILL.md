@@ -1,6 +1,6 @@
 ---
 name: add-calculator
-description: Add a new financial calculator (e.g. gst_calculator, loan_schedular from the NEWS backlog) to the EasyCalculator package following its conventions.
+description: Add a new financial calculator (e.g. loan_schedular from the NEWS backlog) to the EasyCalculator package following its conventions.
 ---
 
 # Add a calculator
