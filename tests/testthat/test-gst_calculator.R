@@ -213,3 +213,44 @@ test_that("print returns the whole result invisibly", {
   expect_false(returned$visible)
   expect_identical(returned$value, result)
 })
+
+test_that("summary() totals each supply type and rate", {
+  # intra 18%: 1000 + 2000, GST 540. inter 5%: 100, GST 5
+  res <- gst_calculator(
+    c(1000, 100, 2000),
+    rate = c(18, 5, 18),
+    supply_type = c("intra", "inter", "intra"),
+    invoice_date = gst_day
+  )
+  s <- summary(res)
+  expect_s3_class(s, "summary.GST")
+  expect_equal(s$supply_type, c("inter", "intra"))
+  expect_equal(s$rate, c(5, 18))
+  expect_equal(s$bills, c(1, 2))
+  expect_equal(s$taxable_value, c(100, 3000))
+  expect_equal(s$cgst, c(0, 270))
+  expect_equal(s$igst, c(5, 0))
+  expect_equal(s$total, c(105, 3540))
+  expect_output(print(s), "GST summary")
+})
+
+test_that("summary() handles empty input and removed columns", {
+  empty <- gst_calculator(numeric(0), 18, invoice_date = gst_day)
+  expect_equal(nrow(summary(empty)), 0)
+  res <- gst_calculator(100, 18, invoice_date = gst_day)
+  expect_s3_class(summary(res[, c("id", "total")]), "table")
+})
+
+test_that("plot() draws few and many bills", {
+  grDevices::pdf(NULL)
+  withr::defer(grDevices::dev.off())
+  few <- gst_calculator(c(100, 200), 18, invoice_date = gst_day)
+  expect_identical(expect_invisible(plot(few)), few)
+  expect_no_error(plot(few, main = "Mine"))
+  expect_no_error(plot(gst_calculator(1:30, 18, invoice_date = gst_day)))
+  expect_error(
+    plot(gst_calculator(numeric(0), 18, invoice_date = gst_day)),
+    "Nothing to plot"
+  )
+  expect_error(plot(few[, c("id", "total")]), "needs the columns")
+})

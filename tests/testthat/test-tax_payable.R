@@ -425,3 +425,38 @@ test_that("print returns the whole result invisibly", {
   expect_false(returned$visible)
   expect_identical(returned$value, result)
 })
+
+test_that("summary() totals each financial year and regime", {
+  # new 2026: 1150000 pays 0; 1500000 pays 97500. old 2026: 800000 pays 65000
+  x <- data.frame(
+    id = 1:4,
+    annual_income = c(1150000, 1500000, 800000, NA),
+    tax_regime = c("new", "new", "old", "new")
+  )
+  s <- summary(tax_payable(x))
+  expect_s3_class(s, "summary.ITR")
+  expect_equal(s$tax_regime, c("new", "old"))
+  expect_equal(s$taxpayers, c(3, 1))
+  expect_equal(s$missing, c(1, 0))
+  expect_equal(s$annual_income, c(2650000, 800000))
+  expect_equal(s$tax_value, c(97500, 65000))
+  expect_equal(s$effective_rate, c(97500 / 2650000, 65000 / 800000))
+  expect_output(print(s), "Income tax summary")
+})
+
+test_that("summary() handles empty, zero income and removed columns", {
+  expect_equal(nrow(summary(tax_payable(numeric(0)))), 0)
+  expect_identical(summary(tax_payable(0))$effective_rate, NA_real_)
+  expect_s3_class(summary(tax_payable(1)[, c("id", "tax_value")]), "table")
+})
+
+test_that("plot() draws few and many taxpayers", {
+  grDevices::pdf(NULL)
+  withr::defer(grDevices::dev.off())
+  few <- tax_payable(c(1500000, NA))
+  expect_identical(expect_invisible(plot(few)), few)
+  expect_no_error(plot(few, main = "Mine"))
+  expect_no_error(plot(tax_payable(seq(1e5, 5e6, length.out = 30))))
+  expect_error(plot(tax_payable(numeric(0))), "Nothing to plot")
+  expect_error(plot(few[, c("id", "tax_value")]), "needs the columns")
+})
