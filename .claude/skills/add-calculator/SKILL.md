@@ -55,7 +55,8 @@ A new calculator must work, change and be removable without touching another one
 
 ## 4. Code shape
 
-- S3 generic, `.default` (vector input, builds a data frame, calls `.data.frame`) and `.data.frame` (the engine, `id` column), returning `c("<CLASS>", "data.frame")`, plus a `print` method.
+- S3 generic, `.default` (vector input, builds a data frame, calls `.data.frame`) and `.data.frame` (the engine, `id` column), returning `c("<CLASS>", "data.frame")`.
+- In the same file, the class methods: `print.<CLASS>`, `summary.<CLASS>` (totals, returning class `summary.<CLASS>`), `print.summary.<CLASS>` and `plot.<CLASS>` (base graphics). Plus `schedule` where the result has periods.
 - Invalid or missing input is an error with a clear message, never a silent default. Unused `...` arguments are an error. A repeated `id` is an error if it could change a result.
 - Vectorised; no per-row loops.
 - Rules are data, not `if` branches. `plyr`, not dplyr; native `|>`; no new dependency without asking.
@@ -78,7 +79,7 @@ Write `tests/testthat/test-<function>.R` before the code (see the `r-testthat` s
 - boundaries, zero, large values, empty input;
 - every error and warning, one test each;
 - each row calculated independently of the others;
-- class, column names and `print`.
+- class, column names, `print`, `summary` (hand-computed totals) and `plot`, including empty input and removed columns.
 
 Expected values are never copied from the function's own output.
 

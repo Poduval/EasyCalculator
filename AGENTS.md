@@ -19,7 +19,7 @@ CI (`.github/workflows`): R-CMD-check, test-coverage, pkgdown on push/PR to main
 
 ## 📏 Rules
 1. Rules live in CSV files in `dev/data-raw/`, built into `R/sysdata.rda` by `Rscript dev/make_data.R`; prefer changing data over adding branching logic.
-2. Use snake_case throughout; name rule tables `<calculator>_<contents>`.
+2. Use snake_case throughout; name rule tables `<calculator>_<contents>`. Each calculator is one script holding its class and its `print`, `summary`, `print.summary` and `plot` methods.
 3. Edit roxygen, then run `document()`. Commit regenerated `man/` and `NAMESPACE`.
 4. Non-package material lives in `dev/` (excluded from build). Don't touch its archives (`dev/backlog`, `dev/developments`, `dev/release`), `LICENSE.md`, or run `dev/make_package.R` wholesale.
 5. Any new tax logic needs a test in `tests/testthat/` with hand-computed expected values.

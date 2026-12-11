@@ -20,6 +20,9 @@ Tax logic is in `R/tax_calculator.R`, rule reading in `R/rules.R`, table docs in
 - `gst_calculator(x, ...)` → `.default` (builds a data.frame) → `.data.frame` (engine); returns class `c("GST","data.frame")`.
 - The user supplies the rate; `gst_rates` only drives a warning. Invalid input is an error, never a silent fallback.
 
+**Class methods** (every calculator)
+- Each calculator is one script, `R/<name>.R`, holding its generic, `.default`, `.data.frame`, helpers and class methods: `print.<CLASS>`, `summary.<CLASS>` (totals, class `summary.<CLASS>`), `print.summary.<CLASS>` and `plot.<CLASS>` (base graphics). A new calculator needs all of them; don't share methods between calculators.
+
 ## 📏 Conventions
 - `man/*.Rd` and `NAMESPACE` are roxygen-generated: edit roxygen comments in `R/`, then run `devtools::document()`. Never hand-edit them.
 - Names are snake_case. Rule tables are named `<calculator>_<contents>` (`tax_slabs`, `gst_rates`; `rule_sources` is shared), with snake_case columns, as are output columns.
