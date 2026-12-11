@@ -2,12 +2,12 @@
 
 One local app over every calculator in the package: guided wizards, single and bulk runs, interactive charts and an overview with filters. The calculator list is in [calculators.md](calculators.md).
 
-**Status:** draft 2, 11 December 2026. Nothing is built yet.
+**Status:** draft 4, 11 December 2026. Nothing is built yet.
 
 ## 📑 Contents
 
 1. [How to run this plan](#1-%EF%B8%8F-how-to-run-this-plan)
-2. [Decisions and open questions](#2--decisions-and-open-questions)
+2. [Decisions](#2--decisions)
 3. [Principles](#3--principles)
 4. [Theme and style](#4--theme-and-style)
 5. [App map](#5-%EF%B8%8F-app-map)
@@ -17,8 +17,9 @@ One local app over every calculator in the package: guided wizards, single and b
 9. [Charts](#9--charts)
 10. [Projects and jobs](#10--projects-and-jobs)
 11. [Structure and dependencies](#11--structure-and-dependencies)
-12. [Build stages](#12--build-stages)
-13. [Risks](#13-%EF%B8%8F-risks)
+12. [Scripts and agent skills](#12-%EF%B8%8F-scripts-and-agent-skills)
+13. [Build stages](#13--build-stages)
+14. [Risks](#14-%EF%B8%8F-risks)
 
 ## 1. ▶️ How to run this plan
 
@@ -26,39 +27,39 @@ Ask for one stage at a time, for example: *"Implement stage 1 of dev/todos/shiny
 
 Whoever implements it must:
 
-- Read section 2 first. If an open question marked **blocks** applies to the stage, ask before coding.
+- Read section 2 first and keep to it. Ask if something the stage needs is not decided.
 - Build only that stage, and tick its boxes when its "Done when" holds.
 - Follow `CLAUDE.md`: plyr not dplyr, `|>`, `air format .`, roxygen, and the `sync-function-changes` skill.
-- Run `devtools::test()` and `devtools::check(manual = FALSE)` before reporting.
+- Run `dev/scripts/check_all.sh` before reporting (until it exists, `devtools::test()` and `devtools::check(manual = FALSE)`).
 - Update this file if the build differs from the plan.
 
-## 2. ❓ Decisions and open questions
+## 2. ✅ Decisions
 
-The plan uses the **default** until you change it. Write your answer in the last column.
-
-| # | Question | Default | Blocks | Your answer |
-|---|---|---|---|---|
-| Q1 | Who uses it: one person on their own machine, or a hosted site? | Own machine | Stage 1 | |
-| Q2 | Launcher name: `app()` or `calculator_app()`? | `calculator_app()` (`app()` may clash) | Stage 1 | |
-| Q3 | Is prodatalytics.com yours, and may its logo and name ship in this GPL package? | Colours and fonts only, no logo or name | Stage 1 | |
-| Q4 | Main audience: individuals, accountants, or HR and payroll teams? | All; plain language first | Stage 2 | |
-| Q5 | Should uploads and results be saved automatically? They hold salary data. | No, only when asked | Stage 5 | |
-| Q6 | Wizard text: English only, or Hindi and others later? | English, text kept in separate files | Stage 2 | |
-| Q7 | What must a report export look like: Excel, PDF, or HTML? | CSV and chart images first | Stage 6 | |
-| Q8 | Should "projects" be shared between people? | No | Stage 5 | |
+| Topic | Decision |
+|---|---|
+| Package | The app is part of `EasyCalculator`, kept manageable with the skills and scripts in section 12 |
+| Launcher | `EasyCalculator::app()` |
+| Where it runs | Standalone, on the user's own machine, one user at a time |
+| Audience | Anyone interested in the calculators: individuals, accountants and payroll teams. Plain language first |
+| Uploads | Never saved by the app. The user may save work, to their own machine only |
+| Projects | Can be saved and then shared; no multi-user features |
+| Language | English only |
+| Reports | HTML now; Excel and PDF later |
+| Logic | None in the app: it is only an interface to the package's R functions |
+| Branding | Colours and fonts of section 4. No site name, logo, link or ownership statement in anything shipped |
 
 ## 3. 🧭 Principles
 
-- 🧮 The app **calls the package functions** and holds no tax or finance logic. If a screen needs a new figure, add it to the package first.
+- 🧮 The app is **only an interface** to the package's R functions and holds no logic: no tax or finance rules, checks on values, totals, averages, comparisons or insights. It collects inputs, calls a function and shows what comes back. If a screen needs a new figure, add a tested function to the calculator's file first; it can stay internal.
 - ✨ Simple first: a few fields give an answer. Detail sits under "More options".
 - 📖 Every choice says **what it is, why it matters and what changes**.
 - 🕰️ Every result shows the year or date and the rates used.
-- 🔒 Nothing leaves the machine: no analytics, no online fonts or scripts.
+- 🔒 Nothing leaves the machine: no analytics, no online fonts or scripts. Nothing is saved unless the user asks.
 - ♿ Works with a keyboard, in light and dark, and never relies on colour alone.
 
 ## 4. 🎨 Theme and style
 
-Taken from the [site's stylesheet](https://www.prodatalytics.com/css/main.css) on 11 December 2026. The pages were not viewed rendered, so compare by eye in stage 1.
+These values are the reference for the theme. They have not been viewed rendered, so check them by eye in stage 1.
 
 | Role | Light (default) | Dark |
 |---|---|---|
@@ -136,7 +137,7 @@ Every wizard has the same shape:
 3. **Live estimate** once there is enough to calculate.
 4. **Result**: headline figure, plain-language summary, chart, step-by-step working, "what if" controls, rates used, limits of the estimate.
 
-Explanations live in `inst/app/content/<calculator>/<step>.md`, so you can edit wording without touching R. Each states its source.
+Explanations are in English and live in `inst/app/content/<calculator>/<step>.md`, so you can edit wording without touching R. Each states its source.
 
 ### 🧮 Income tax
 
@@ -182,6 +183,8 @@ flowchart LR
 
 Also: defaults can be set for a whole file (year, regime), and a bulk run can compare both regimes for every person.
 
+Uploaded files are not kept. Shiny holds an upload in a temporary file: the app reads it, deletes it straight away, and keeps the data in memory only until the session ends.
+
 ## 8. 📊 Overview and analysis
 
 Works on one result or thousands. Filters at the top apply to every indicator, chart and table.
@@ -197,7 +200,7 @@ Works on one result or thousands. Filters at the top apply to every indicator, c
 
 With one entry, show the personal view: where the money goes, and where this income sits on the tax curve.
 
-Each insight is a rule with a plain sentence and a "show these rows" link. It describes results and is not tax advice.
+Indicators and insights are returned by package functions; the app only filters rows, passes them on and shows the result. Each insight has a plain sentence and a "show these rows" link. It describes results and is not tax advice.
 
 ## 9. 📈 Charts
 
@@ -236,10 +239,16 @@ my-projects/
       run.csv          # package version, rate version, run time
 ```
 
-- The user picks the folder. Nothing is written without being asked.
+- Nothing is saved automatically. **Save** writes the project, with its input data, to a folder the user picks on their own machine.
+- To share a project, send its folder; the other person opens it in their own app. The app warns that it holds the input data, which may include salaries.
+- One user at a time: no accounts, locking or merging.
 - Jobs page: open, copy, rerun, compare two, delete.
 - Several jobs can be open. Long runs go to the background with `shiny::ExtendedTask` and `mirai`.
 - Rerun shows what changed if the rules or package version differ.
+
+### 📝 Reports
+
+A result or a filtered overview can be downloaded as **one HTML file** that opens offline: inputs, results, charts as images, the rates and sources used, and the limits of the estimate. Its figures come from the package functions. It is built so that Excel and PDF can be added later as other writers of the same report content.
 
 ## 11. 🧱 Structure and dependencies
 
@@ -262,7 +271,7 @@ list(
 ```
 
 ```
-R/app.R                    # exported launcher, checks optional packages
+R/app.R                    # app(), the exported launcher; checks optional packages
 R/app_registry.R           # one entry per calculator
 R/app_theme.R              # bslib theme
 R/app_format.R             # rupee, lakh and crore, dates
@@ -270,10 +279,20 @@ R/app_mod_wizard.R         # steps, explanations, result
 R/app_mod_bulk.R           # upload, match, check, run
 R/app_mod_overview.R       # filters, indicators, charts
 R/app_mod_jobs.R           # projects on disk
+R/app_report.R             # HTML report
 inst/app/content/          # explanation text
 inst/app/www/              # theme.css, fonts
 tests/testthat/test-app-*.R
+dev/scripts/               # terminal scripts, not part of the package
 ```
+
+Users start the app with:
+
+```r
+EasyCalculator::app()
+```
+
+`app()` is the one export besides the calculators.
 
 | Package | Use | Installed now |
 |---|---|---|
@@ -281,12 +300,50 @@ tests/testthat/test-app-*.R
 | `echarts4r` | Charts | ❌ |
 | `reactable` | Tables | ❌ |
 | `mirai` | Background runs | ❌ |
-| `readxl`, `writexl` | Excel, later | not checked |
+| `readxl`, `writexl` | Excel upload and report, later | not checked |
 | `shinytest2` | Screen tests | ❌ |
 
 All go in `Suggests`, so the calculators stay light. The launcher names any that are missing.
 
-## 12. 🪜 Build stages
+## 12. 🛠️ Scripts and agent skills
+
+### Terminal scripts
+
+All live in `dev/scripts/`, run from the repository root and exit with a non-zero status on failure. `dev/` is left out of the build, so package code and tests never depend on them.
+
+| Script | What it does | Added in |
+|---|---|---|
+| `check_all.sh` | Format check, document, all tests, R CMD check, pkgdown check | Stage 0 |
+| `check_app_deps.R` | Lists the optional packages the app needs and which are missing | Stage 1 |
+| `run_app.R` | Loads the working copy and starts the app; takes a port and a no-browser option | Stage 1 |
+| `test_app.R` | Runs only the app tests; screen tests are behind an option | Stage 1 |
+| `smoke_app.R` | Starts the app in the background, checks the page answers and loads nothing from outside, then stops it | Stage 1 |
+| `check_registry.R` | Every calculator has a registry entry, every input has an explanation, every supported year has text | Stage 2 |
+| `make_sample_data.R` | Writes bulk test files, small and 50,000 rows, with known bad rows, to a temporary folder | Stage 3 |
+
+```sh
+Rscript dev/scripts/run_app.R
+Rscript dev/scripts/test_app.R
+sh dev/scripts/check_all.sh
+```
+
+### Agent skills
+
+| Skill | Change | Added in |
+|---|---|---|
+| `maintain-app` (new) | Layout, registry, theme, the offline, no-logic and no-branding rules, how to add a screen or step | Stage 1 |
+| `test-app` (new) | Which script to run when, and how to read a failure | Stage 1 |
+| `add-calculator` | Add the registry entry, step text, charts and app tests | Stage 2 |
+| `add-financial-year` | Add the year's explanation text and run `check_registry.R` | Stage 2 |
+| `sync-function-changes` | Check the registry when an argument or output column changes | Stage 1 |
+| `manage-exports-and-site` | Allow `app()` as an export and give it a `_pkgdown.yml` section | Stage 1 |
+| `build-and-check` | Use `check_all.sh` | Stage 0 |
+| `update-rule-data` | Run `check_registry.R` after a rate change | Stage 2 |
+| `clean-repository` | Cover leftovers from app runs and screen tests | Stage 3 |
+
+`CLAUDE.md` and `AGENTS.md` are updated with the same stage: the export rule, the `inst/app/` layout and the scripts.
+
+## 13. 🪜 Build stages
 
 ### Stage 0: package groundwork
 
@@ -296,6 +353,8 @@ All go in `Suggests`, so the calculators stay light. The launcher names any that
 - [ ] A tax breakdown by slab, rebate, surcharge and cess, for the working and charts
 - [ ] `compare_regimes()`, from [calculators.md](calculators.md)
 - [ ] A way to list rates used, with sources (reads the rule tables and `rule_sources`)
+- [ ] Functions for the indicators and insights of section 8
+- [ ] `dev/scripts/check_all.sh`, and `build-and-check` points to it
 
 **Done when:** the app needs no calculation of its own, with hand-computed tests.
 
@@ -303,19 +362,22 @@ All go in `Suggests`, so the calculators stay light. The launcher names any that
 
 - [ ] Launcher, registry, header, home cards, search, light and dark
 - [ ] Theme, local fonts, rupee formatting
+- [ ] Scripts and skills marked "Stage 1" in section 12, with `CLAUDE.md` and `AGENTS.md`
 
-**Done when:** the app starts offline, shows both calculators, and has been compared by eye with the site.
+**Done when:** `EasyCalculator::app()` starts offline, shows both calculators, passes `smoke_app.R`, and its theme has been checked by eye in light and dark.
 
 ### Stage 2: single wizards
 
 - [ ] Wizard module; income tax and GST steps and explanations
 - [ ] Result page with working, "what if" and charts
+- [ ] `check_registry.R` and the "Stage 2" skill updates
 
 **Done when:** wizard figures equal the function output in tests, and every input has an explanation.
 
 ### Stage 3: bulk
 
 - [ ] Template, upload, match, check, run, download
+- [ ] `make_sample_data.R` and the "Stage 3" skill update
 
 **Done when:** a 50,000 row file with some bad rows runs, and every bad row is listed.
 
@@ -327,25 +389,28 @@ All go in `Suggests`, so the calculators stay light. The launcher names any that
 
 ### Stage 5: projects and background jobs
 
-- [ ] Save, open, copy, rerun, compare; background runs
+- [ ] Save, open, share, copy, rerun, compare; background runs
 
 **Done when:** two jobs run at once and a saved job reopens after a restart.
 
 ### Stage 6: polish and reports
 
-- [ ] Rules and rates page, report export (Q7), keyboard and contrast pass, user guide, README and `NEWS.md`
+- [ ] Rules and rates page, HTML report, keyboard and contrast pass, user guide, README and `NEWS.md`
+
+Later, not in this plan: Excel and PDF reports.
 
 ### Stage 7: each new calculator
 
-- [ ] Registry entry, step text, charts, indicators and tests
+- [ ] Registry entry, step text, charts, indicators and tests, following `add-calculator`
 
-## 13. ⚠️ Risks
+## 14. ⚠️ Risks
 
 | Risk | Answer |
 |---|---|
 | Explanations go out of date after a Budget | Keep text by year and test that each supported year has it |
 | Users read estimates as advice | State limits on every result |
-| Salary data left on disk | Saving is off by default (Q5) |
+| Salary data left on disk or passed on | Uploads are deleted once read; saving is only on request; a warning on saved projects |
 | Heavy dependencies | Everything for the app is optional |
+| The app makes the package hard to maintain | Scripts and skills from section 12 are built with each stage, not afterwards |
 | CRAN rules on writing files and example run time | Write only to a chosen folder; launch only in interactive sessions |
 | Scope grows before anything ships | Stages 1 to 3 with two calculators are the first release |
