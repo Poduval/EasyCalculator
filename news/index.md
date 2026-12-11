@@ -15,7 +15,39 @@ scenes](#id_-behind-the-scenes) · [Backlog](#id_-backlog)
   [`gst_calculator()`](https://poduval.github.io/EasyCalculator/reference/gst_calculator.md):
   adds GST to a price or extracts it from an inclusive price, split into
   CGST and SGST or charged as IGST, with optional rupee rounding.
-- 📊 Results of both calculators now have
+- ⚖️ New
+  [`compare_regimes()`](https://poduval.github.io/EasyCalculator/reference/compare_regimes.md):
+  tax under both regimes, the cheaper one, and the break-even deduction.
+- 🏠 New
+  [`hra_exemption()`](https://poduval.github.io/EasyCalculator/reference/hra_exemption.md):
+  the tax free part of House Rent Allowance.
+- 👔
+  [`tax_payable()`](https://poduval.github.io/EasyCalculator/reference/tax_payable.md)
+  now takes employer NPS (`declared_80CCD2`, with `basic_da` and
+  `employer_type`) and exempt HRA (`exempt_HRA`).
+- 🏦 New
+  [`loan_schedular()`](https://poduval.github.io/EasyCalculator/reference/loan_schedular.md)
+  with
+  [`schedule()`](https://poduval.github.io/EasyCalculator/reference/schedule.md):
+  EMI, prepayments and yearly interest.
+- 🏘️ New
+  [`house_property_income()`](https://poduval.github.io/EasyCalculator/reference/house_property_income.md),
+  ⏰
+  [`late_filing_cost()`](https://poduval.github.io/EasyCalculator/reference/late_filing_cost.md)
+  and 🏅
+  [`gratuity_payable()`](https://poduval.github.io/EasyCalculator/reference/gratuity_payable.md).
+- 📈 New
+  [`interest_value()`](https://poduval.github.io/EasyCalculator/reference/interest_value.md),
+  [`lumpsum_value()`](https://poduval.github.io/EasyCalculator/reference/lumpsum_value.md),
+  [`sip_value()`](https://poduval.github.io/EasyCalculator/reference/sip_value.md)
+  and
+  [`cagr()`](https://poduval.github.io/EasyCalculator/reference/cagr.md).
+- 🧓
+  [`tax_payable()`](https://poduval.github.io/EasyCalculator/reference/tax_payable.md)
+  and
+  [`compare_regimes()`](https://poduval.github.io/EasyCalculator/reference/compare_regimes.md)
+  take `age`, with senior citizen slabs and `declared_80TTB`.
+- 📊 Results of all calculators now have
   [`summary()`](https://rdrr.io/r/base/summary.html) (totals) and
   [`plot()`](https://rdrr.io/r/graphics/plot.default.html) methods, as
   well as [`print()`](https://rdrr.io/r/base/print.html).
@@ -41,15 +73,12 @@ These can change your results or break old code.
   [`tax_payable()`](https://poduval.github.io/EasyCalculator/reference/tax_payable.md)
   for numbers is now `x`, not `annual_income`. Arguments it does not use
   now give a warning.
-- Only
-  [`tax_payable()`](https://poduval.github.io/EasyCalculator/reference/tax_payable.md)
-  and
-  [`gst_calculator()`](https://poduval.github.io/EasyCalculator/reference/gst_calculator.md)
-  are public now. The rule tables are internal and renamed:
-  `data.taxslabs` is now `tax_slabs`; `data.taxrebate`,
-  `data.taxrebate_under87A` and `data.rebate_on_investments` are
-  combined in `tax_limits`; `data.surcharge` is now `tax_surcharges`;
-  `data.gstrates` is now `gst_rates`. Their columns changed too. Use
+- Only the calculator functions are public now. The rule tables are
+  internal and renamed: `data.taxslabs` is now `tax_slabs`;
+  `data.taxrebate`, `data.taxrebate_under87A` and
+  `data.rebate_on_investments` are combined in `tax_limits`;
+  `data.surcharge` is now `tax_surcharges`; `data.gstrates` is now
+  `gst_rates`. Their columns changed too. Use
   `EasyCalculator:::tax_slabs` if you need one.
 
 ### 🐛 Fixes
@@ -104,7 +133,7 @@ These can change your results or break old code.
 
 ### 📌 Backlog
 
-- 🏦 Loan scheduler: `loan_schedular()`
+- 🧮 Advance tax and capital gains
 - 📄 A cheat sheet
 - 📘 A vignette (guide) with examples
 - 💡 A vignette that explains the ideas used in the package

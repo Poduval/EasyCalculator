@@ -44,7 +44,7 @@ old or new regime, for a numeric vector of incomes or a data frame.</p>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">tax_payable</span><span class="op">(</span><span class="va">x</span>, <span class="va">...</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Default S3 method</span></span>
-<span><span class="fu">tax_payable</span><span class="op">(</span><span class="va">x</span>, financial_year <span class="op">=</span> <span class="fl">2026</span>, tax_regime <span class="op">=</span> <span class="st">"new"</span>, <span class="va">...</span><span class="op">)</span></span>
+<span><span class="fu">tax_payable</span><span class="op">(</span><span class="va">x</span>, financial_year <span class="op">=</span> <span class="fl">2026</span>, tax_regime <span class="op">=</span> <span class="st">"new"</span>, age <span class="op">=</span> <span class="cn">NULL</span>, <span class="va">...</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'data.frame'</span></span>
 <span><span class="fu">tax_payable</span><span class="op">(</span><span class="va">x</span>, <span class="va">...</span><span class="op">)</span></span></code></pre></div>
@@ -58,8 +58,18 @@ old or new regime, for a numeric vector of incomes or a data frame.</p>
 <dd><p>annual income (numeric vector), or a data frame with the columns
 <code>id</code> (no repeats) and <code>annual_income</code>, and optionally <code>financial_year</code>,
 <code>tax_regime</code> and the investment columns <code>declared_NPS</code>, <code>declared_80C</code>,
-<code>declared_80D</code>, <code>declared_24B</code> and <code>declared_80TTA</code> (old regime only).
-An income must be numeric, zero or more and finite; a missing (<code>NA</code>)
+<code>declared_80D</code>, <code>declared_24B</code> and <code>declared_80TTA</code> (old regime only).</p>
+<p>Employer NPS contribution, 80CCD(2), goes in <code>declared_80CCD2</code> and applies
+in both regimes. It also needs <code>basic_da</code> (basic salary plus dearness
+allowance) and takes <code>employer_type</code>, <code>"other"</code> (default) or
+<code>"government"</code>; <code>annual_income</code> must include the contribution. Exempt HRA,
+for example from <code><a href="hra_exemption.html">hra_exemption()</a></code>, goes in <code>exempt_HRA</code> and lowers old
+regime tax only.</p>
+<p><code>age</code> is the age reached in the financial year, under 60 if not given. From
+60 the old regime has higher nil slabs, and interest on deposits goes in
+<code>declared_80TTB</code> in place of <code>declared_80TTA</code>. New regime slabs do not
+depend on age.</p>
+<p>An income must be numeric, zero or more and finite; a missing (<code>NA</code>)
 income gives a missing tax. Without the optional columns the year is 2026
 and the regime is <code>"new"</code>; a value with no tax rules, including <code>NA</code>, is an
 error.
@@ -82,6 +92,10 @@ given as the year it starts in: 2026 means FY 2026-27. Available: 2023 to
 <dd><p><code>"new"</code> or <code>"old"</code>. Used for numeric input; a data frame
 carries its own column.</p></dd>
 
+
+<dt id="arg-age">age<a class="anchor" aria-label="anchor" href="#arg-age"></a></dt>
+<dd><p>age reached in the financial year; <code>NULL</code> means under 60</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -95,7 +109,8 @@ carries its own column.</p></dd>
 The two <code>_under_investments</code> columns are <code>NA</code> where no deduction applies,
 as in the new regime. <code>limit_under_87A</code> is the same amount as
 <code>rebate_under_87A</code>, or <code>NA</code> where there is no rebate; it is not the legal
-maximum.</p>
+maximum. If <code>exempt_HRA</code> was supplied, it is returned too (<code>NA</code> in the new
+regime). <code>age</code> is returned if it was supplied.</p>
     </div>
 
     <div class="section level2">

@@ -5,9 +5,9 @@ sign](reference/figures/logo.png)
 
 ### 🇮🇳 Simple, transparent financial calculators for India — built in R
 
-Money maths made easy. Work out **income tax** and **GST** today, with a
-**loan** calculator coming later. One line of R works for one person or
-for hundreds.
+Money maths made easy. Work out **income tax**, **HRA**, **GST**,
+**loans** and **investments**. One line of R works for one person or for
+hundreds.
 
 [![Documentation
 site](https://img.shields.io/badge/docs-pkgdown-blue?logo=readthedocs&logoColor=white)](https://poduval.github.io/EasyCalculator/)
@@ -41,6 +41,9 @@ welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)
   - [📊 New or old regime?](#id_-new-or-old-regime)
   - [📈 Tax slabs](#id_-tax-slabs)
   - [🔖 Deduction limits](#id_-deduction-limits)
+- [⚖️ Compare regimes and HRA](#id_%EF%B8%8F-compare-regimes-and-hra)
+- [🏦 Loans, property, filing and
+  savings](#id_-loans-property-filing-and-savings)
 - [🧾 GST calculator](#id_-gst-calculator)
   - [📥 What you give](#id_-what-you-give-1)
   - [📤 What you get back](#id_-what-you-get-back-1)
@@ -72,7 +75,16 @@ welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)
 |----|----|:--:|
 | 🧮 Income tax (old vs new regime) | [`tax_payable()`](https://poduval.github.io/EasyCalculator/reference/tax_payable.md) | ✅ Available |
 | 🧾 GST | [`gst_calculator()`](https://poduval.github.io/EasyCalculator/reference/gst_calculator.md) | ✅ Available |
-| 🏦 Loan scheduler | `loan_schedular()` | 🗓️ Planned |
+| ⚖️ Old vs new regime comparison | [`compare_regimes()`](https://poduval.github.io/EasyCalculator/reference/compare_regimes.md) | ✅ Available |
+| 🏠 HRA exemption | [`hra_exemption()`](https://poduval.github.io/EasyCalculator/reference/hra_exemption.md) | ✅ Available |
+| 🏦 Loan scheduler | [`loan_schedular()`](https://poduval.github.io/EasyCalculator/reference/loan_schedular.md) | ✅ Available |
+| 🏘️ House property income | [`house_property_income()`](https://poduval.github.io/EasyCalculator/reference/house_property_income.md) | ✅ Available |
+| ⏰ Late filing cost | [`late_filing_cost()`](https://poduval.github.io/EasyCalculator/reference/late_filing_cost.md) | ✅ Available |
+| 🏅 Gratuity | [`gratuity_payable()`](https://poduval.github.io/EasyCalculator/reference/gratuity_payable.md) | ✅ Available |
+| ➗ Interest | [`interest_value()`](https://poduval.github.io/EasyCalculator/reference/interest_value.md) | ✅ Available |
+| 💰 One-time investment | [`lumpsum_value()`](https://poduval.github.io/EasyCalculator/reference/lumpsum_value.md) | ✅ Available |
+| 📈 Monthly investment | [`sip_value()`](https://poduval.github.io/EasyCalculator/reference/sip_value.md) | ✅ Available |
+| 📊 Growth rate | [`cagr()`](https://poduval.github.io/EasyCalculator/reference/cagr.md) | ✅ Available |
 
 Each calculator is explained on the [reference
 page](https://poduval.github.io/EasyCalculator/reference/index.html) of
@@ -179,6 +191,9 @@ works out Indian income tax under the **Old** and **New** regimes. A
 | `financial_year` | ➖ | Year the financial year starts: `2023` to `2026` (default) |
 | `tax_regime` | ➖ | `"new"` (default) or `"old"` |
 | `declared_NPS` `declared_80C` `declared_80D` `declared_24B` `declared_80TTA` | ➖ | Your investments and expenses that save tax (old regime only) |
+| `declared_80CCD2` `basic_da` `employer_type` | ➖ | Employer NPS contribution (both regimes) |
+| `exempt_HRA` | ➖ | Exempt HRA (old regime only) |
+| `age` `declared_80TTB` | ➖ | Age in the year (under 60 if not given); deposit interest from 60 |
 
 ### 📤 What you get back
 
@@ -276,7 +291,8 @@ Each rate applies only to the income inside its band. `2026` means FY
 | Standard deduction | 50,000 | 75,000 | 75,000 |
 | 87A rebate (taxable income limit) | 25,000 (7 lakh) | 25,000 (7 lakh) | 60,000 (12 lakh) |
 
-**Old regime** (below 60 years, unchanged from `2023` to `2026`)
+**Old regime** (below 60 years, unchanged from `2023` to `2026`; seniors
+have higher nil slabs)
 
 | Income (₹)           | Rate |
 |----------------------|-----:|
@@ -299,6 +315,59 @@ These apply to the **old regime** only.
 |  ⚕️ **80D**  | Medical insurance        |  1,00,000 |
 |  🏠 **24B**  | Home-loan interest       |  2,00,000 |
 | 💳 **80TTA** | Savings-account interest |    10,000 |
+
+------------------------------------------------------------------------
+
+## ⚖️ Compare regimes and HRA
+
+``` r
+
+# which regime is cheaper, and the deductions at which the old one catches up
+compare_regimes(1500000)
+
+# HRA exemption (old regime), amounts for the whole year
+rent <- hra_exemption(600000, hra_received = 300000, rent_paid = 360000, city = "Pune")
+
+# use it in the comparison, with employer NPS
+compare_regimes(data.frame(
+  id              = 1,
+  annual_income   = 1500000,
+  declared_80C    = 150000,
+  declared_80CCD2 = 80000,
+  basic_da        = 600000,
+  exempt_HRA      = rent$exempt_HRA
+))
+```
+
+`basic_da` is basic salary plus dearness allowance.
+`employer_type = "government"` raises the old regime employer NPS cap.
+See the [HRA
+note](https://github.com/Poduval/EasyCalculator/blob/main/dev/docs/hra.md).
+
+------------------------------------------------------------------------
+
+## 🏦 Loans, property, filing and savings
+
+``` r
+
+loan <- loan_schedular(1000000, annual_rate = 9, months = 60, start_date = "2026-05-05")
+schedule(loan, by = "year")  # interest for each financial year
+
+house_property_income(360000, municipal_tax = 20000, loan_interest = 500000, tax_regime = "old")
+late_filing_cost(1200000, tax_unpaid = 20000, filing_date = "2026-09-15", financial_year = 2025)
+gratuity_payable(50000, years = 7)
+
+interest_value(100000, rate = 10, years = 3, type = "compound")
+lumpsum_value(100000, rate = 12, years = 5)
+sip_value(10000, rate = 12, years = 10)
+cagr(100000, end_value = 200000, years = 5)
+
+# senior citizens: give the age
+tax_payable(1000000, tax_regime = "old", age = 65)
+```
+
+The rules and what is left out are in the [concept
+notes](https://github.com/Poduval/EasyCalculator/blob/main/dev/docs/README.md).
 
 ------------------------------------------------------------------------
 
@@ -413,7 +482,7 @@ timeline
     section Done
         v0.0.1 : 🧮 Income tax calculator : 🧾 GST calculator : 📊 Summary and charts
     section Planned
-        Calculators : 🏦 Loan scheduler
+        Calculators : 🧮 Advance tax : 📉 Capital gains
         Insights : 📘 Guides and cheat sheet
         Apps : 💻 Shiny web app : 🔗 Links to official rules
 ```
@@ -426,7 +495,12 @@ timeline
 🧾 GST calculator,
 [`gst_calculator()`](https://poduval.github.io/EasyCalculator/reference/gst_calculator.md)
 
-🏦 Loan scheduler, `loan_schedular()`
+⚖️ Regime comparison and 🏠 HRA exemption
+
+🏦 Loan, house property, late filing, gratuity, interest and investment
+calculators
+
+🧮 Advance tax and 📉 capital gains
 
 📊 [`summary()`](https://rdrr.io/r/base/summary.html) and
 [`plot()`](https://rdrr.io/r/graphics/plot.default.html) methods
@@ -435,8 +509,8 @@ timeline
 
 💻 Shiny web app inside the package
 
-More calculators are being considered, such as SIP, HRA, gratuity and
-retirement. See the [full calculator to-do
+More calculators are being considered, such as advance tax, capital
+gains and retirement. See the [full calculator to-do
 list](https://github.com/Poduval/EasyCalculator/blob/main/dev/todos/calculators.md).
 
 ------------------------------------------------------------------------
@@ -445,8 +519,8 @@ list](https://github.com/Poduval/EasyCalculator/blob/main/dev/todos/calculators.
 
 - 📅 Rules cover **FY 2023-24 to FY 2026-27**. An unsupported year or
   regime is an error.
-- 🧓 **Not covered yet:** senior citizen slabs and income taxed at
-  special rates (such as capital gains).
+- 🧓 **Not covered yet:** income taxed at special rates (such as capital
+  gains).
 - 🧾 **GST not covered yet:** HSN or SAC rate lookup, compensation cess,
   input tax credit, composition scheme and returns.
 - 🧑‍⚖️ Results are estimates for learning. They are **not** professional

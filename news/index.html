@@ -39,7 +39,14 @@
 <h3 id="sparkles-new-features-0-0-1">✨ New features<a class="anchor" aria-label="anchor" href="#sparkles-new-features-0-0-1"></a></h3>
 <ul><li>🎨 New hex sticker and website icons: a calculator with a rupee sign.</li>
 <li>🧾 New <code><a href="../reference/gst_calculator.html">gst_calculator()</a></code>: adds GST to a price or extracts it from an inclusive price, split into CGST and SGST or charged as IGST, with optional rupee rounding.</li>
-<li>📊 Results of both calculators now have <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> (totals) and <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> methods, as well as <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code>.</li>
+<li>⚖️ New <code><a href="../reference/compare_regimes.html">compare_regimes()</a></code>: tax under both regimes, the cheaper one, and the break-even deduction.</li>
+<li>🏠 New <code><a href="../reference/hra_exemption.html">hra_exemption()</a></code>: the tax free part of House Rent Allowance.</li>
+<li>👔 <code><a href="../reference/tax_payable.html">tax_payable()</a></code> now takes employer NPS (<code>declared_80CCD2</code>, with <code>basic_da</code> and <code>employer_type</code>) and exempt HRA (<code>exempt_HRA</code>).</li>
+<li>🏦 New <code><a href="../reference/loan_schedular.html">loan_schedular()</a></code> with <code><a href="../reference/schedule.html">schedule()</a></code>: EMI, prepayments and yearly interest.</li>
+<li>🏘️ New <code><a href="../reference/house_property_income.html">house_property_income()</a></code>, ⏰ <code><a href="../reference/late_filing_cost.html">late_filing_cost()</a></code> and 🏅 <code><a href="../reference/gratuity_payable.html">gratuity_payable()</a></code>.</li>
+<li>📈 New <code><a href="../reference/interest_value.html">interest_value()</a></code>, <code><a href="../reference/lumpsum_value.html">lumpsum_value()</a></code>, <code><a href="../reference/sip_value.html">sip_value()</a></code> and <code><a href="../reference/cagr.html">cagr()</a></code>.</li>
+<li>🧓 <code><a href="../reference/tax_payable.html">tax_payable()</a></code> and <code><a href="../reference/compare_regimes.html">compare_regimes()</a></code> take <code>age</code>, with senior citizen slabs and <code>declared_80TTB</code>.</li>
+<li>📊 Results of all calculators now have <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> (totals) and <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> methods, as well as <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code>.</li>
 <li>🏔️ Surcharge on income above ₹50 lakh, with marginal relief (<code>tax_surcharges</code>). The output has a new <code>surcharge</code> column.</li>
 <li>📅 Tax rules added for FY 2024-25, 2025-26 and 2026-27. <code>financial_year</code> is the year the financial year starts in.</li>
 <li>🤏 Marginal relief added in the new regime: just above the 87A income limit, tax cannot be more than the extra income. The limit is stored in <code>tax_limits</code>.</li>
@@ -51,7 +58,7 @@
 <li>The default <code>financial_year</code> is now <code>2026</code>.</li>
 <li>In table input, a <code>financial_year</code> or <code>tax_regime</code> with no tax rules (including <code>NA</code> or <code>"Old"</code>) is now an error. It used to be replaced with <code>2026</code> or <code>"new"</code>.</li>
 <li>The first argument of <code><a href="../reference/tax_payable.html">tax_payable()</a></code> for numbers is now <code>x</code>, not <code>annual_income</code>. Arguments it does not use now give a warning.</li>
-<li>Only <code><a href="../reference/tax_payable.html">tax_payable()</a></code> and <code><a href="../reference/gst_calculator.html">gst_calculator()</a></code> are public now. The rule tables are internal and renamed: <code>data.taxslabs</code> is now <code>tax_slabs</code>; <code>data.taxrebate</code>, <code>data.taxrebate_under87A</code> and <code>data.rebate_on_investments</code> are combined in <code>tax_limits</code>; <code>data.surcharge</code> is now <code>tax_surcharges</code>; <code>data.gstrates</code> is now <code>gst_rates</code>. Their columns changed too. Use <code>EasyCalculator:::tax_slabs</code> if you need one.</li>
+<li>Only the calculator functions are public now. The rule tables are internal and renamed: <code>data.taxslabs</code> is now <code>tax_slabs</code>; <code>data.taxrebate</code>, <code>data.taxrebate_under87A</code> and <code>data.rebate_on_investments</code> are combined in <code>tax_limits</code>; <code>data.surcharge</code> is now <code>tax_surcharges</code>; <code>data.gstrates</code> is now <code>gst_rates</code>. Their columns changed too. Use <code>EasyCalculator:::tax_slabs</code> if you need one.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="bug-fixes-0-0-1">🐛 Fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-0-0-1"></a></h3>
@@ -87,8 +94,7 @@
 </ul></div>
 <div class="section level3">
 <h3 id="pushpin-backlog-0-0-1">📌 Backlog<a class="anchor" aria-label="anchor" href="#pushpin-backlog-0-0-1"></a></h3>
-<ul><li>🏦 Loan scheduler: <code>loan_schedular()</code>
-</li>
+<ul><li>🧮 Advance tax and capital gains</li>
 <li>📄 A cheat sheet</li>
 <li>📘 A vignette (guide) with examples</li>
 <li>💡 A vignette that explains the ideas used in the package</li>

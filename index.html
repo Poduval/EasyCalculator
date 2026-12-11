@@ -15,8 +15,8 @@
 <script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Financial calculators">
-<meta name="description" content="A collection of easy to use financial calculators for India. Currently includes an income tax calculator (old and new regimes) and a Goods and Services Tax (GST) calculator, each working for one value or a whole data frame; more calculators such as loan schedules are planned.">
-<meta property="og:description" content="A collection of easy to use financial calculators for India. Currently includes an income tax calculator (old and new regimes) and a Goods and Services Tax (GST) calculator, each working for one value or a whole data frame; more calculators such as loan schedules are planned.">
+<meta name="description" content="A collection of easy to use financial calculators for India. Currently includes an income tax calculator (old and new regimes), a comparison of the two regimes, House Rent Allowance, house property, gratuity and late filing calculators, a Goods and Services Tax (GST) calculator, a loan scheduler and interest and investment calculators, each working for one value or a whole data frame.">
+<meta property="og:description" content="A collection of easy to use financial calculators for India. Currently includes an income tax calculator (old and new regimes), a comparison of the two regimes, House Rent Allowance, house property, gratuity and late filing calculators, a Goods and Services Tax (GST) calculator, a loan scheduler and interest and investment calculators, each working for one value or a whole data frame.">
 <meta property="og:image" content="https://poduval.github.io/EasyCalculator/logo.png">
 </head>
 <body>
@@ -61,7 +61,7 @@
 <div class="section level3">
 <h3 id="india-simple-transparent-financial-calculators-for-india--built-in-r">🇮🇳 Simple, transparent financial calculators for India — built in R<a class="anchor" aria-label="anchor" href="#india-simple-transparent-financial-calculators-for-india--built-in-r"></a>
 </h3>
-<p>Money maths made easy. Work out <strong>income tax</strong> and <strong>GST</strong> today, with a <strong>loan</strong> calculator coming later. One line of R works for one person or for hundreds.</p>
+<p>Money maths made easy. Work out <strong>income tax</strong>, <strong>HRA</strong>, <strong>GST</strong>, <strong>loans</strong> and <strong>investments</strong>. One line of R works for one person or for hundreds.</p>
 <p>
 <a href="https://poduval.github.io/EasyCalculator/"><img src="https://img.shields.io/badge/docs-pkgdown-blue?logo=readthedocs&amp;logoColor=white" alt="Documentation site"></a> <a href="https://github.com/Poduval/EasyCalculator/actions/workflows/check-standard.yaml" class="external-link"><img src="https://github.com/Poduval/EasyCalculator/actions/workflows/check-standard.yaml/badge.svg" alt="R-CMD-check"></a> <img src="https://img.shields.io/badge/version-0.0.1-blue?logo=semanticweb&amp;logoColor=white" alt="Version 0.0.1"><img src="https://img.shields.io/badge/R-%E2%89%A5%204.1.0-276DC3?logo=r&amp;logoColor=white" alt="R &gt;= 4.1.0"><img src="https://img.shields.io/badge/license-GPL%20%28%E2%89%A5%202%29-green?logo=gnu&amp;logoColor=white" alt="License GPL (&gt;= 2)"><img src="https://img.shields.io/badge/status-early%20development-orange" alt="Status: early development"><img src="https://img.shields.io/badge/PRs-welcome-brightgreen" alt="PRs welcome"></p>
 </div>
@@ -90,6 +90,8 @@
 <li><a href="#id_-deduction-limits">🔖 Deduction limits</a></li>
 </ul>
 </li>
+<li><a href="#id_%EF%B8%8F-compare-regimes-and-hra">⚖️ Compare regimes and HRA</a></li>
+<li><a href="#id_-loans-property-filing-and-savings">🏦 Loans, property, filing and savings</a></li>
 <li>
 <a href="#id_-gst-calculator">🧾 GST calculator</a>
 <ul>
@@ -173,9 +175,54 @@
 <td align="center">✅ Available</td>
 </tr>
 <tr>
+<td>⚖️ Old vs new regime comparison</td>
+<td><code><a href="reference/compare_regimes.html">compare_regimes()</a></code></td>
+<td align="center">✅ Available</td>
+</tr>
+<tr>
+<td>🏠 HRA exemption</td>
+<td><code><a href="reference/hra_exemption.html">hra_exemption()</a></code></td>
+<td align="center">✅ Available</td>
+</tr>
+<tr>
 <td>🏦 Loan scheduler</td>
-<td><code>loan_schedular()</code></td>
-<td align="center">🗓️ Planned</td>
+<td><code><a href="reference/loan_schedular.html">loan_schedular()</a></code></td>
+<td align="center">✅ Available</td>
+</tr>
+<tr>
+<td>🏘️ House property income</td>
+<td><code><a href="reference/house_property_income.html">house_property_income()</a></code></td>
+<td align="center">✅ Available</td>
+</tr>
+<tr>
+<td>⏰ Late filing cost</td>
+<td><code><a href="reference/late_filing_cost.html">late_filing_cost()</a></code></td>
+<td align="center">✅ Available</td>
+</tr>
+<tr>
+<td>🏅 Gratuity</td>
+<td><code><a href="reference/gratuity_payable.html">gratuity_payable()</a></code></td>
+<td align="center">✅ Available</td>
+</tr>
+<tr>
+<td>➗ Interest</td>
+<td><code><a href="reference/interest_value.html">interest_value()</a></code></td>
+<td align="center">✅ Available</td>
+</tr>
+<tr>
+<td>💰 One-time investment</td>
+<td><code><a href="reference/lumpsum_value.html">lumpsum_value()</a></code></td>
+<td align="center">✅ Available</td>
+</tr>
+<tr>
+<td>📈 Monthly investment</td>
+<td><code><a href="reference/sip_value.html">sip_value()</a></code></td>
+<td align="center">✅ Available</td>
+</tr>
+<tr>
+<td>📊 Growth rate</td>
+<td><code><a href="reference/cagr.html">cagr()</a></code></td>
+<td align="center">✅ Available</td>
 </tr>
 </tbody>
 </table>
@@ -298,6 +345,25 @@
 </td>
 <td align="center">➖</td>
 <td>Your investments and expenses that save tax (old regime only)</td>
+</tr>
+<tr>
+<td>
+<code>declared_80CCD2</code> <code>basic_da</code> <code>employer_type</code>
+</td>
+<td align="center">➖</td>
+<td>Employer NPS contribution (both regimes)</td>
+</tr>
+<tr>
+<td><code>exempt_HRA</code></td>
+<td align="center">➖</td>
+<td>Exempt HRA (old regime only)</td>
+</tr>
+<tr>
+<td>
+<code>age</code> <code>declared_80TTB</code>
+</td>
+<td align="center">➖</td>
+<td>Age in the year (under 60 if not given); deposit interest from 60</td>
 </tr>
 </tbody>
 </table>
@@ -541,7 +607,7 @@
 </tr>
 </tbody>
 </table>
-<p><strong>Old regime</strong> (below 60 years, unchanged from <code>2023</code> to <code>2026</code>)</p>
+<p><strong>Old regime</strong> (below 60 years, unchanged from <code>2023</code> to <code>2026</code>; seniors have higher nil slabs)</p>
 <table class="table">
 <thead><tr>
 <th>Income (₹)</th>
@@ -615,10 +681,53 @@
 </div>
 </div>
 <div class="section level2">
+<h2 id="balance_scale-compare-regimes-and-hra">⚖️ Compare regimes and HRA<a class="anchor" aria-label="anchor" href="#balance_scale-compare-regimes-and-hra"></a>
+</h2>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># which regime is cheaper, and the deductions at which the old one catches up</span></span>
+<span><span class="fu"><a href="reference/compare_regimes.html">compare_regimes</a></span><span class="op">(</span><span class="fl">1500000</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># HRA exemption (old regime), amounts for the whole year</span></span>
+<span><span class="va">rent</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/hra_exemption.html">hra_exemption</a></span><span class="op">(</span><span class="fl">600000</span>, hra_received <span class="op">=</span> <span class="fl">300000</span>, rent_paid <span class="op">=</span> <span class="fl">360000</span>, city <span class="op">=</span> <span class="st">"Pune"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># use it in the comparison, with employer NPS</span></span>
+<span><span class="fu"><a href="reference/compare_regimes.html">compare_regimes</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  id              <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>  annual_income   <span class="op">=</span> <span class="fl">1500000</span>,</span>
+<span>  declared_80C    <span class="op">=</span> <span class="fl">150000</span>,</span>
+<span>  declared_80CCD2 <span class="op">=</span> <span class="fl">80000</span>,</span>
+<span>  basic_da        <span class="op">=</span> <span class="fl">600000</span>,</span>
+<span>  exempt_HRA      <span class="op">=</span> <span class="va">rent</span><span class="op">$</span><span class="va">exempt_HRA</span></span>
+<span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p><code>basic_da</code> is basic salary plus dearness allowance. <code>employer_type = "government"</code> raises the old regime employer NPS cap. See the <a href="https://github.com/Poduval/EasyCalculator/blob/main/dev/docs/hra.md" class="external-link">HRA note</a>.</p>
+<hr>
+</div>
+<div class="section level2">
+<h2 id="bank-loans-property-filing-and-savings">🏦 Loans, property, filing and savings<a class="anchor" aria-label="anchor" href="#bank-loans-property-filing-and-savings"></a>
+</h2>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">loan</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/loan_schedular.html">loan_schedular</a></span><span class="op">(</span><span class="fl">1000000</span>, annual_rate <span class="op">=</span> <span class="fl">9</span>, months <span class="op">=</span> <span class="fl">60</span>, start_date <span class="op">=</span> <span class="st">"2026-05-05"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="reference/schedule.html">schedule</a></span><span class="op">(</span><span class="va">loan</span>, by <span class="op">=</span> <span class="st">"year"</span><span class="op">)</span>  <span class="co"># interest for each financial year</span></span>
+<span></span>
+<span><span class="fu"><a href="reference/house_property_income.html">house_property_income</a></span><span class="op">(</span><span class="fl">360000</span>, municipal_tax <span class="op">=</span> <span class="fl">20000</span>, loan_interest <span class="op">=</span> <span class="fl">500000</span>, tax_regime <span class="op">=</span> <span class="st">"old"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="reference/late_filing_cost.html">late_filing_cost</a></span><span class="op">(</span><span class="fl">1200000</span>, tax_unpaid <span class="op">=</span> <span class="fl">20000</span>, filing_date <span class="op">=</span> <span class="st">"2026-09-15"</span>, financial_year <span class="op">=</span> <span class="fl">2025</span><span class="op">)</span></span>
+<span><span class="fu"><a href="reference/gratuity_payable.html">gratuity_payable</a></span><span class="op">(</span><span class="fl">50000</span>, years <span class="op">=</span> <span class="fl">7</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="reference/interest_value.html">interest_value</a></span><span class="op">(</span><span class="fl">100000</span>, rate <span class="op">=</span> <span class="fl">10</span>, years <span class="op">=</span> <span class="fl">3</span>, type <span class="op">=</span> <span class="st">"compound"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="reference/lumpsum_value.html">lumpsum_value</a></span><span class="op">(</span><span class="fl">100000</span>, rate <span class="op">=</span> <span class="fl">12</span>, years <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span>
+<span><span class="fu"><a href="reference/sip_value.html">sip_value</a></span><span class="op">(</span><span class="fl">10000</span>, rate <span class="op">=</span> <span class="fl">12</span>, years <span class="op">=</span> <span class="fl">10</span><span class="op">)</span></span>
+<span><span class="fu"><a href="reference/cagr.html">cagr</a></span><span class="op">(</span><span class="fl">100000</span>, end_value <span class="op">=</span> <span class="fl">200000</span>, years <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># senior citizens: give the age</span></span>
+<span><span class="fu"><a href="reference/tax_payable.html">tax_payable</a></span><span class="op">(</span><span class="fl">1000000</span>, tax_regime <span class="op">=</span> <span class="st">"old"</span>, age <span class="op">=</span> <span class="fl">65</span><span class="op">)</span></span></code></pre></div>
+<p>The rules and what is left out are in the <a href="https://github.com/Poduval/EasyCalculator/blob/main/dev/docs/README.md" class="external-link">concept notes</a>.</p>
+<hr>
+</div>
+<div class="section level2">
 <h2 id="receipt-gst-calculator">🧾 GST calculator<a class="anchor" aria-label="anchor" href="#receipt-gst-calculator"></a>
 </h2>
 <p><code><a href="reference/gst_calculator.html">gst_calculator()</a></code> adds GST to a price, or takes it out of a price that already includes it. You give the rate, because the legal rate depends on the HSN or SAC code of the item.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Add 18% within a state: CGST 900 + SGST 900, total 11800</span></span>
 <span><span class="fu"><a href="reference/gst_calculator.html">gst_calculator</a></span><span class="op">(</span><span class="fl">10000</span>, rate <span class="op">=</span> <span class="fl">18</span><span class="op">)</span></span>
 <span></span>
@@ -845,19 +954,21 @@
     section Done
         v0.0.1 : 🧮 Income tax calculator : 🧾 GST calculator : 📊 Summary and charts
     section Planned
-        Calculators : 🏦 Loan scheduler
+        Calculators : 🧮 Advance tax : 📉 Capital gains
         Insights : 📘 Guides and cheat sheet
         Apps : 💻 Shiny web app : 🔗 Links to official rules</code></pre>
 <ul class="task-list">
 <li><label><input type="checkbox" checked>🧮 Income tax calculator, <code><a href="reference/tax_payable.html">tax_payable()</a></code></label></li>
 <li><label><input type="checkbox" checked>📅 Rules for FY 2023-24 to FY 2026-27</label></li>
 <li><label><input type="checkbox" checked>🧾 GST calculator, <code><a href="reference/gst_calculator.html">gst_calculator()</a></code></label></li>
-<li><label><input type="checkbox">🏦 Loan scheduler, <code>loan_schedular()</code></label></li>
+<li><label><input type="checkbox" checked>⚖️ Regime comparison and 🏠 HRA exemption</label></li>
+<li><label><input type="checkbox" checked>🏦 Loan, house property, late filing, gratuity, interest and investment calculators</label></li>
+<li><label><input type="checkbox">🧮 Advance tax and 📉 capital gains</label></li>
 <li><label><input type="checkbox" checked>📊 <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> and <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> methods</label></li>
 <li><label><input type="checkbox">📘 Vignettes (guides with examples) and a cheat sheet</label></li>
 <li><label><input type="checkbox">💻 Shiny web app inside the package</label></li>
 </ul>
-<p>More calculators are being considered, such as SIP, HRA, gratuity and retirement. See the <a href="https://github.com/Poduval/EasyCalculator/blob/main/dev/todos/calculators.md" class="external-link">full calculator to-do list</a>.</p>
+<p>More calculators are being considered, such as advance tax, capital gains and retirement. See the <a href="https://github.com/Poduval/EasyCalculator/blob/main/dev/todos/calculators.md" class="external-link">full calculator to-do list</a>.</p>
 <hr>
 </div>
 <div class="section level2">
@@ -865,7 +976,7 @@
 </h2>
 <ul>
 <li>📅 Rules cover <strong>FY 2023-24 to FY 2026-27</strong>. An unsupported year or regime is an error.</li>
-<li>🧓 <strong>Not covered yet:</strong> senior citizen slabs and income taxed at special rates (such as capital gains).</li>
+<li>🧓 <strong>Not covered yet:</strong> income taxed at special rates (such as capital gains).</li>
 <li>🧾 <strong>GST not covered yet:</strong> HSN or SAC rate lookup, compensation cess, input tax credit, composition scheme and returns.</li>
 <li>🧑‍⚖️ Results are estimates for learning. They are <strong>not</strong> professional tax advice. Please check the Income Tax Department and GST (CBIC) rules or ask a tax expert.</li>
 </ul>

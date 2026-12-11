@@ -5,7 +5,7 @@ the rules in force on 1 April of the year
 ## Usage
 
 ``` r
-tax_rules(regime, financial_year)
+tax_rules(regime, financial_year, age_from = 0)
 ```
 
 ## Arguments
@@ -17,6 +17,10 @@ tax_rules(regime, financial_year)
 - financial_year:
 
   year the financial year starts in
+
+- age_from:
+
+  0, or 60 or 80 for the senior citizen slabs of the old regime
 
 ## Value
 
