@@ -20,8 +20,7 @@ globalVariables(c(
   # rule tables in sysdata.rda
   "tax_slabs",
   "tax_surcharges",
-  "tax_limits",
-  "gst_rates"
+  "tax_limits"
 ))
 
 # ==== FUNCTIONS ====
@@ -248,7 +247,7 @@ tax_payable.data.frame <- function(x, ...) {
     plyr::join(limits, by = key_vars, type = "left") |>
     plyr::mutate(
       limit_under_basic_exmption = standard_deduction,
-      taxable_amount = pmax(0, annual_income - limit_under_basic_exmption)
+      taxable_amount = less_deduction(annual_income, limit_under_basic_exmption)
     )
 
   ## tax rebates based on investment declaration ====
@@ -256,14 +255,18 @@ tax_payable.data.frame <- function(x, ...) {
   if (length(investment_declarations) > 0) {
     limit_columns <- sub("^declared_", "deduction_", investment_declarations)
     limit <- as.matrix(xx[limit_columns])
-    has_limits <- rowSums(!is.na(limit)) > 0
 
-    # NA, not 0, where the regime has no limits: nothing there to claim
-    allowed <- pmin(as.matrix(xx[investment_declarations]), limit)
-    claimed <- ifelse(has_limits, rowSums(allowed), 0)
-    xx$rebate_under_investments <- ifelse(has_limits, claimed, NA_real_)
-    xx$limit_under_investments <- ifelse(has_limits, rowSums(limit), NA_real_)
-    xx$taxable_amount <- pmax(0, xx$taxable_amount - claimed)
+    claim <- investment_deductions(
+      as.matrix(xx[investment_declarations]),
+      limit
+    )
+    xx$rebate_under_investments <- claim$claimed
+    xx$limit_under_investments <- claim$limit
+    # nothing to subtract where there is nothing to claim
+    xx$taxable_amount <- less_deduction(
+      xx$taxable_amount,
+      ifelse(is.na(claim$claimed), 0, claim$claimed)
+    )
   }
 
   ## tax based slab adjustments ====
@@ -275,16 +278,12 @@ tax_payable.data.frame <- function(x, ...) {
   # tax adjustment with 87A ====
   xx <- xx |>
     plyr::mutate(
-      # above the income limit, marginal relief (where available) stops the tax
-      # from exceeding the income earned over that limit
-      rebate_under_87A = ifelse(
-        taxable_amount <= rebate_87a_income_limit,
-        pmin(tax_value, rebate_87a_max),
-        ifelse(
-          rebate_87a_marginal_relief == 1,
-          pmax(0, tax_value - (taxable_amount - rebate_87a_income_limit)),
-          0
-        )
+      rebate_under_87A = rebate_87a(
+        taxable_amount,
+        tax_value,
+        rebate_87a_max,
+        rebate_87a_income_limit,
+        rebate_87a_marginal_relief
       ),
       limit_under_87A = ifelse(
         rebate_under_87A == 0,
@@ -307,7 +306,7 @@ tax_payable.data.frame <- function(x, ...) {
   # cess applies on tax plus surcharge (separate step: plyr::mutate
   # would otherwise evaluate the duplicated `tax_value` expression twice)
   xx <- xx |>
-    plyr::mutate(tax_value = (tax_value + surcharge) * (1 + tax_surcharge))
+    plyr::mutate(tax_value = add_cess(tax_value + surcharge, tax_surcharge))
 
   # output structure ====
   update_rows <- match(output$id, xx$id)
@@ -315,6 +314,73 @@ tax_payable.data.frame <- function(x, ...) {
   output[update_rows, update_cols] <- xx[, update_cols]
 
   structure(output, class = c("ITR", "data.frame"))
+}
+
+#' Income left after a deduction
+#' @param income amounts before the deduction
+#' @param deduction amounts to subtract; the result is `NA` where this is `NA`
+#' @return `income` less `deduction`, never below zero
+#' @keywords internal
+#'
+less_deduction <- function(income, deduction) {
+  pmax(0, income - deduction)
+}
+
+#' Investment deductions, each capped at its limit
+#' @param declared matrix of declared amounts, one column per deduction, with no
+#'   missing values
+#' @param limit matrix of limits of the same shape, `NA` where the regime has no
+#'   such deduction
+#' @return a list of `claimed` (the amount allowed) and `limit` (the total
+#'   limit), each with one value per row, `NA` where there are no limits
+#' @keywords internal
+#'
+investment_deductions <- function(declared, limit) {
+  has_limits <- rowSums(!is.na(limit)) > 0
+  list(
+    claimed = ifelse(has_limits, rowSums(pmin(declared, limit)), NA_real_),
+    limit = ifelse(has_limits, rowSums(limit), NA_real_)
+  )
+}
+
+#' Section 87A rebate
+#' @description the rebate up to the income limit. Above it, marginal relief
+#'   (where available) stops the tax from exceeding the income earned over that
+#'   limit.
+#' @param taxable_amount taxable incomes
+#' @param tax slab tax, one for each `taxable_amount`
+#' @param rebate_max largest rebate
+#' @param income_limit largest taxable income that gets the rebate
+#' @param marginal_relief 1 where marginal relief applies, otherwise 0
+#' @return the rebate in rupees, `NA` where `taxable_amount` is missing
+#' @keywords internal
+#'
+rebate_87a <- function(
+  taxable_amount,
+  tax,
+  rebate_max,
+  income_limit,
+  marginal_relief
+) {
+  ifelse(
+    taxable_amount <= income_limit,
+    pmin(tax, rebate_max),
+    ifelse(
+      marginal_relief == 1,
+      pmax(0, tax - (taxable_amount - income_limit)),
+      0
+    )
+  )
+}
+
+#' Add the health and education cess
+#' @param tax tax including surcharge
+#' @param rate cess rate, as a fraction
+#' @return the tax including cess
+#' @keywords internal
+#'
+add_cess <- function(tax, rate) {
+  tax * (1 + rate)
 }
 
 #' @title make_slab_adjustments
@@ -423,6 +489,54 @@ stop_unsupported <- function(value, name, supported) {
     )
   }
   invisible()
+}
+
+#' Tax rules for one regime and financial year
+#' @description the rules in force on 1 April of the year
+#' @param regime `"new"` or `"old"`
+#' @param financial_year year the financial year starts in
+#' @return a list of `slabs` and `surcharges` (sorted by `income_min`) and
+#'   `limits`, a one row data frame with a column for every rule in
+#'   `tax_limits` (`NA` where the rule does not apply)
+#' @keywords internal
+#'
+tax_rules <- function(regime, financial_year) {
+  as_on <- as.Date(paste0(financial_year, "-04-01"))
+  in_force <- function(table) {
+    d <- rule_lookup(table, as_on)
+    d[d$regime == regime, ]
+  }
+  slabs <- in_force(tax_slabs)
+  surcharges <- in_force(tax_surcharges)
+  limits <- in_force(tax_limits)
+  rules <- unique(tax_limits$rule)
+
+  list(
+    slabs = slabs[order(slabs$income_min), ],
+    surcharges = surcharges[order(surcharges$income_min), ],
+    limits = as.data.frame(
+      as.list(stats::setNames(limits$value[match(rules, limits$rule)], rules)),
+      check.names = FALSE
+    )
+  )
+}
+
+#' Financial years with tax rules
+#' @return the years, each given as the year it starts in
+#' @keywords internal
+#'
+supported_years <- function() {
+  year <- function(date) as.integer(format(date, "%Y"))
+  years <- seq(
+    min(year(tax_slabs$effective_from)),
+    max(year(tax_slabs$effective_to))
+  )
+  covered <- vapply(
+    years,
+    function(y) nrow(rule_lookup(tax_slabs, as.Date(paste0(y, "-04-01")))) > 0,
+    logical(1)
+  )
+  years[covered]
 }
 
 # ==== METHODS ====

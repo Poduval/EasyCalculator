@@ -124,23 +124,9 @@ gst_calculator.data.frame <- function(x, round_tax = FALSE, ...) {
   warn_rate_not_in_force(x$rate, invoice_date)
 
   # calculation ====
-  taxable_value <- ifelse(inclusive, x$amount / (1 + x$rate / 100), x$amount)
-  # subtract for inclusive prices so that value + tax returns the price
-  gst <- ifelse(
-    inclusive,
-    x$amount - taxable_value,
-    taxable_value * x$rate / 100
-  )
-  is_intra <- supply_type == "intra"
-  cgst <- ifelse(is_intra, gst / 2, 0)
-  igst <- ifelse(is_intra, 0, gst)
-
-  if (round_tax) {
-    cgst <- round_half_up(cgst)
-    igst <- round_half_up(igst)
-  }
-  sgst <- cgst
-  gst_value <- cgst + sgst + igst
+  price <- gst_price(x$amount, x$rate, inclusive)
+  tax <- gst_split(price$gst, supply_type, round_tax)
+  gst_value <- tax$cgst + tax$sgst + tax$igst
 
   output <- data.frame(
     id = x$id,
@@ -149,12 +135,12 @@ gst_calculator.data.frame <- function(x, round_tax = FALSE, ...) {
     inclusive = inclusive,
     supply_type = supply_type,
     invoice_date = invoice_date,
-    taxable_value = taxable_value,
-    cgst = cgst,
-    sgst = sgst,
-    igst = igst,
+    taxable_value = price$taxable_value,
+    cgst = tax$cgst,
+    sgst = tax$sgst,
+    igst = tax$igst,
     gst_value = gst_value,
-    total = taxable_value + gst_value
+    total = price$taxable_value + gst_value
   )
 
   structure(output, class = c("GST", "data.frame"))
@@ -214,6 +200,40 @@ warn_rate_not_in_force <- function(rate, invoice_date) {
 #' @keywords internal
 #'
 round_half_up <- function(x) floor(x + 0.5 + 1e-8)
+
+#' Taxable value and GST of a price
+#' @param amount prices
+#' @param rate GST rates in percent
+#' @param inclusive does each `amount` already include GST?
+#' @return a list of `taxable_value` and `gst`
+#' @keywords internal
+#'
+gst_price <- function(amount, rate, inclusive) {
+  taxable_value <- ifelse(inclusive, amount / (1 + rate / 100), amount)
+  list(
+    taxable_value = taxable_value,
+    # subtract for inclusive prices so that value + tax returns the price
+    gst = ifelse(inclusive, amount - taxable_value, taxable_value * rate / 100)
+  )
+}
+
+#' Split GST into CGST, SGST and IGST
+#' @param gst tax amounts
+#' @param supply_type `"intra"` or `"inter"`, one for each `gst`
+#' @param round_tax round each tax to the nearest rupee, 50 paise rounding up?
+#' @return a list of `cgst`, `sgst` and `igst`
+#' @keywords internal
+#'
+gst_split <- function(gst, supply_type, round_tax = FALSE) {
+  is_intra <- supply_type == "intra"
+  cgst <- ifelse(is_intra, gst / 2, 0)
+  igst <- ifelse(is_intra, 0, gst)
+  if (round_tax) {
+    cgst <- round_half_up(cgst)
+    igst <- round_half_up(igst)
+  }
+  list(cgst = cgst, sgst = cgst, igst = igst)
+}
 
 # ==== METHODS ====
 
