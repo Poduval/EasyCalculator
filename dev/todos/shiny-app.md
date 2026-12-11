@@ -29,6 +29,8 @@ Whoever implements it must:
 
 - Read section 2 first and keep to it. Ask if something the stage needs is not decided.
 - Build only that stage, and tick its boxes when its "Done when" holds.
+- Work on the `main` branch only; no feature branches.
+- Do not change what the existing calculators return or reject. Stage 0 only adds to them, and their current tests must pass unedited.
 - Follow `CLAUDE.md`: plyr not dplyr, `|>`, `air format .`, roxygen, and the `sync-function-changes` skill.
 - Run `dev/scripts/check_all.sh` before reporting (until it exists, `devtools::test()` and `devtools::check(manual = FALSE)`).
 - Update this file if the build differs from the plan.
