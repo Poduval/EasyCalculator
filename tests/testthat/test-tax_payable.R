@@ -163,11 +163,14 @@ test_that("old regime is the same in every year", {
   expect_equal(tax, rep(247500 * 1.04, 4))
 })
 
-test_that("default year is 2026 and unknown years warn", {
+test_that("default year is 2026 and unknown years are errors", {
   expect_equal(tax_payable(1500000)$financial_year, 2026)
-  x <- data.frame(id = 1, annual_income = 1500000, financial_year = 1999)
-  expect_warning(res <- tax_payable(x), "No tax rules")
-  expect_equal(res$financial_year, 2026)
+  x <- data.frame(
+    id = 1:3,
+    annual_income = 1500000,
+    financial_year = c(2019, 2026, NA)
+  )
+  expect_error(tax_payable(x), "No tax rules for financial_year 2019, NA;")
 })
 
 test_that("surcharge: none up to 50 lakh, 10% above it", {
@@ -247,9 +250,9 @@ test_that("input row order and ids are kept", {
   expect_equal(res$annual_income, x$annual_income)
 })
 
-test_that("an unknown regime in table input falls back to new", {
-  x <- data.frame(id = 1, annual_income = 1500000, tax_regime = "Old")
-  expect_equal(tax_payable(x)$tax_regime, "new")
+test_that("an unknown regime in table input is an error", {
+  x <- data.frame(id = 1:2, annual_income = 1500000, tax_regime = c("Old", NA))
+  expect_error(tax_payable(x), "No tax rules for tax_regime Old, NA;")
 })
 
 test_that("output columns are stable", {

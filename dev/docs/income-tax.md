@@ -228,7 +228,7 @@ For later work:
 
 ### ⚙️ Behaviour to know
 
-- Rules cover FY 2023-24 to FY 2026-27. In table input an unknown year is treated as 2026, with a warning.
+- Rules cover FY 2023-24 to FY 2026-27. An unsupported year or regime is an error.
 - The output column `limit_under_basic_exmption` holds only the standard deduction. The basic exemption is applied through the 0% slab.
 - The 4% cess is written in the function, not held in a data table.
 

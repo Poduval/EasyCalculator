@@ -17,7 +17,8 @@
 These can change your results or break old code.
 
 * The data earlier labelled `2024` was really FY 2023-24, so it is now `2023`. `2024` now means FY 2024-25.
-* The default `financial_year` is now `2026`. In table input, an unknown year uses 2026 and gives a warning.
+* The default `financial_year` is now `2026`.
+* In table input, a `financial_year` or `tax_regime` with no tax rules (including `NA` or `"Old"`) is now an error. It used to be replaced with `2026` or `"new"`.
 * The first argument of `tax_payable()` for numbers is now `x`, not `annual_income`. Arguments it does not use now give a warning.
 * Only `tax_payable()` and `gst_calculator()` are public now. The data tables (`data.taxslabs`, `data.taxrebate`, `data.taxrebate_under87A`, `data.rebate_on_investments`) are internal. Use `EasyCalculator:::data.taxslabs` if you need one.
 

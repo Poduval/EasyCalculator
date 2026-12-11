@@ -33,7 +33,7 @@ Tax logic is in `R/tax_calculator.R`; package-level docs are in `R/EasyCalculato
 - `DESCRIPTION` has `License: GPL (>= 2)` and declares Imports (`plyr`, `stats`, `utils`); keep them (see usethis note below). `dev/make_package.R` is stale vs. this — don't re-run it. Check with `devtools::check()`.
 - Examples of the public calculators run during check; the internal `make_slab_adjustments()` example is `\dontrun`.
 - `data.taxrebate_under87A` shares `@rdname data.taxrebate` and has no own Rd.
-- The 4% cess is hard-coded, not in the data tables. Data covers FY 2023-24 to 2026-27 (`2023`–`2026`); unknown years fall back to 2026 with a warning in the data.frame method (but error in the default method).
+- The 4% cess is hard-coded, not in the data tables. Data covers FY 2023-24 to 2026-27 (`2023`–`2026`); an unsupported year or regime is an error in both methods (never a fallback).
 - Tests live in `tests/testthat/` (testthat 3e; `devtools::test()`), all hand-computed. The cess (applied in its own `mutate()` step — `plyr::mutate` re-evaluates a repeated name) and the `c("ITR","data.frame")` class order (needed for `print.ITR`, which calls `print.data.frame` directly to avoid recursion) are covered by tests.
 - There is no `data/` folder (datasets are code-defined, not `.rda`).
 - `usethis::use_testthat()` rewrites DESCRIPTION (it reset License and dropped Imports/URL once) — always `git diff DESCRIPTION` after running usethis helpers.

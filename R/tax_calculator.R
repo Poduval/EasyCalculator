@@ -47,6 +47,8 @@ globalVariables(c(
 #'   `id` (no repeats) and `annual_income`, and optionally `financial_year`,
 #'   `tax_regime` and the investment columns `declared_NPS`, `declared_80C`,
 #'   `declared_80D`, `declared_24B` and `declared_80TTA` (old regime only).
+#'   Without these columns the year is 2026 and the regime is `"new"`; a value
+#'   with no tax rules, including `NA`, is an error.
 #'   A missing (`NA`) investment counts as 0, a negative one is an error, other
 #'   `declared_` columns are ignored with a warning, and any other column is
 #'   ignored.
@@ -166,17 +168,10 @@ tax_payable.data.frame <- function(x, ...) {
     investment_declarations
   )]
 
-  # validate & replacements for required fields ====
-  unknown_year <- !x$financial_year %in% unique(data.taxslabs$financial_year)
-  if (any(unknown_year)) {
-    warning(
-      "No tax rules for financial_year ",
-      toString(unique(x$financial_year[unknown_year])),
-      "; using 2026"
-    )
-    x$financial_year[unknown_year] <- 2026
-  }
-  x$tax_regime[!x$tax_regime %in% unique(data.taxslabs$tax_regime)] <- "new"
+  # validate required fields: no fallbacks, a guessed value would give a wrong
+  # tax ====
+  stop_unsupported(x$financial_year, "financial_year", data.taxslabs)
+  stop_unsupported(x$tax_regime, "tax_regime", data.taxslabs)
 
   # defining output structure ====
   empty <- rep(NA_real_, n)
@@ -423,6 +418,31 @@ make_surcharge <- function(income, tax, slabs, bands) {
   ))
   limit <- tax_at_threshold * (1 + lower_rate) + (income - threshold)
   min(tax * bands$surcharge.percent[band], limit - tax)
+}
+
+#' Stop on values with no tax rules
+#' @description an error naming the unsupported values and the supported ones
+#' @param value values supplied
+#' @param name name of the column holding them
+#' @param rules rule table with a column of the same name
+#' @return `NULL`, invisibly; called for the error
+#' @keywords internal
+#'
+stop_unsupported <- function(value, name, rules) {
+  supported <- unique(rules[[name]])
+  unsupported <- unique(value[!value %in% supported])
+  if (length(unsupported) > 0) {
+    stop(
+      "No tax rules for ",
+      name,
+      " ",
+      toString(unsupported),
+      "; supported: ",
+      toString(supported),
+      call. = FALSE
+    )
+  }
+  invisible()
 }
 
 # ==== METHODS ====

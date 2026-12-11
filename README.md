@@ -368,7 +368,7 @@ timeline
 
 ## 🔔 Good to know
 
-- 📅 Rules cover **FY 2023-24 to FY 2026-27**. In table input, an unknown year is treated as 2026 and you get a warning.
+- 📅 Rules cover **FY 2023-24 to FY 2026-27**. An unsupported year or regime is an error.
 - 🧓 **Not covered yet:** senior citizen slabs and income taxed at special rates (such as capital gains).
 - 🧾 **GST not covered yet:** HSN or SAC rate lookup, compensation cess, input tax credit, composition scheme and returns.
 - 🧑‍⚖️ Results are estimates for learning. They are **not** professional tax advice. Please check the Income Tax Department and GST (CBIC) rules or ask a tax expert.
