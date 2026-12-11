@@ -47,7 +47,7 @@ Do these before the next calculator, so that each new one is built once.
   | 10,000 | 1.02 s | 0.04 s | 0.10 s |
   | 50,000 | 5.13 s | 0.22 s | 0.40 s |
 
-- [x] 🗄️ **Build the rate database** (section 3). The rule tables are in `R/sysdata.rda`, built from `dev/data-raw/`.
+- [x] 🗄️ **Build the rate database** (section 3). The rule tables are in `R/sysdata.rda`, built from `data-raw/`.
 - [ ] 🧩 **Agree one contract for every calculator** (below).
 - [ ] ✅ **Add row-level validation** that returns every bad row and reason, for bulk input.
 
@@ -66,7 +66,7 @@ Rate-based calculators also take a date (`as_on`, or `financial_year` for tax) a
 
 ## 3. 🗄️ The rate database
 
-CSV files now, a database later. They are kept in `dev/data-raw/` and built into `R/sysdata.rda` by `dev/make_data.R`, so the package can reach them with `:::`.
+CSV files now, a database later. They are kept in `data-raw/` and built into `R/sysdata.rda` by `data-raw/make_data.R`, so the package can reach them with `:::`.
 
 | Table | Holds |
 |---|---|

@@ -1,5 +1,5 @@
-# Builds R/sysdata.rda from the CSV files in dev/data-raw.
-# Run from the package root: Rscript dev/make_data.R
+# Builds R/sysdata.rda from the CSV files in data-raw.
+# Run from the package root: Rscript data-raw/make_data.R
 # `save()` is used because usethis helpers have rewritten DESCRIPTION before.
 
 # the columns that identify one rule in each table
@@ -55,7 +55,7 @@ check_rules <- function(tables) {
 
 # only when run as a script, so that the tests can source the functions
 if (sys.nframe() == 0) {
-  tables <- check_rules(read_rules("dev/data-raw"))
+  tables <- check_rules(read_rules("data-raw"))
   save(
     list = names(tables),
     envir = list2env(tables),

@@ -84,13 +84,13 @@ test_that("rule_lookup() takes the latest correction", {
 
 # The calculators read R/sysdata.rda, not the CSV files people edit. These two
 # lines of defence stop the files drifting apart: a CSV edited without running
-# dev/make_data.R, or a new CSV that was never added to `rule_keys` and so would
+# data-raw/make_data.R, or a new CSV that was never added to `rule_keys` and so would
 # silently not ship. Procedure: .claude/skills/update-rule-data/SKILL.md
-test_that("sysdata.rda holds exactly the data in dev/data-raw", {
-  script <- test_path("..", "..", "dev", "make_data.R")
+test_that("sysdata.rda holds exactly the data in data-raw", {
+  script <- test_path("..", "..", "data-raw", "make_data.R")
   # dev/ is not part of the built package, so this is skipped in R CMD check
   skip_if_not(file.exists(script))
-  csv_dir <- test_path("..", "..", "dev", "data-raw")
+  csv_dir <- test_path("..", "..", "data-raw")
 
   build <- new.env()
   sys.source(script, envir = build)

@@ -12,3 +12,4 @@
 ^air\.toml$
 (^|/)\.DS_Store$
 (^|/)Rplots\.pdf$
+^data-raw$

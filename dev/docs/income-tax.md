@@ -233,7 +233,7 @@ For later work:
 
 ## 9. 🔗 Sources and where to check
 
-Treat the [Income Tax Department](https://www.incometaxindia.gov.in/) and the Finance Act of the relevant year as the source of truth. Every other figure the package uses is in the CSV files in [dev/data-raw/](../data-raw/), each with its source, so you can compare them line by line.
+Treat the [Income Tax Department](https://www.incometaxindia.gov.in/) and the Finance Act of the relevant year as the source of truth. Every other figure the package uses is in the CSV files in [data-raw/](../../data-raw/), each with its source, so you can compare them line by line.
 
 The FY 2025-26 slabs and rebate were checked on the Income Tax Department page for AY 2026-27. The other years and the standard deduction rest on secondary sources.
 

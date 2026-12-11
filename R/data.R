@@ -1,5 +1,5 @@
 # Documentation of the rule tables stored in `sysdata.rda`. Edit the CSV files
-# in `dev/data-raw` and run `dev/make_data.R`; never edit the `.rda` file.
+# in `data-raw` and run `data-raw/make_data.R`; never edit the `.rda` file.
 
 #' Tax slabs
 #' @name tax_slabs

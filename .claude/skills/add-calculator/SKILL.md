@@ -48,7 +48,7 @@ Rscript -e 'devtools::check(manual = FALSE)'
 A new calculator must work, change and be removable without touching another one.
 
 - All its code is in its own file. It does not call another calculator, its helpers or its methods, and does not read its rule tables.
-- The only shared code is the rule infrastructure: `rule_lookup()` (`R/rules.R`), the `rule_sources` table and `dev/make_data.R`. If two calculators need the same logic, ask before moving it to a shared file.
+- The only shared code is the rule infrastructure: `rule_lookup()` (`R/rules.R`), the `rule_sources` table and `data-raw/make_data.R`. If two calculators need the same logic, ask before moving it to a shared file.
 - Do not edit another calculator's file or tests. Put the new `globalVariables(c(...))` call in the new file, not in `tax_calculator.R`.
 - Do not change the behaviour of shared code. If you must, say so and get agreement first.
 - One calculator's output may be another's input only through the user's own data, never through an internal call.
@@ -63,9 +63,9 @@ A new calculator must work, change and be removable without touching another one
 
 ## 5. Data and its documentation (n/a if there are no rules)
 
-1. `dev/data-raw/<table>.csv`, with `effective_from`, `effective_to`, `recorded_on`, `source_id`.
-2. Add each source to `dev/data-raw/rule_sources.csv`.
-3. Add the table and its key columns to `rule_keys` in `dev/make_data.R`, then run `Rscript dev/make_data.R`. Never edit `R/sysdata.rda`.
+1. `data-raw/<table>.csv`, with `effective_from`, `effective_to`, `recorded_on`, `source_id`.
+2. Add each source to `data-raw/rule_sources.csv`.
+3. Add the table and its key columns to `rule_keys` in `data-raw/make_data.R`, then run `Rscript data-raw/make_data.R`. Never edit `R/sysdata.rda`.
 4. Document every column, with units, in `R/data.R`; `@keywords internal`, not exported.
 5. Add table tests to `tests/testthat/test-data-tables.R`: no gaps or overlaps, values in range, known sources, supported period.
 6. A date or year with no rules is an error, not a fallback.

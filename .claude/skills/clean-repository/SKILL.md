@@ -27,7 +27,7 @@ git stash list; git worktree list; git branch -vv
 | System and editor junk | `.DS_Store`, `*~`, `*.swp`, `*.bak`, `*.orig`, `*.rej`, `~$*` | Delete |
 | Empty files and folders | anything from `find -empty` outside `.git` | Delete, unless a tool needs it (`.nojekyll`, `.gitkeep`) |
 | May hold the user's work or secrets | `.RData`, `.Rhistory`, `.Renviron`, `.Rproj.user/`, `.claude/settings.local.json` | Ask. Never delete `.Renviron` |
-| Tracked files, anything else under `dev/`, stashes, branches, worktrees | `dev/backlog/`, `dev/developments/`, stale scripts | List them and ask |
+| Tracked files, anything else under `dev/`, stashes, branches, worktrees | spreadsheets, stale scripts | List them and ask |
 
 Open or list anything you do not recognise before deciding. Delete by explicit path.
 
