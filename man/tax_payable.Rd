@@ -17,7 +17,8 @@ tax_payable(x, ...)
 \code{id} (no repeats) and \code{annual_income}, and optionally \code{financial_year},
 \code{tax_regime} and the investment columns \code{declared_NPS}, \code{declared_80C},
 \code{declared_80D}, \code{declared_24B} and \code{declared_80TTA} (old regime only).
-Without these columns the year is 2026 and the regime is \code{"new"}; a value
+An income must be numeric, zero or more and finite; a missing (\code{NA})
+income gives a missing tax. Without the optional columns the year is 2026 and the regime is \code{"new"}; a value
 with no tax rules, including \code{NA}, is an error.
 A missing (\code{NA}) investment counts as 0, a negative one is an error, other
 \code{declared_} columns are ignored with a warning, and any other column is
@@ -39,7 +40,11 @@ a data frame of class \code{ITR}, one row per taxpayer, with the columns
 \code{limit_under_basic_exmption} (the standard deduction),
 \code{investments_declared}, \code{rebate_under_investments},
 \code{limit_under_investments}, \code{tax_from_income_slab}, \code{rebate_under_87A},
-\code{limit_under_87A}, \code{surcharge} (rupees) and \code{tax_surcharge} (cess rate)
+\code{limit_under_87A}, \code{surcharge} (rupees) and \code{tax_surcharge} (cess rate).
+The two \verb{_under_investments} columns are \code{NA} where no deduction applies,
+as in the new regime. \code{limit_under_87A} is the same amount as
+\code{rebate_under_87A}, or \code{NA} where there is no rebate; it is not the legal
+maximum.
 }
 \description{
 Income tax calculator. Returns the tax amount payable under the

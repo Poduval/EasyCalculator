@@ -1,67 +1,111 @@
 # Tax rules are data, so a typo in a table is a bug. These tests check the shape
 # of the tables for every year, including years added later.
 
-test_that("every regime and year is present in every tax table", {
-  key <- function(d) sort(unique(paste(d$tax_regime, d$financial_year)))
-  expected <- key(data.taxslabs)
+test_that("every regime and year has every rule", {
+  sets <- tax_rule_sets()
+  for (i in seq_len(nrow(sets))) {
+    rules <- tax_rules(sets$tax_regime[i], sets$financial_year[i])
+    label <- paste(sets$tax_regime[i], sets$financial_year[i])
 
-  expect_equal(key(data.taxrebate), expected)
-  expect_equal(key(data.taxrebate_under87A), expected)
-  expect_equal(key(data.surcharge), expected)
-  # investment deductions exist in the old regime only
-  expect_equal(
-    key(data.rebate_on_investments),
-    grep("^old ", expected, value = TRUE)
-  )
-})
-
-test_that("slabs start at 0, join up and end unbounded", {
-  rules <- tax_rule_sets()
-  for (i in seq_len(nrow(rules))) {
-    s <- plyr::join(
-      rules[i, ],
-      data.taxslabs,
-      by = c("tax_regime", "financial_year"),
-      type = "inner"
-    )
-    label <- paste(rules$tax_regime[i], rules$financial_year[i])
-    n <- nrow(s)
-
-    expect_equal(s$slab.min[1], 0, label = label)
-    expect_equal(s$slab.percent[1], 0, label = label)
-    expect_equal(s$slab.min[-1], s$slab.max[-n], label = label)
-    expect_equal(is.na(s$slab.max), seq_len(n) == n, label = label)
-    expect_false(is.unsorted(s$slab.percent, strictly = TRUE), label = label)
-  }
-})
-
-test_that("surcharge bands rise with income", {
-  bands <- split(
-    data.surcharge,
-    paste(data.surcharge$tax_regime, data.surcharge$financial_year)
-  )
-  for (label in names(bands)) {
-    b <- bands[[label]]
-    expect_false(is.unsorted(b$income.min, strictly = TRUE), label = label)
-    expect_false(
-      is.unsorted(b$surcharge.percent, strictly = TRUE),
+    expect_gt(nrow(rules$slabs), 0, label = label)
+    expect_gt(nrow(rules$surcharges), 0, label = label)
+    # investment deductions exist in the old regime only
+    deduction <- grepl("^deduction_", names(rules$limits))
+    values <- unlist(rules$limits)
+    expect_false(anyNA(values[!deduction]), label = label)
+    expect_equal(
+      all(!is.na(values[deduction])),
+      sets$tax_regime[i] == "old",
       label = label
     )
   }
 })
 
-test_that("there is one standard deduction and one 87A rule per regime and year", {
-  for (d in list(data.taxrebate, data.taxrebate_under87A)) {
-    expect_equal(anyDuplicated(d[c("tax_regime", "financial_year")]), 0)
+test_that("slabs start at 0, join up and end unbounded", {
+  sets <- tax_rule_sets()
+  for (i in seq_len(nrow(sets))) {
+    s <- tax_rules(sets$tax_regime[i], sets$financial_year[i])$slabs
+    label <- paste(sets$tax_regime[i], sets$financial_year[i])
+    n <- nrow(s)
+
+    expect_equal(s$income_min[1], 0, label = label)
+    expect_equal(s$rate[1], 0, label = label)
+    expect_equal(s$income_min[-1], s$income_max[-n], label = label)
+    expect_equal(is.na(s$income_max), seq_len(n) == n, label = label)
+    expect_false(is.unsorted(s$rate, strictly = TRUE), label = label)
   }
 })
 
-test_that("GST rate periods are valid dates in order", {
-  from <- as.Date(data.gstrates$effective_from)
-  to <- as.Date(data.gstrates$effective_to)
+test_that("surcharge bands rise with income", {
+  sets <- tax_rule_sets()
+  for (i in seq_len(nrow(sets))) {
+    b <- tax_rules(sets$tax_regime[i], sets$financial_year[i])$surcharges
+    label <- paste(sets$tax_regime[i], sets$financial_year[i])
 
-  expect_false(anyNA(from))
-  expect_equal(is.na(to), is.na(data.gstrates$effective_to))
-  expect_true(all(is.na(to) | to >= from))
-  expect_equal(anyDuplicated(data.gstrates$rate), 0)
+    expect_false(is.unsorted(b$income_min, strictly = TRUE), label = label)
+    expect_false(is.unsorted(b$rate, strictly = TRUE), label = label)
+  }
+})
+
+test_that("every rule has a known source", {
+  for (d in list(tax_slabs, tax_surcharges, tax_limits, gst_rates)) {
+    expect_true(all(d$source_id %in% rule_sources$source_id))
+  }
+})
+
+test_that("tax rules stop at the last year that was checked", {
+  for (d in list(tax_slabs, tax_surcharges, tax_limits)) {
+    expect_false(anyNA(d$effective_to))
+    expect_equal(max(d$effective_to), as.Date("2027-03-31"))
+  }
+  expect_equal(supported_years(), 2023:2026)
+})
+
+test_that("rule_lookup() includes both ends of a period", {
+  rate_on <- function(day) rule_lookup(gst_rates, as.Date(day))$rate
+  expect_true(12 %in% rate_on("2025-09-21"))
+  expect_false(12 %in% rate_on("2025-09-22"))
+  expect_true(40 %in% rate_on("2025-09-22"))
+  expect_length(rate_on("2017-06-30"), 0)
+})
+
+test_that("rule_lookup() takes the latest correction", {
+  rules <- data.frame(
+    rule = "a",
+    regime = "new",
+    value = c(1, 2),
+    effective_from = as.Date("2026-04-01"),
+    effective_to = as.Date("2027-03-31"),
+    recorded_on = as.Date(c("2026-04-01", "2026-05-01"))
+  )
+  expect_equal(rule_lookup(rules, as.Date("2026-06-01"))$value, 2)
+  expect_equal(rule_lookup(rules[2:1, ], as.Date("2026-06-01"))$value, 2)
+})
+
+# The calculators read R/sysdata.rda, not the CSV files people edit. These two
+# lines of defence stop the files drifting apart: a CSV edited without running
+# dev/make_data.R, or a new CSV that was never added to `rule_keys` and so would
+# silently not ship. Procedure: .claude/skills/update-rule-data/SKILL.md
+test_that("sysdata.rda holds exactly the data in dev/data-raw", {
+  script <- test_path("..", "..", "dev", "make_data.R")
+  # dev/ is not part of the built package, so this is skipped in R CMD check
+  skip_if_not(file.exists(script))
+  csv_dir <- test_path("..", "..", "dev", "data-raw")
+
+  build <- new.env()
+  sys.source(script, envir = build)
+  tables <- build$check_rules(build$read_rules(csv_dir))
+
+  # the file itself, not the loaded namespace, which may be an older install
+  shipped <- new.env()
+  load(test_path("..", "..", "R", "sysdata.rda"), envir = shipped)
+
+  expect_setequal(
+    names(tables),
+    sub("[.]csv$", "", list.files(csv_dir, "[.]csv$"))
+  )
+  expect_setequal(ls(shipped), names(tables))
+  for (name in names(tables)) {
+    expect_equal(shipped[[name]], tables[[name]], info = name)
+  }
 })

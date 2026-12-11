@@ -9,7 +9,7 @@ slab_tax(income, slabs)
 \arguments{
 \item{income}{taxable amounts}
 
-\item{slabs}{rows of \code{data.taxslabs} for one regime and year}
+\item{slabs}{rows of \code{tax_slabs} for one regime and year}
 }
 \value{
 the tax for each income, \code{NA} where \code{income} is missing

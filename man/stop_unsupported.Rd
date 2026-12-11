@@ -4,14 +4,14 @@
 \alias{stop_unsupported}
 \title{Stop on values with no tax rules}
 \usage{
-stop_unsupported(value, name, rules)
+stop_unsupported(value, name, supported)
 }
 \arguments{
 \item{value}{values supplied}
 
 \item{name}{name of the column holding them}
 
-\item{rules}{rule table with a column of the same name}
+\item{supported}{values that have rules}
 }
 \value{
 \code{NULL}, invisibly; called for the error

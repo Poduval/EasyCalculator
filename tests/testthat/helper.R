@@ -15,5 +15,9 @@ old_taxpayer <- function(annual_income, ...) {
 
 # every regime and financial year that has tax slabs
 tax_rule_sets <- function() {
-  unique(data.taxslabs[c("tax_regime", "financial_year")])
+  expand.grid(
+    tax_regime = unique(tax_slabs$regime),
+    financial_year = supported_years(),
+    stringsAsFactors = FALSE
+  )
 }

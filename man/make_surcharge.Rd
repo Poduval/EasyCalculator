@@ -11,9 +11,9 @@ make_surcharge(income, tax, slabs, bands)
 
 \item{tax}{slab tax after the 87A rebate, one for each \code{income}}
 
-\item{slabs}{rows of \code{data.taxslabs} for one regime and year}
+\item{slabs}{rows of \code{tax_slabs} for one regime and year}
 
-\item{bands}{rows of \code{data.surcharge} for the same regime and year}
+\item{bands}{rows of \code{tax_surcharges} for the same regime and year}
 }
 \value{
 the surcharge in rupees, \code{NA} where \code{income} is missing

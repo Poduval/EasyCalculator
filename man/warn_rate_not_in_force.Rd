@@ -15,7 +15,7 @@ warn_rate_not_in_force(rate, invoice_date)
 \code{NULL}, invisibly; called for the warning
 }
 \description{
-warns once about rates that are not in \code{data.gstrates} for the
+warns once about rates that are not in \code{gst_rates} for the
 invoice date
 }
 \keyword{internal}

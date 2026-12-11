@@ -8,9 +8,4 @@ S3method(tax_payable,data.frame)
 S3method(tax_payable,default)
 export(gst_calculator)
 export(tax_payable)
-import(plyr)
-importFrom(stats,
-  aggregate,
-  reshape
-)
 importFrom(utils,globalVariables)

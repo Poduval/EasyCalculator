@@ -159,7 +159,7 @@ test_that("output has class GST and prints a subset of columns", {
 
 test_that("invoice dates are accepted as Date, string or factor", {
   for (day in list(as.Date(gst_day), gst_day, factor(gst_day))) {
-    res <- gst_calculator(100, 18, invoice_date = gst_day)
+    res <- gst_calculator(100, 18, invoice_date = day)
     expect_equal(res$invoice_date, as.Date("2026-04-01"))
   }
   expect_error(
@@ -205,4 +205,11 @@ test_that("printing a result with columns removed does not fail", {
   result <- gst_calculator(100, rate = 18)
   expect_output(print(result[, c("id", "amount")]), "amount")
   expect_output(print(result[, c("amount", "total")]), "118")
+})
+
+test_that("print returns the whole result invisibly", {
+  result <- gst_calculator(100, 18, invoice_date = gst_day)
+  capture.output(returned <- withVisible(print(result)))
+  expect_false(returned$visible)
+  expect_identical(returned$value, result)
 })

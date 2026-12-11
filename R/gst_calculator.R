@@ -182,7 +182,7 @@ as_invoice_date <- function(x) {
 }
 
 #' Warn about unexpected GST rates
-#' @description warns once about rates that are not in `data.gstrates` for the
+#' @description warns once about rates that are not in `gst_rates` for the
 #' invoice date
 #' @param rate GST rates in percent
 #' @param invoice_date `Date` vector of the same length as `rate`
@@ -190,20 +190,11 @@ as_invoice_date <- function(x) {
 #' @keywords internal
 #'
 warn_rate_not_in_force <- function(rate, invoice_date) {
-  from <- as.Date(data.gstrates$effective_from)
-  to <- as.Date(data.gstrates$effective_to)
-
-  in_force <- vapply(
-    seq_along(rate),
-    function(i) {
-      any(
-        data.gstrates$rate == rate[i] &
-          from <= invoice_date[i] &
-          (is.na(to) | to >= invoice_date[i])
-      )
-    },
-    logical(1)
-  )
+  in_force <- logical(length(rate))
+  for (rows in split(seq_along(rate), invoice_date)) {
+    on_date <- rule_lookup(gst_rates, invoice_date[rows[1]])
+    in_force[rows] <- rate[rows] %in% on_date$rate
+  }
 
   if (!all(in_force)) {
     cases <- unique(paste0(rate[!in_force], "% on ", invoice_date[!in_force]))
@@ -232,7 +223,7 @@ round_half_up <- function(x) floor(x + 0.5 + 1e-8)
 #' @param partial logical, whether to print only the main columns. If any of
 #'   them has been removed from `x`, every remaining column is printed.
 #' @param ... additional parameters for print.data.frame
-#' @return the printed data frame, invisibly
+#' @return `x`, invisibly
 #' @keywords internal
 #' @export
 #'
@@ -251,36 +242,5 @@ print.GST <- function(x, partial = TRUE, ...) {
   } else {
     print.data.frame(x, ...)
   }
+  invisible(x)
 }
-
-# ==== DATA =====
-
-#' @title GST rates and the period each was in force
-#' @name data.gstrates
-#' @rdname data.gstrates
-#' @description used only to warn about an unexpected rate; the rate applied is
-#' always the one supplied by the user
-#'
-#' @format data.gstrates: A data frame:
-#' \describe{
-#'   \item{rate}{GST rate in percent}
-#'   \item{effective_from}{first day the rate was in force}
-#'   \item{effective_to}{last day the rate was in force, `NA` if still in force}
-#'   \item{rate.info}{comments or additional information}
-#' }
-#' @keywords internal
-#'
-data.gstrates <- read.table(
-  text = "
-  rate|effective_from|effective_to|rate.info
-  0|2017-07-01|NA|nil or exempt
-  0.25|2017-07-01|NA|rough diamonds
-  3|2017-07-01|NA|gold and jewellery
-  5|2017-07-01|NA|merit rate
-  12|2017-07-01|2025-09-21|replaced by GST 2.0
-  18|2017-07-01|NA|standard rate
-  28|2017-07-01|2026-01-31|only tobacco and pan masala after 2025-09-21
-  40|2025-09-22|NA|de-merit rate",
-  header = TRUE,
-  sep = "|"
-)

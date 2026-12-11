@@ -291,9 +291,9 @@ test_that("output columns are stable", {
 })
 
 test_that("surcharge helper: unknown income, no band and a threshold", {
-  rows <- function(d) d[d$tax_regime == "new" & d$financial_year == 2026, ]
-  slabs <- rows(data.taxslabs)
-  bands <- rows(data.surcharge)
+  rules <- tax_rules("new", 2026)
+  slabs <- rules$slabs
+  bands <- rules$surcharges
 
   expect_equal(make_surcharge(NA_real_, 0, slabs, bands), NA_real_)
   # exactly 50 lakh is not "above" 50 lakh
@@ -337,7 +337,7 @@ test_that("negative or non-numeric declarations are errors", {
 })
 
 test_that("an extra input column does not change the tax", {
-  x <- data.frame(id = 1, annual_income = 1000000, income.limit = 5)
+  x <- data.frame(id = 1, annual_income = 1000000, cess_rate = 5)
   expect_equal(tax_payable(x)$tax_value, 0)
 })
 
@@ -383,4 +383,45 @@ test_that("declared amounts are listed without padding or exponents", {
     tax_payable(x)$investments_declared,
     c("80C:NA", "80C:200000", "80C:1234.5")
   )
+})
+
+test_that("an income that is not a number is an error", {
+  for (income in list("1500000", factor("1500000"), TRUE)) {
+    expect_error(tax_payable(income), "`annual_income` must be numeric")
+  }
+})
+
+test_that("a negative or infinite income is an error", {
+  for (income in c(-1, Inf, -Inf)) {
+    expect_error(
+      tax_payable(c(1000000, income)),
+      "`annual_income` must be zero or a positive number"
+    )
+  }
+})
+
+test_that("a missing id is an error", {
+  x <- data.frame(id = c(1, NA), annual_income = 2000000)
+  expect_error(tax_payable(x), "`id` must not be missing")
+})
+
+test_that("investment columns do not depend on the other rows", {
+  x <- data.frame(
+    id = 1:2,
+    annual_income = 1500000,
+    tax_regime = c("new", "old"),
+    declared_80C = 1000
+  )
+  together <- tax_payable(x)
+  alone <- tax_payable(x[1, ])
+  expect_equal(together$rebate_under_investments, c(NA, 1000))
+  expect_equal(alone$rebate_under_investments, NA_real_)
+  expect_equal(together$taxable_amount[1], alone$taxable_amount)
+})
+
+test_that("print returns the whole result invisibly", {
+  result <- tax_payable(1500000)
+  capture.output(returned <- withVisible(print(result)))
+  expect_false(returned$visible)
+  expect_identical(returned$value, result)
 })

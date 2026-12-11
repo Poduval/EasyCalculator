@@ -27,7 +27,7 @@ test_that("tax never falls as income rises, and is never negative", {
 
 test_that("new regime: marginal relief leaves no jump in tax", {
   income <- income_grid()
-  for (fy in unique(data.taxslabs$financial_year)) {
+  for (fy in supported_years()) {
     tax <- tax_payable(income, financial_year = fy)$tax_value
     # extra tax is at most the extra income, plus the cess on it
     expect_true(all(diff(tax) <= diff(income) * 1.04 + 1e-6), label = fy)

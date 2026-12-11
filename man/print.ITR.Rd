@@ -15,7 +15,7 @@ them has been removed from \code{x}, every remaining column is printed.}
 \item{...}{additional parameters for print.data.frame}
 }
 \value{
-the printed data frame, invisibly
+\code{x}, invisibly
 }
 \description{
 print method for class "ITR"
