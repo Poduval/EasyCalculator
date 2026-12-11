@@ -15,6 +15,9 @@ make_slab_adjustments(x, slab_min = 0, slab_max = 0, slab_pct = 0)
 
 \item{slab_pct}{percentage of tax to be paid}
 }
+\value{
+numeric vector: the tax falling in each slab
+}
 \description{
 function to calculate tax between slabs
 }

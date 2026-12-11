@@ -7,11 +7,15 @@
 \method{print}{ITR}(x, partial = TRUE, ...)
 }
 \arguments{
-\item{x}{a ITR class object}
+\item{x}{an ITR class object}
 
-\item{partial}{logical, whether to print only a subset of columns}
+\item{partial}{logical, whether to print only the main columns. If any of
+them has been removed from \code{x}, every remaining column is printed.}
 
 \item{...}{additional parameters for print.data.frame}
+}
+\value{
+the printed data frame, invisibly
 }
 \description{
 print method for class "ITR"

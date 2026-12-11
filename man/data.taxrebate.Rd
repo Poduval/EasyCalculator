@@ -2,7 +2,6 @@
 % Please edit documentation in R/tax_calculator.R
 \name{data.taxrebate}
 \alias{data.taxrebate}
-\alias{data.taxrebate_under87A}
 \title{tax rebates}
 \format{
 data.taxrebate: A data frame (8, 6):
@@ -14,29 +13,13 @@ data.taxrebate: A data frame (8, 6):
 \item{financial_year}{financial year}
 \item{rebate.info}{comments or additional information}
 }
-
-data.taxrebate_under87A: A data frame (8, 8):
-\describe{
-\item{rebate.id}{rebate identification number}
-\item{rebate.code}{rebate code/short name}
-\item{rebate.limit}{maximum rebate}
-\item{income.limit}{highest taxable income eligible for the rebate}
-\item{marginal.relief}{whether relief applies just above \code{income.limit}}
-\item{tax_regime}{old or new regime}
-\item{financial_year}{year the financial year starts in}
-\item{rebate.info}{comments or additional information}
-}
 }
 \usage{
 data.taxrebate
-
-data.taxrebate_under87A
 }
 \description{
 amounts deducted from income before tax slab adjustments (the
 standard deduction). The basic exemption is not listed here: it is the 0\%
 band in \code{data.taxslabs}.
-
-tax rebates before tax slab adjustments
 }
 \keyword{internal}

@@ -15,6 +15,9 @@ make_surcharge(income, tax, slabs, bands)
 
 \item{bands}{rows of \code{data.surcharge} for the same regime and year}
 }
+\value{
+the surcharge in rupees, \code{NA} if \code{income} is missing
+}
 \description{
 surcharge on tax for one taxpayer, with marginal relief: tax
 plus surcharge cannot exceed what is due at the threshold crossed, plus the

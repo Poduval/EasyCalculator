@@ -21,31 +21,37 @@ A missing (\code{NA}) investment counts as 0, a negative one is an error, other
 \code{declared_} columns are ignored with a warning, and any other column is
 ignored.}
 
-\item{...}{additional parameters}
+\item{...}{must be empty; anything here gives a warning}
 
 \item{financial_year}{financial year for which tax needs to be calculated,
 given as the year it starts in: 2026 means FY 2026-27. Available: 2023 to
-2026.}
+2026. Used for numeric input; a data frame carries its own column.}
 
-\item{tax_regime}{new or old}
+\item{tax_regime}{\code{"new"} or \code{"old"}. Used for numeric input; a data frame
+carries its own column.}
+}
+\value{
+a data frame of class \code{ITR}, one row per taxpayer, with the columns
+\code{id}, \code{financial_year}, \code{tax_regime}, \code{annual_income}, \code{taxable_amount},
+\code{tax_value} (the tax payable, including cess),
+\code{limit_under_basic_exmption} (the standard deduction),
+\code{investments_declared}, \code{rebate_under_investments},
+\code{limit_under_investments}, \code{tax_from_income_slab}, \code{rebate_under_87A},
+\code{limit_under_87A}, \code{surcharge} (rupees) and \code{tax_surcharge} (cess rate)
 }
 \description{
 Income tax calculator. Returns the tax amount payable under the
 old or new regime, for a numeric vector of incomes or a data frame.
-
-default method for numeric vector input
-
-Function to calculate final payable tax
 }
 \examples{
-\dontrun{
 library(EasyCalculator)
 tax_payable(1150000)
-}
-\dontrun{
-library(EasyCalculator)
-x <- cbind.data.frame(id = c(1, 2, 3), annual_income = c(1400000, 2000000, 3000000))
-tax_payable(x)
-}
+tax_payable(1150000, tax_regime = "old")
+
+people <- data.frame(
+  id = 1:3,
+  annual_income = c(1400000, 2000000, 3000000)
+)
+tax_payable(people)
 
 }

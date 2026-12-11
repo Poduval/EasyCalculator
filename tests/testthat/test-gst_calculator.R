@@ -200,3 +200,9 @@ test_that("output columns are stable", {
     )
   )
 })
+
+test_that("printing a result with columns removed does not fail", {
+  result <- gst_calculator(100, rate = 18)
+  expect_output(print(result[, c("id", "amount")]), "amount")
+  expect_output(print(result[, c("amount", "total")]), "118")
+})

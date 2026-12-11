@@ -162,8 +162,13 @@ gst_calculator.data.frame <- function(x, round_tax = FALSE, ...) {
 
 # ==== HELPERS ====
 
-# converts invoice dates, accepting only Date or "YYYY-MM-DD": as.Date() alone
-# reads "31/12/2025" as a date in the year 31
+#' Convert invoice dates
+#' @description accepts only a `Date` or a `"YYYY-MM-DD"` string: `as.Date()`
+#' alone reads "31/12/2025" as a date in the year 31
+#' @param x invoice dates
+#' @return a `Date` vector; an error if any value is invalid
+#' @keywords internal
+#'
 as_invoice_date <- function(x) {
   if (!inherits(x, "Date")) {
     x <- as.character(x)
@@ -176,7 +181,14 @@ as_invoice_date <- function(x) {
   x
 }
 
-# warns once about rates that are not in data.gstrates for the invoice date
+#' Warn about unexpected GST rates
+#' @description warns once about rates that are not in `data.gstrates` for the
+#' invoice date
+#' @param rate GST rates in percent
+#' @param invoice_date `Date` vector of the same length as `rate`
+#' @return `NULL`, invisibly; called for the warning
+#' @keywords internal
+#'
 warn_rate_not_in_force <- function(rate, invoice_date) {
   from <- as.Date(data.gstrates$effective_from)
   to <- as.Date(data.gstrates$effective_to)
@@ -203,8 +215,13 @@ warn_rate_not_in_force <- function(rate, invoice_date) {
   }
 }
 
-# nearest rupee with 50 paise going up, unlike round() which rounds half to
-# even; the small tolerance absorbs floating point error
+#' Round to the nearest rupee
+#' @description 50 paise goes up, unlike `round()` which rounds half to even;
+#' the small tolerance absorbs floating point error
+#' @param x numeric vector of rupee amounts
+#' @return `x` rounded to whole rupees
+#' @keywords internal
+#'
 round_half_up <- function(x) floor(x + 0.5 + 1e-8)
 
 # ==== METHODS ====
@@ -212,23 +229,25 @@ round_half_up <- function(x) floor(x + 0.5 + 1e-8)
 #' print.GST
 #' @description print method for class "GST"
 #' @param x a GST class object
-#' @param partial logical, whether to print only a subset of columns
+#' @param partial logical, whether to print only the main columns. If any of
+#'   them has been removed from `x`, every remaining column is printed.
 #' @param ... additional parameters for print.data.frame
+#' @return the printed data frame, invisibly
 #' @keywords internal
 #' @export
 #'
 print.GST <- function(x, partial = TRUE, ...) {
-  if (partial) {
-    cols_to_print <- c(
-      "id",
-      "rate",
-      "taxable_value",
-      "cgst",
-      "sgst",
-      "igst",
-      "total"
-    )
-    print.data.frame(x[, intersect(cols_to_print, names(x))], ...)
+  cols_to_print <- c(
+    "id",
+    "rate",
+    "taxable_value",
+    "cgst",
+    "sgst",
+    "igst",
+    "total"
+  )
+  if (partial && all(cols_to_print %in% names(x))) {
+    print.data.frame(x[, cols_to_print], ...)
   } else {
     print.data.frame(x, ...)
   }

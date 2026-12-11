@@ -340,3 +340,9 @@ test_that("a factor tax_regime is read as text", {
   expect_no_warning(res <- tax_payable(x))
   expect_equal(res$tax_regime, "old")
 })
+
+test_that("printing a result with columns removed does not fail", {
+  result <- tax_payable(1500000)
+  expect_output(print(result[, c("id", "tax_value")]), "97500")
+  expect_output(print(result[, c("annual_income", "surcharge")]), "1500000")
+})

@@ -50,26 +50,37 @@ globalVariables(c(
 #'   A missing (`NA`) investment counts as 0, a negative one is an error, other
 #'   `declared_` columns are ignored with a warning, and any other column is
 #'   ignored.
-#' @param ... additional parameters
+#' @param ... must be empty; anything here gives a warning
+#'
+#' @return a data frame of class `ITR`, one row per taxpayer, with the columns
+#'   `id`, `financial_year`, `tax_regime`, `annual_income`, `taxable_amount`,
+#'   `tax_value` (the tax payable, including cess),
+#'   `limit_under_basic_exmption` (the standard deduction),
+#'   `investments_declared`, `rebate_under_investments`,
+#'   `limit_under_investments`, `tax_from_income_slab`, `rebate_under_87A`,
+#'   `limit_under_87A`, `surcharge` (rupees) and `tax_surcharge` (cess rate)
+#'
+#' @examples
+#' library(EasyCalculator)
+#' tax_payable(1150000)
+#' tax_payable(1150000, tax_regime = "old")
+#'
+#' people <- data.frame(
+#'   id = 1:3,
+#'   annual_income = c(1400000, 2000000, 3000000)
+#' )
+#' tax_payable(people)
 #'
 #' @export
 #'
 tax_payable <- function(x, ...) UseMethod("tax_payable")
 
 #' @rdname tax_payable
-#' @name tax_payable
-#' @title Function to calculate final payable tax
-#' @description default method for numeric vector input
 #' @param financial_year financial year for which tax needs to be calculated,
-#' given as the year it starts in: 2026 means FY 2026-27. Available: 2023 to
-#' 2026.
-#' @param tax_regime new or old
-#'
-#' @examples
-#' \dontrun{
-#' library(EasyCalculator)
-#' tax_payable(1150000)
-#' }
+#'   given as the year it starts in: 2026 means FY 2026-27. Available: 2023 to
+#'   2026. Used for numeric input; a data frame carries its own column.
+#' @param tax_regime `"new"` or `"old"`. Used for numeric input; a data frame
+#'   carries its own column.
 #' @export
 #'
 tax_payable.default <- function(
@@ -98,19 +109,8 @@ tax_payable.default <- function(
 }
 
 #' @rdname tax_payable
-#' @name tax_payable
-#' @title Function to calculate final payable tax
-#' @description Function to calculate final payable tax
-#' @examples
-#' \dontrun{
-#' library(EasyCalculator)
-#' x <- cbind.data.frame(id = c(1, 2, 3), annual_income = c(1400000, 2000000, 3000000))
-#' tax_payable(x)
-#' }
-#'
 #' @import plyr
 #' @importFrom stats aggregate reshape
-#'
 #' @export
 #'
 tax_payable.data.frame <- function(x, ...) {
@@ -368,6 +368,7 @@ tax_payable.data.frame <- function(x, ...) {
 #' @param slab_min slab minimum
 #' @param slab_max slab maximum
 #' @param slab_pct percentage of tax to be paid
+#' @return numeric vector: the tax falling in each slab
 #'
 #' @examples
 #' \dontrun{
@@ -401,6 +402,7 @@ make_slab_adjustments <- function(x, slab_min = 0, slab_max = 0, slab_pct = 0) {
 #' @param tax slab tax after the 87A rebate
 #' @param slabs rows of `data.taxslabs` for one regime and year
 #' @param bands rows of `data.surcharge` for the same regime and year
+#' @return the surcharge in rupees, `NA` if `income` is missing
 #' @keywords internal
 #'
 make_surcharge <- function(income, tax, slabs, bands) {
@@ -427,15 +429,17 @@ make_surcharge <- function(income, tax, slabs, bands) {
 
 #' print.ITR
 #' @description print method for class "ITR"
-#' @param x a ITR class object
-#' @param partial logical, whether to print only a subset of columns
+#' @param x an ITR class object
+#' @param partial logical, whether to print only the main columns. If any of
+#'   them has been removed from `x`, every remaining column is printed.
 #' @param ... additional parameters for print.data.frame
+#' @return the printed data frame, invisibly
 #' @keywords internal
 #' @export
 #'
 print.ITR <- function(x, partial = TRUE, ...) {
-  if (partial) {
-    cols_to_print <- c("id", "taxable_amount", "tax_value", "financial_year")
+  cols_to_print <- c("id", "taxable_amount", "tax_value", "financial_year")
+  if (partial && all(cols_to_print %in% names(x))) {
     print.data.frame(x[, cols_to_print], ...)
   } else {
     print.data.frame(x, ...)
@@ -480,7 +484,8 @@ data.taxrebate <- read.table(
 #' @title tax rebates under step 2
 #' @name data.rebate_on_investments
 #' @rdname data.rebate_on_investments
-#' @description tax rebates after tax slab adjustments
+#' @description limits on the investment deductions taken from income before the
+#' slabs are applied (old regime)
 #'
 #' @format data.rebate_on_investments: A data frame:
 #' \describe{
@@ -523,7 +528,7 @@ data.rebate_on_investments <- read.table(
 #' @title tax rebates
 #' @name data.taxrebate_under87A
 #' @rdname data.taxrebate
-#' @description tax rebates before tax slab adjustments
+#' `data.taxrebate_under87A` is the Section 87A rebate, taken off the slab tax.
 #'
 #' @format data.taxrebate_under87A: A data frame (8, 8):
 #' \describe{

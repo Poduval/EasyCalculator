@@ -18,6 +18,7 @@ data.rebate_on_investments: A data frame:
 data.rebate_on_investments
 }
 \description{
-tax rebates after tax slab adjustments
+limits on the investment deductions taken from income before the
+slabs are applied (old regime)
 }
 \keyword{internal}
