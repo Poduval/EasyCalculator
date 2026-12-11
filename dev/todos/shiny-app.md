@@ -1,6 +1,6 @@
 # 💻 Plan for the Shiny app
 
-A local web app over the package's calculators. The calculator list is in [TODO_CALCULATORS.md](TODO_CALCULATORS.md). Prepared on 11 December 2026. Nothing here is built yet.
+A local web app over the package's calculators. The calculator list is in [calculators.md](calculators.md). Prepared on 11 December 2026. Nothing here is built yet.
 
 ## 📑 Contents
 

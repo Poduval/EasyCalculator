@@ -1,7 +1,7 @@
 # 🗺️ Calculator to-do list
 
 Which calculators to add, in what order, and the rate database that lets them work on past dates.
-The app is planned separately in [PLAN_APP.md](PLAN_APP.md). Prepared on 11 December 2026.
+The app is planned separately in [shiny-app.md](shiny-app.md). Prepared on 11 December 2026.
 
 ## 📑 Contents
 
@@ -108,7 +108,7 @@ No rate tables. The user supplies the rate.
 
 | Done | Calculator and function | Description | Covers on Groww |
 |---|---|---|---|
-| [ ] | 🏦 Loan, `loan_schedule()` | EMI, amortisation, prepayment, rate changes. See [loan.md](docs/loan.md) | [EMI](https://groww.in/calculators/emi-calculator), [home](https://groww.in/calculators/home-loan-emi-calculator), [car](https://groww.in/calculators/car-loan-emi-calculator) |
+| [ ] | 🏦 Loan, `loan_schedule()` | EMI, amortisation, prepayment, rate changes. See [loan.md](../docs/loan.md) | [EMI](https://groww.in/calculators/emi-calculator), [home](https://groww.in/calculators/home-loan-emi-calculator), [car](https://groww.in/calculators/car-loan-emi-calculator) |
 | [ ] | ⚖️ `compare_regimes()` | Old against new, with the break-even deduction. Reuses `tax_payable()` | [Income tax](https://groww.in/calculators/income-tax-calculator) |
 | [ ] | 📈 `sip_value()` | SIP, step-up SIP, and the monthly amount needed for a goal | [SIP](https://groww.in/calculators/sip-calculator), [step-up](https://groww.in/calculators/step-up-sip-calculator) |
 | [ ] | 💰 `lumpsum_value()` | One-time investment | [Lumpsum](https://groww.in/calculators/lumpsum-calculator), [mutual fund](https://groww.in/calculators/mutual-fund-returns-calculator) |
@@ -147,7 +147,7 @@ Many rules, frequent changes. Take one at a time, with Official sources only.
 | [ ] | 🧓 `nps_value()` | Corpus and pension; check current exit rules | [Groww](https://groww.in/calculators/nps-calculator) |
 | [ ] | 🪙 `apy_contribution()` | Atal Pension Yojana table by age | [Groww](https://groww.in/calculators/apy-calculator) |
 | [ ] | 📉 `capital_gains()` | Not in Groww's list, but real tax work needs it | To be researched |
-| [ ] | 🧾 GST interest and late fee | Extends `gst_calculator()` | [gst.md](docs/gst.md) |
+| [ ] | 🧾 GST interest and late fee | Extends `gst_calculator()` | [gst.md](../docs/gst.md) |
 
 ## 7. 🚫 Left out
 
@@ -164,7 +164,7 @@ Many rules, frequent changes. Take one at a time, with Official sources only.
 - [ ] Hand-computed tests, including a back-dated case
 - [ ] Every rate has a source and effective date
 - [ ] README table, `_pkgdown.yml`, package doc, `DESCRIPTION` and `NEWS.md` updated
-- [ ] Concept note in [docs/](docs/README.md)
+- [ ] Concept note in [docs/](../docs/README.md)
 
 Use the `add-calculator` and `sync-function-changes` skills.
 
@@ -188,4 +188,4 @@ These show which calculators people use. They are **not** sources for rates or r
 | EPF interest, FY 2025-26 (8.25%) | [IGE Corner](https://igecorner.com/epf-interest-rate-approved-fy-2025-26-order/) | 🟡 Secondary |
 | Income-tax Act, 2025 | [TaxGuru on TDS from April 2026](https://taxguru.in/income-tax/tds-tcs-1st-april-2026.html) | 🟡 Secondary |
 
-More detail and sources are in [INDIAN_TAX_BACKGROUND.md](INDIAN_TAX_BACKGROUND.md) and [docs/](docs/README.md). Confirm any Secondary figure against the notification before coding it.
+More detail and sources are in [INDIAN_TAX_BACKGROUND.md](../INDIAN_TAX_BACKGROUND.md) and [docs/](../docs/README.md). Confirm any Secondary figure against the notification before coding it.
