@@ -36,8 +36,9 @@ globalVariables(c(
 #'   `tax_regime` and the investment columns `declared_NPS`, `declared_80C`,
 #'   `declared_80D`, `declared_24B` and `declared_80TTA` (old regime only).
 #'   An income must be numeric, zero or more and finite; a missing (`NA`)
-#'   income gives a missing tax. Without the optional columns the year is 2026 and the regime is `"new"`; a value
-#'   with no tax rules, including `NA`, is an error.
+#'   income gives a missing tax. Without the optional columns the year is 2026
+#'   and the regime is `"new"`; a value with no tax rules, including `NA`, is an
+#'   error.
 #'   A missing (`NA`) investment counts as 0, a negative one is an error, other
 #'   `declared_` columns are ignored with a warning, and any other column is
 #'   ignored.
