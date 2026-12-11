@@ -31,7 +31,7 @@ CI (`.github/workflows`): R-CMD-check, test-coverage, pkgdown on push/PR to main
 
 ## 🧠 Skills (`.claude/skills/<name>/SKILL.md`)
 - `add-financial-year` — add a new FY's slabs/rebates/limits.
-- `add-calculator` — add a new calculator (e.g. loan schedule) following package conventions.
+- `add-calculator` — required process for any new calculator: spec, naming, independence, data and its docs, tests before and after, documentation.
 - `build-and-check` — document, check, build, install.
 - `verify-tax-calc` — sanity-check `tax_payable()` against hand calculations.
 - `sync-function-changes` — checklist run after any R function/data change: roxygen, NAMESPACE, tests, pkgdown, README, NEWS, docs.
