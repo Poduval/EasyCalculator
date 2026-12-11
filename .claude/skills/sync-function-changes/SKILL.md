@@ -32,8 +32,8 @@ Only `tax_payable()` (and future calculators) is public. Everything else is inte
 - The site deploys from CI (`.github/workflows/pkgdown.yaml`) on push to main; nothing to push to gh-pages by hand.
 
 ## 6. Prose and index files
-Search for the old/new name everywhere outside `dev/backlog/`, `.git`, `pkgdown-site`:
-`grep -rIn "<name>" . --exclude-dir=.git --exclude-dir=backlog --exclude-dir=pkgdown-site --exclude-dir=.Rproj.user`
+Search for the old/new name everywhere outside `.git`, `pkgdown-site`:
+`grep -rIn "<name>" . --exclude-dir=.git --exclude-dir=pkgdown-site --exclude-dir=.Rproj.user`
 Update each hit as needed:
 - `README.md` (usage examples)
 - `NEWS.md` (user-visible change; don't bump the version without asking)

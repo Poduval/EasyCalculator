@@ -4,6 +4,5 @@ indent-style = "space"
 indent-width = 2
 line-ending = "auto"
 persistent-line-breaks = true
-exclude = ["dev/backlog"]
 default-exclude = true
 skip = []
