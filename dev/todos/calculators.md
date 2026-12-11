@@ -39,8 +39,8 @@ Risks to manage:
 
 Do these before the next calculator, so that each new one is built once.
 
-- [x] 🚨 **Stop silent fallbacks in `tax_payable()`.** An unsupported year or regime is now an error.
-- [x] 🐢 **Vectorise slab tax and surcharge.** One pass per regime and year, with the same results:
+- ✅ 🚨 **Stop silent fallbacks in `tax_payable()`.** An unsupported year or regime is now an error.
+- ✅ 🐢 **Vectorise slab tax and surcharge.** One pass per regime and year, with the same results:
 
   | Rows | Before | After | `gst_calculator()` |
   |---|---|---|---|
@@ -48,9 +48,9 @@ Do these before the next calculator, so that each new one is built once.
   | 10,000 | 1.02 s | 0.04 s | 0.10 s |
   | 50,000 | 5.13 s | 0.22 s | 0.40 s |
 
-- [x] 🗄️ **Build the rate database** (section 3). The rule tables are in `R/sysdata.rda`, built from `data-raw/`.
-- [ ] 🧩 **Agree one contract for every calculator** (below).
-- [ ] ✅ **Add row-level validation** that returns every bad row and reason, for bulk input.
+- ✅ 🗄️ **Build the rate database** (section 3). The rule tables are in `R/sysdata.rda`, built from `data-raw/`.
+- ❌ 🧩 **Agree one contract for every calculator** (below).
+- ❌ 🔎 **Add row-level validation** that returns every bad row and reason, for bulk input. Done for tax, GST and HRA only (`check_tax_rows()`, `check_gst_rows()`, `check_hra_rows()`).
 
 **The contract**
 
@@ -104,21 +104,23 @@ flowchart LR
 
 ## 4. 🥇 Phase 1: pure maths
 
+Status on 11 December 2026: ✅ built, ❌ not built yet.
+
 No rate tables. The user supplies the rate.
 
 | Done | Calculator and function | Description | Covers on Groww |
 |---|---|---|---|
-| [x] | 🏦 Loan, `loan_schedular()` | EMI, amortisation, prepayment, rate changes, loan eligibility. See [loan.md](../docs/loan.md) | [EMI](https://groww.in/calculators/emi-calculator), [home](https://groww.in/calculators/home-loan-emi-calculator), [car](https://groww.in/calculators/car-loan-emi-calculator) |
-| [x] | ⚖️ `compare_regimes()` | Old against new, with the break-even deduction. Reuses `tax_payable()` | [Income tax](https://groww.in/calculators/income-tax-calculator) |
-| [x] | 📈 `sip_value()` | SIP, step-up SIP, and the monthly amount needed for a goal | [SIP](https://groww.in/calculators/sip-calculator), [step-up](https://groww.in/calculators/step-up-sip-calculator) |
-| [x] | 💰 `lumpsum_value()` | One-time investment | [Lumpsum](https://groww.in/calculators/lumpsum-calculator), [mutual fund](https://groww.in/calculators/mutual-fund-returns-calculator) |
-| [ ] | 💸 `swp_value()` | Regular withdrawals from a corpus | [SWP](https://groww.in/calculators/swp-calculator) |
-| [ ] | 🏧 `deposit_value()` | FD and RD maturity | [FD](https://groww.in/calculators/fd-calculator), [RD](https://groww.in/calculators/rd-calculator) |
-| [x] | ➗ `interest_value()` | Simple and compound interest | [Simple](https://groww.in/calculators/simple-interest-calculator), [compound](https://groww.in/calculators/compound-interest-calculator) |
-| [x] | 📊 `cagr()`, `xirr()` | Returns, including irregular cash flows (also IRR and ROI) | [CAGR](https://groww.in/calculators/cagr-calculator), [XIRR](https://groww.in/calculators/xirr-calculator), [IRR](https://groww.in/calculators/irr-calculator), [ROI](https://groww.in/calculators/roi-calculator) |
-| [ ] | 🔔 `flat_to_reducing()` | The true rate behind a flat rate | [Flat vs reducing](https://groww.in/calculators/flat-vs-reducing-rate-calculator) |
-| [ ] | 🎈 `inflation_value()` | Future cost and real value | [Inflation](https://groww.in/calculators/inflation-calculator) |
-| [ ] | 🌴 `retirement_corpus()` | Corpus needed, including a FIRE option | [Retirement](https://groww.in/calculators/retirement-calculator), [FIRE](https://groww.in/calculators/fire-calculator) |
+| ✅ | 🏦 Loan, `loan_schedular()` | EMI, amortisation, prepayment, rate changes, loan eligibility. See [loan.md](../docs/loan.md). **Not yet: rate changes, flat rates, loan eligibility** | [EMI](https://groww.in/calculators/emi-calculator), [home](https://groww.in/calculators/home-loan-emi-calculator), [car](https://groww.in/calculators/car-loan-emi-calculator) |
+| ✅ | ⚖️ `compare_regimes()` | Old against new, with the break-even deduction. Reuses `tax_payable()` | [Income tax](https://groww.in/calculators/income-tax-calculator) |
+| ✅ | 📈 `sip_value()` | SIP, step-up SIP, and the monthly amount needed for a goal. **Not yet: step-up SIP, monthly amount for a goal** | [SIP](https://groww.in/calculators/sip-calculator), [step-up](https://groww.in/calculators/step-up-sip-calculator) |
+| ✅ | 💰 `lumpsum_value()` | One-time investment | [Lumpsum](https://groww.in/calculators/lumpsum-calculator), [mutual fund](https://groww.in/calculators/mutual-fund-returns-calculator) |
+| ❌ | 💸 `swp_value()` | Regular withdrawals from a corpus | [SWP](https://groww.in/calculators/swp-calculator) |
+| ❌ | 🏧 `deposit_value()` | FD and RD maturity | [FD](https://groww.in/calculators/fd-calculator), [RD](https://groww.in/calculators/rd-calculator) |
+| ✅ | ➗ `interest_value()` | Simple and compound interest | [Simple](https://groww.in/calculators/simple-interest-calculator), [compound](https://groww.in/calculators/compound-interest-calculator) |
+| ✅ | 📊 `cagr()`, `xirr()` | Returns, including irregular cash flows (also IRR and ROI). **Not yet: `xirr()`, IRR** | [CAGR](https://groww.in/calculators/cagr-calculator), [XIRR](https://groww.in/calculators/xirr-calculator), [IRR](https://groww.in/calculators/irr-calculator), [ROI](https://groww.in/calculators/roi-calculator) |
+| ❌ | 🔔 `flat_to_reducing()` | The true rate behind a flat rate | [Flat vs reducing](https://groww.in/calculators/flat-vs-reducing-rate-calculator) |
+| ❌ | 🎈 `inflation_value()` | Future cost and real value | [Inflation](https://groww.in/calculators/inflation-calculator) |
+| ❌ | 🌴 `retirement_corpus()` | Corpus needed, including a FIRE option | [Retirement](https://groww.in/calculators/retirement-calculator), [FIRE](https://groww.in/calculators/fire-calculator) |
 
 ## 5. 🥈 Phase 2: rules and rates
 
@@ -126,13 +128,16 @@ Needs the rate database.
 
 | Done | Calculator and function | Description | Reference |
 |---|---|---|---|
-| [x] | 🏠 `hra_exemption()` | Feeds the tax calculator. The metro list differs by year (check the 2026 Rules) | [Groww](https://groww.in/calculators/hra-calculator), [ClearTax](https://cleartax.in/paytax/hracalculator) |
-| [x] | 🏅 `gratuity_payable()` | 15/26 formula, ceiling, rules before and after 21 November 2025 | [Groww](https://groww.in/calculators/gratuity-calculator), [TaxGuru](https://taxguru.in/corporate-law/gratuity-law-labour-code.html) |
-| [ ] | 🐷 `ppf_value()` | 15 years, rate by quarter | [Groww](https://groww.in/calculators/ppf-calculator) |
-| [ ] | 👧 `ssy_value()` | Sukanya Samriddhi | [Groww](https://groww.in/calculators/sukanya-samriddhi-yojana-calculator) |
-| [ ] | 📜 `nsc_value()` | National Savings Certificate | [Groww](https://groww.in/calculators/nsc-calculator) |
-| [ ] | 👵 `scss_value()` | Senior citizens' scheme | [Groww](https://groww.in/calculators/scss-calculator) |
-| [ ] | 📮 `pomis_value()` | Post Office monthly income | [Groww](https://groww.in/calculators/post-office-monthly-income-scheme-calculator) |
+| ✅ | 🏠 `hra_exemption()` | Feeds the tax calculator. The metro list differs by year (check the 2026 Rules) | [Groww](https://groww.in/calculators/hra-calculator), [ClearTax](https://cleartax.in/paytax/hracalculator) |
+| ✅ | 🏅 `gratuity_payable()` | 15/26 formula, ceiling, rules before and after 21 November 2025 | [Groww](https://groww.in/calculators/gratuity-calculator), [TaxGuru](https://taxguru.in/corporate-law/gratuity-law-labour-code.html) |
+| ✅ | 🏘️ `house_property_income()` | Income or loss from a property. See [house-property.md](../docs/house-property.md) | Added for ITR filing |
+| ✅ | ⏰ `late_filing_cost()` | Late fee and interest on unpaid tax. See [late-filing.md](../docs/late-filing.md) | Added for ITR filing |
+| ✅ | 🧓 Senior citizen slabs and 80TTB | `age` in `tax_payable()` and `compare_regimes()`. See [income-tax.md](../docs/income-tax.md) | Added for ITR filing |
+| ❌ | 🐷 `ppf_value()` | 15 years, rate by quarter | [Groww](https://groww.in/calculators/ppf-calculator) |
+| ❌ | 👧 `ssy_value()` | Sukanya Samriddhi | [Groww](https://groww.in/calculators/sukanya-samriddhi-yojana-calculator) |
+| ❌ | 📜 `nsc_value()` | National Savings Certificate | [Groww](https://groww.in/calculators/nsc-calculator) |
+| ❌ | 👵 `scss_value()` | Senior citizens' scheme | [Groww](https://groww.in/calculators/scss-calculator) |
+| ❌ | 📮 `pomis_value()` | Post Office monthly income | [Groww](https://groww.in/calculators/post-office-monthly-income-scheme-calculator) |
 
 ## 6. 🥉 Phase 3: heavy rules
 
@@ -140,14 +145,14 @@ Many rules, frequent changes. Take one at a time, with Official sources only.
 
 | Done | Calculator and function | Description | Reference |
 |---|---|---|---|
-| [ ] | 💼 `salary_breakup()` | CTC to take-home | [Groww](https://groww.in/calculators/salary-calculator) |
-| [ ] | 🗓️ `advance_tax()` | Instalments and late-payment interest | [ClearTax](https://cleartax.in/paytax/advancetaxcalculator) |
-| [ ] | ✂️ `tds_amount()` | Needs rates by payment type | [Groww](https://groww.in/calculators/tds-calculator) |
-| [ ] | 🏛️ `epf_value()` | Wage ceiling changed on 17 September 2026 | [Groww](https://groww.in/calculators/epf-calculator), [EPFO circular](https://www.epfo.gov.in/notices/wage-ceiling-circular-28-09-2026/) |
-| [ ] | 🧓 `nps_value()` | Corpus and pension; check current exit rules | [Groww](https://groww.in/calculators/nps-calculator) |
-| [ ] | 🪙 `apy_contribution()` | Atal Pension Yojana table by age | [Groww](https://groww.in/calculators/apy-calculator) |
-| [ ] | 📉 `capital_gains()` | Not in Groww's list, but real tax work needs it | To be researched |
-| [ ] | 🧾 GST interest and late fee | Extends `gst_calculator()` | [gst.md](../docs/gst.md) |
+| ❌ | 💼 `salary_breakup()` | CTC to take-home | [Groww](https://groww.in/calculators/salary-calculator) |
+| ❌ | 🗓️ `advance_tax()` | Instalments and late-payment interest | [ClearTax](https://cleartax.in/paytax/advancetaxcalculator) |
+| ❌ | ✂️ `tds_amount()` | Needs rates by payment type | [Groww](https://groww.in/calculators/tds-calculator) |
+| ❌ | 🏛️ `epf_value()` | Wage ceiling changed on 17 September 2026 | [Groww](https://groww.in/calculators/epf-calculator), [EPFO circular](https://www.epfo.gov.in/notices/wage-ceiling-circular-28-09-2026/) |
+| ❌ | 🧓 `nps_value()` | Corpus and pension; check current exit rules | [Groww](https://groww.in/calculators/nps-calculator) |
+| ❌ | 🪙 `apy_contribution()` | Atal Pension Yojana table by age | [Groww](https://groww.in/calculators/apy-calculator) |
+| ❌ | 📉 `capital_gains()` | Not in Groww's list, but real tax work needs it | To be researched |
+| ❌ | 🧾 GST interest and late fee | Extends `gst_calculator()` | [gst.md](../docs/gst.md) |
 
 ## 7. 🚫 Left out
 
