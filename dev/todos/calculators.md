@@ -47,7 +47,7 @@ Do these before the next calculator, so that each new one is built once.
   | 10,000 | 1.02 s | 0.04 s | 0.10 s |
   | 50,000 | 5.13 s | 0.22 s | 0.40 s |
 
-- [ ] 🗄️ **Build the rate database** (section 3) and move the `data.*` tables into it. The existing tests should pass unchanged.
+- [x] 🗄️ **Build the rate database** (section 3). The rule tables are in `R/sysdata.rda`, built from `dev/data-raw/`.
 - [ ] 🧩 **Agree one contract for every calculator** (below).
 - [ ] ✅ **Add row-level validation** that returns every bad row and reason, for bulk input.
 
@@ -66,22 +66,22 @@ Rate-based calculators also take a date (`as_on`, or `financial_year` for tax) a
 
 ## 3. 🗄️ The rate database
 
-CSV files now, a database later. Put them in `inst/extdata/rates/`, which ships with the package. `dev/` does not.
+CSV files now, a database later. They are kept in `dev/data-raw/` and built into `R/sysdata.rda` by `dev/make_data.R`, so the package can reach them with `:::`.
 
-| File | Holds |
+| Table | Holds |
 |---|---|
-| `slabs.csv` | Tax slabs and surcharge bands |
-| `limits.csv` | Single values: deductions, 87A, cess, gratuity ceiling, HRA percentages |
-| `rates.csv` | Rates over time: PPF, SSY, SCSS, NSC, EPF |
-| `gst_rates.csv` | GST rates |
-| `sources.csv` | `source_id`, title, URL, label (Official, Secondary, Unverified), date checked |
+| `tax_slabs`, `tax_surcharges` | Tax slabs and surcharge bands |
+| `tax_limits` | Single values: deductions, 87A, cess |
+| `gst_rates` | GST rates |
+| `rule_sources` | `source_id`, title, URL, label (Official, Secondary, Unverified), date checked |
 
-Every rate row has the same date columns:
+New calculators add their own tables, named `<calculator>_<contents>`, such as `ppf_rates`.
+
+Every rule row has the same date columns:
 
 ```csv
 rule,regime,value,effective_from,effective_to,recorded_on,source_id
-ppf_rate,,7.1,2026-10-01,2026-12-31,2026-12-11,upstox_q3_2026
-epf_wage_ceiling,,25000,2026-09-17,,2026-12-11,epfo_so5109e
+cess_rate,new,0.04,2023-04-01,2027-03-31,2026-12-11,itd_computation
 ```
 
 Rules:
@@ -90,7 +90,7 @@ Rules:
 - ➕ **Append, don't overwrite.** Close the old row with `effective_to` and add a new one.
 - 🧷 For a correction, add a row with a later `recorded_on`, so an old result can be rebuilt.
 - 🚫 No rate for the date means an error.
-- 🔌 All reading goes through **one internal function**, such as `rule_lookup(rule, as_on)`. Moving to SQLite or DuckDB then changes only that function.
+- 🔌 All reading goes through `rule_lookup(table, as_on)`. Moving to SQLite or DuckDB then changes only that function.
 - 🧪 Test for gaps, overlaps and rows without a source.
 
 ```mermaid

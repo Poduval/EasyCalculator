@@ -192,11 +192,11 @@ flowchart TB
     G["tax_payable(x, ...)<br/><i>S3 generic</i>"] --> N["tax_payable.default<br/><i>numeric vector</i>"]
     G --> DF["tax_payable.data.frame<br/><i>the engine</i>"]
     N -->|builds a data frame| DF
-    DF --> T[("📚 data.* tables<br/>slabs · rebates · limits")]
+    DF --> T[("📚 rule tables<br/>slabs · rebates · limits")]
     DF --> P["print.ITR<br/><i>friendly summary</i>"]
 ```
 
-> 🧠 **Rules are data, not code.** Slabs, rebates and limits sit in tables, listed by regime and year. A new Budget mostly means adding new rows.
+> 🧠 **Rules are data, not code.** Slabs, rebates and limits sit in tables, listed by regime and the dates they apply to. A new Budget mostly means adding new rows.
 
 ### 📊 New or old regime?
 

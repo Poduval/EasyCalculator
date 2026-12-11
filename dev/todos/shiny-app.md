@@ -295,7 +295,7 @@ All go in `Suggests`, so the calculators stay light. The launcher names any that
 - [ ] Row-level validation for both calculators, returning row, column and reason
 - [ ] A tax breakdown by slab, rebate, surcharge and cess, for the working and charts
 - [ ] `compare_regimes()`, from [calculators.md](calculators.md)
-- [ ] A way to list rates used, with sources (reads `data.*` now, the rate database later)
+- [ ] A way to list rates used, with sources (reads the rule tables and `rule_sources`)
 
 **Done when:** the app needs no calculation of its own, with hand-computed tests.
 

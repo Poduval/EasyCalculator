@@ -72,12 +72,12 @@ This is the full rule. The package does not handle exemptions such as HRA, or sp
 
 | Step | Rule | Where in the package |
 |:---:|---|---|
-| 1️⃣ | Subtract the **standard deduction** (salaried) | `data.taxrebate` |
-| 2️⃣ | Old regime only: subtract declared deductions, each **capped** at its limit | `data.rebate_on_investments` |
-| 3️⃣ | Apply **slab rates** to each band of the taxable income | `data.taxslabs`, `make_slab_adjustments()` |
-| 4️⃣ | Subtract the **Section 87A rebate** if taxable income is within the limit; in the new regime, apply marginal relief just above it | `data.taxrebate_under87A` |
-| 5️⃣ | Add **surcharge** above ₹50L, with marginal relief | `data.surcharge`, `make_surcharge()` |
-| 6️⃣ | Add **4% health and education cess** on tax plus surcharge (**Official**) | `tax_surcharge` |
+| 1️⃣ | Subtract the **standard deduction** (salaried) | `tax_limits` |
+| 2️⃣ | Old regime only: subtract declared deductions, each **capped** at its limit | `tax_limits` |
+| 3️⃣ | Apply **slab rates** to each band of the taxable income | `tax_slabs`, `make_slab_adjustments()` |
+| 4️⃣ | Subtract the **Section 87A rebate** if taxable income is within the limit; in the new regime, apply marginal relief just above it | `tax_limits` |
+| 5️⃣ | Add **surcharge** above ₹50L, with marginal relief | `tax_surcharges`, `make_surcharge()` |
+| 6️⃣ | Add **4% health and education cess** on tax plus surcharge (**Official**) | `tax_limits` (`cess_rate`) |
 
 The order matters: slab tax first, then the 87A rebate, then surcharge and cess. If tax is zero after the rebate, the cess is zero too.
 
@@ -230,11 +230,10 @@ For later work:
 
 - Rules cover FY 2023-24 to FY 2026-27. An unsupported year or regime is an error.
 - The output column `limit_under_basic_exmption` holds only the standard deduction. The basic exemption is applied through the 0% slab.
-- The 4% cess is written in the function, not held in a data table.
 
 ## 9. 🔗 Sources and where to check
 
-Treat the [Income Tax Department](https://www.incometaxindia.gov.in/) and the Finance Act of the relevant year as the source of truth. Every other figure the package uses is in the `data.*` tables at the bottom of [R/tax_calculator.R](../../R/tax_calculator.R), so you can compare them line by line.
+Treat the [Income Tax Department](https://www.incometaxindia.gov.in/) and the Finance Act of the relevant year as the source of truth. Every other figure the package uses is in the CSV files in [dev/data-raw/](../data-raw/), each with its source, so you can compare them line by line.
 
 The FY 2025-26 slabs and rebate were checked on the Income Tax Department page for AY 2026-27. The other years and the standard deduction rest on secondary sources.
 
