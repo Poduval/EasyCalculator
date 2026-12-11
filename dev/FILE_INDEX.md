@@ -102,6 +102,8 @@ flowchart LR
 |---|---|
 | `dev/_make_package.R` | Maintainer scaffold script: usethis setup, build-ignore, GitHub actions, document/check/build/install, plus a commented demo block of usage examples. Not for wholesale execution. |
 | `dev/FILE_INDEX.md` | This index. |
+| `dev/TODO_CALCULATORS.md` | To-do list of calculators by phase, the rate database design and references. |
+| `dev/PLAN_APP.md` | Plan for the Shiny app: screens, projects and jobs, bulk data. |
 | `dev/make_figures.R` | Draws the README chart from `tax_payable()`. Re-run after tax rules change. |
 | `dev/make_logo.R` | Draws the hex sticker and the favicons. |
 | `dev/INDIAN_TAX_BACKGROUND.md` | Short research note: Indian tax rules the package implements, with source links and known gaps. |
