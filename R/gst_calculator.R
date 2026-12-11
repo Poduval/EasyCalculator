@@ -244,3 +244,117 @@ print.GST <- function(x, partial = TRUE, ...) {
   }
   invisible(x)
 }
+
+#' summary.GST
+#' @description summary method for class "GST": totals for each supply type and
+#'   rate
+#' @param object a GST class object. If a column needed for the totals has been
+#'   removed, it is summarised as a plain data frame.
+#' @param ... must be empty
+#' @return a data frame of class `summary.GST` with the columns `supply_type`,
+#'   `rate`, `bills`, `taxable_value`, `cgst`, `sgst`, `igst`, `gst_value` and
+#'   `total`
+#' @keywords internal
+#' @export
+#'
+summary.GST <- function(object, ...) {
+  keys <- c("supply_type", "rate")
+  amounts <- c("taxable_value", "cgst", "sgst", "igst", "gst_value", "total")
+  if (!all(c(keys, amounts) %in% names(object))) {
+    return(NextMethod())
+  }
+  chkDots(...)
+
+  totals <- function(d) {
+    data.frame(
+      bills = nrow(d),
+      as.list(colSums(as.matrix(d[amounts])))
+    )
+  }
+
+  x <- as.data.frame(object)[c(keys, amounts)]
+  output <- if (nrow(x) > 0) {
+    plyr::ddply(x, keys, totals)
+  } else {
+    cbind(x[1, keys], totals(x))[0, ]
+  }
+  structure(output, class = c("summary.GST", "data.frame"))
+}
+
+#' print.summary.GST
+#' @description print method for class "summary.GST"
+#' @param x a summary.GST class object
+#' @param ... additional parameters for print.data.frame
+#' @return `x`, invisibly
+#' @keywords internal
+#' @export
+#'
+print.summary.GST <- function(x, ...) {
+  cat("GST summary (rupees)\n")
+  print.data.frame(x, row.names = FALSE, ...)
+  invisible(x)
+}
+
+#' plot.GST
+#' @description plot method for class "GST": bars of the taxable value with
+#'   CGST, SGST and IGST on top. Up to 20 bills are drawn as one bar each; more
+#'   are added up by rate.
+#' @param x a GST class object
+#' @param ... passed to [graphics::barplot()], replacing the defaults
+#' @return `x`, invisibly
+#' @keywords internal
+#' @export
+#'
+plot.GST <- function(x, ...) {
+  parts <- c("taxable_value", "cgst", "sgst", "igst")
+  needed <- c("id", "rate", parts)
+  if (!all(needed %in% names(x))) {
+    stop("To plot, `x` needs the columns: ", toString(needed))
+  }
+  if (nrow(x) == 0) {
+    stop("Nothing to plot: there are no bills")
+  }
+
+  height <- as.matrix(as.data.frame(x)[parts])
+  if (nrow(x) <= 20) {
+    labels <- x$id
+    axis_name <- "id"
+  } else {
+    height <- rowsum(height, x$rate)
+    labels <- paste0(rownames(height), "%")
+    axis_name <- "GST rate"
+  }
+
+  old <- graphics::par(mar = c(5, 6, 5, 1))
+  on.exit(graphics::par(old))
+
+  colours <- c("#9ECAE1", "#D95F02", "#FDB863", "#7570B3")
+  settings <- list(
+    height = t(height),
+    names.arg = labels,
+    col = colours,
+    xlim = c(0, 1.2 * max(nrow(height), 5)),
+    ylim = c(0, max(pretty(c(0, rowSums(height), 1)))),
+    main = "Price and GST (Rs)",
+    xlab = axis_name,
+    yaxt = "n"
+  )
+  do.call(graphics::barplot, utils::modifyList(settings, list(...)))
+  ticks <- graphics::axTicks(2)
+  graphics::axis(
+    2,
+    at = ticks,
+    labels = format(ticks, big.mark = ",", scientific = FALSE, trim = TRUE),
+    las = 1
+  )
+  graphics::legend(
+    "top",
+    legend = c("Taxable value", "CGST", "SGST", "IGST"),
+    fill = colours,
+    inset = -0.12,
+    horiz = TRUE,
+    bty = "n",
+    xpd = TRUE
+  )
+  invisible(x)
+}

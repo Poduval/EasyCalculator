@@ -445,3 +445,141 @@ print.ITR <- function(x, partial = TRUE, ...) {
   }
   invisible(x)
 }
+
+#' summary.ITR
+#' @description summary method for class "ITR": totals for each financial year
+#'   and regime. A taxpayer with a missing income is counted in `missing` and
+#'   left out of the totals.
+#' @param object an ITR class object. If a column needed for the totals has been
+#'   removed, it is summarised as a plain data frame.
+#' @param ... must be empty
+#' @return a data frame of class `summary.ITR` with the columns
+#'   `financial_year`, `tax_regime`, `taxpayers`, `missing`, `annual_income`,
+#'   `taxable_amount`, `rebate_under_87A`, `surcharge`, `tax_value` and
+#'   `effective_rate` (tax as a share of income, `NA` where there is no income)
+#' @keywords internal
+#' @export
+#'
+summary.ITR <- function(object, ...) {
+  keys <- c("financial_year", "tax_regime")
+  amounts <- c(
+    "annual_income",
+    "taxable_amount",
+    "rebate_under_87A",
+    "surcharge",
+    "tax_value"
+  )
+  if (!all(c(keys, amounts) %in% names(object))) {
+    return(NextMethod())
+  }
+  chkDots(...)
+
+  totals <- function(d) {
+    known <- !is.na(d$tax_value)
+    sums <- colSums(as.matrix(d[known, amounts, drop = FALSE]))
+    data.frame(
+      taxpayers = nrow(d),
+      missing = sum(!known),
+      as.list(sums),
+      effective_rate = if (sums[["annual_income"]] > 0) {
+        sums[["tax_value"]] / sums[["annual_income"]]
+      } else {
+        NA_real_
+      }
+    )
+  }
+
+  x <- as.data.frame(object)[c(keys, amounts)]
+  output <- if (nrow(x) > 0) {
+    plyr::ddply(x, keys, totals)
+  } else {
+    cbind(x[1, keys], totals(x))[0, ]
+  }
+  structure(output, class = c("summary.ITR", "data.frame"))
+}
+
+#' print.summary.ITR
+#' @description print method for class "summary.ITR"
+#' @param x a summary.ITR class object
+#' @param ... additional parameters for print.data.frame
+#' @return `x`, invisibly
+#' @keywords internal
+#' @export
+#'
+print.summary.ITR <- function(x, ...) {
+  cat("Income tax summary (rupees)\n")
+  print.data.frame(x, row.names = FALSE, ...)
+  invisible(x)
+}
+
+#' plot.ITR
+#' @description plot method for class "ITR". Up to 20 taxpayers are drawn as one
+#'   bar each, the income split into tax and what is left; more are drawn as tax
+#'   against income. Taxpayers with a missing income are left out.
+#' @param x an ITR class object
+#' @param ... passed to [graphics::barplot()] or [graphics::plot.default()],
+#'   replacing the defaults
+#' @return `x`, invisibly
+#' @keywords internal
+#' @export
+#'
+plot.ITR <- function(x, ...) {
+  needed <- c("id", "annual_income", "tax_value", "tax_regime")
+  if (!all(needed %in% names(x))) {
+    stop("To plot, `x` needs the columns: ", toString(needed))
+  }
+  d <- as.data.frame(x)[!is.na(x$tax_value), ]
+  if (nrow(d) == 0) {
+    stop("Nothing to plot: there is no taxpayer with an income")
+  }
+  income <- d$annual_income / 1e5
+  tax <- d$tax_value / 1e5
+
+  old <- graphics::par(mar = c(5, 4.5, 5, 1))
+  on.exit(graphics::par(old))
+
+  if (nrow(d) <= 20) {
+    colours <- c("#D95F02", "#9ECAE1")
+    settings <- list(
+      height = rbind(tax, pmax(0, income - tax)),
+      names.arg = d$id,
+      col = colours,
+      xlim = c(0, 1.2 * max(nrow(d), 5)),
+      ylim = c(0, max(pretty(c(0, income, tax, 1)))),
+      main = "Income and tax",
+      xlab = "id",
+      ylab = "Rs lakh"
+    )
+    do.call(graphics::barplot, utils::modifyList(settings, list(...)))
+    graphics::legend(
+      "top",
+      legend = c("Tax", "Income after tax"),
+      fill = colours,
+      inset = -0.12,
+      horiz = TRUE,
+      bty = "n",
+      xpd = TRUE
+    )
+  } else {
+    regimes <- sort(unique(d$tax_regime))
+    colours <- c("#1F78B4", "#D95F02")[seq_along(regimes)]
+    settings <- list(
+      x = income,
+      y = tax,
+      col = colours[match(d$tax_regime, regimes)],
+      pch = 19,
+      main = "Tax by income",
+      xlab = "Annual income (Rs lakh)",
+      ylab = "Tax (Rs lakh)"
+    )
+    do.call(graphics::plot.default, utils::modifyList(settings, list(...)))
+    graphics::legend(
+      "topleft",
+      legend = paste(regimes, "regime"),
+      col = colours,
+      pch = 19,
+      bty = "n"
+    )
+  }
+  invisible(x)
+}
