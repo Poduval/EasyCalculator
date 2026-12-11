@@ -1,7 +1,6 @@
 # Warn about unexpected GST rates
 
-warns once about rates that are not in `data.gstrates` for the invoice
-date
+warns once about rates that are not in `gst_rates` for the invoice date
 
 ## Usage
 

@@ -26,4 +26,4 @@ print(x, partial = TRUE, ...)
 
 ## Value
 
-the printed data frame, invisibly
+`x`, invisibly

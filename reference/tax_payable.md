@@ -23,9 +23,12 @@ tax_payable(x, ...)
   (no repeats) and `annual_income`, and optionally `financial_year`,
   `tax_regime` and the investment columns `declared_NPS`,
   `declared_80C`, `declared_80D`, `declared_24B` and `declared_80TTA`
-  (old regime only). A missing (`NA`) investment counts as 0, a negative
-  one is an error, other `declared_` columns are ignored with a warning,
-  and any other column is ignored.
+  (old regime only). An income must be numeric, zero or more and finite;
+  a missing (`NA`) income gives a missing tax. Without the optional
+  columns the year is 2026 and the regime is `"new"`; a value with no
+  tax rules, including `NA`, is an error. A missing (`NA`) investment
+  counts as 0, a negative one is an error, other `declared_` columns are
+  ignored with a warning, and any other column is ignored.
 
 - ...:
 
@@ -50,7 +53,11 @@ a data frame of class `ITR`, one row per taxpayer, with the columns
 `limit_under_basic_exmption` (the standard deduction),
 `investments_declared`, `rebate_under_investments`,
 `limit_under_investments`, `tax_from_income_slab`, `rebate_under_87A`,
-`limit_under_87A`, `surcharge` (rupees) and `tax_surcharge` (cess rate)
+`limit_under_87A`, `surcharge` (rupees) and `tax_surcharge` (cess rate).
+The two `_under_investments` columns are `NA` where no deduction
+applies, as in the new regime. `limit_under_87A` is the same amount as
+`rebate_under_87A`, or `NA` where there is no rebate; it is not the
+legal maximum.
 
 ## Examples
 

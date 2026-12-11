@@ -59,6 +59,10 @@ old or new regime, for a numeric vector of incomes or a data frame.</p>
 <code>id</code> (no repeats) and <code>annual_income</code>, and optionally <code>financial_year</code>,
 <code>tax_regime</code> and the investment columns <code>declared_NPS</code>, <code>declared_80C</code>,
 <code>declared_80D</code>, <code>declared_24B</code> and <code>declared_80TTA</code> (old regime only).
+An income must be numeric, zero or more and finite; a missing (<code>NA</code>)
+income gives a missing tax. Without the optional columns the year is 2026
+and the regime is <code>"new"</code>; a value with no tax rules, including <code>NA</code>, is an
+error.
 A missing (<code>NA</code>) investment counts as 0, a negative one is an error, other
 <code>declared_</code> columns are ignored with a warning, and any other column is
 ignored.</p></dd>
@@ -87,7 +91,11 @@ carries its own column.</p></dd>
 <code>limit_under_basic_exmption</code> (the standard deduction),
 <code>investments_declared</code>, <code>rebate_under_investments</code>,
 <code>limit_under_investments</code>, <code>tax_from_income_slab</code>, <code>rebate_under_87A</code>,
-<code>limit_under_87A</code>, <code>surcharge</code> (rupees) and <code>tax_surcharge</code> (cess rate)</p>
+<code>limit_under_87A</code>, <code>surcharge</code> (rupees) and <code>tax_surcharge</code> (cess rate).
+The two <code>_under_investments</code> columns are <code>NA</code> where no deduction applies,
+as in the new regime. <code>limit_under_87A</code> is the same amount as
+<code>rebate_under_87A</code>, or <code>NA</code> where there is no rebate; it is not the legal
+maximum.</p>
     </div>
 
     <div class="section level2">

@@ -39,17 +39,19 @@
 <h3 id="sparkles-new-features-0-0-1">✨ New features<a class="anchor" aria-label="anchor" href="#sparkles-new-features-0-0-1"></a></h3>
 <ul><li>🎨 New hex sticker and website icons: a calculator with a rupee sign.</li>
 <li>🧾 New <code><a href="../reference/gst_calculator.html">gst_calculator()</a></code>: adds GST to a price or extracts it from an inclusive price, split into CGST and SGST or charged as IGST, with optional rupee rounding.</li>
-<li>🏔️ Surcharge on income above ₹50 lakh, with marginal relief (<code>data.surcharge</code>). The output has a new <code>surcharge</code> column.</li>
+<li>📊 Results of both calculators now have <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> (totals) and <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> methods, as well as <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code>.</li>
+<li>🏔️ Surcharge on income above ₹50 lakh, with marginal relief (<code>tax_surcharges</code>). The output has a new <code>surcharge</code> column.</li>
 <li>📅 Tax rules added for FY 2024-25, 2025-26 and 2026-27. <code>financial_year</code> is the year the financial year starts in.</li>
-<li>🤏 Marginal relief added in the new regime: just above the 87A income limit, tax cannot be more than the extra income. The limit is now stored in <code>data.taxrebate_under87A</code>.</li>
+<li>🤏 Marginal relief added in the new regime: just above the 87A income limit, tax cannot be more than the extra income. The limit is stored in <code>tax_limits</code>.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="collision-important-changes-0-0-1">💥 Important changes<a class="anchor" aria-label="anchor" href="#collision-important-changes-0-0-1"></a></h3>
 <p>These can change your results or break old code.</p>
 <ul><li>The data earlier labelled <code>2024</code> was really FY 2023-24, so it is now <code>2023</code>. <code>2024</code> now means FY 2024-25.</li>
-<li>The default <code>financial_year</code> is now <code>2026</code>. In table input, an unknown year uses 2026 and gives a warning.</li>
+<li>The default <code>financial_year</code> is now <code>2026</code>.</li>
+<li>In table input, a <code>financial_year</code> or <code>tax_regime</code> with no tax rules (including <code>NA</code> or <code>"Old"</code>) is now an error. It used to be replaced with <code>2026</code> or <code>"new"</code>.</li>
 <li>The first argument of <code><a href="../reference/tax_payable.html">tax_payable()</a></code> for numbers is now <code>x</code>, not <code>annual_income</code>. Arguments it does not use now give a warning.</li>
-<li>Only <code><a href="../reference/tax_payable.html">tax_payable()</a></code> and <code><a href="../reference/gst_calculator.html">gst_calculator()</a></code> are public now. The data tables (<code>data.taxslabs</code>, <code>data.taxrebate</code>, <code>data.taxrebate_under87A</code>, <code>data.rebate_on_investments</code>) are internal. Use <code>EasyCalculator:::data.taxslabs</code> if you need one.</li>
+<li>Only <code><a href="../reference/tax_payable.html">tax_payable()</a></code> and <code><a href="../reference/gst_calculator.html">gst_calculator()</a></code> are public now. The rule tables are internal and renamed: <code>data.taxslabs</code> is now <code>tax_slabs</code>; <code>data.taxrebate</code>, <code>data.taxrebate_under87A</code> and <code>data.rebate_on_investments</code> are combined in <code>tax_limits</code>; <code>data.surcharge</code> is now <code>tax_surcharges</code>; <code>data.gstrates</code> is now <code>gst_rates</code>. Their columns changed too. Use <code>EasyCalculator:::tax_slabs</code> if you need one.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="bug-fixes-0-0-1">🐛 Fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-0-0-1"></a></h3>
@@ -61,24 +63,30 @@
 <li>Declared amounts are no longer shown as <code>2e+05</code>. The package no longer sets <code>options(scipen)</code>.</li>
 <li>The basic exemption was taken off twice (once from income, again as the 0% slab), so tax came out too low. Now <code>taxable_amount</code> is income less the standard deduction (and old regime investments), and <code>limit_under_basic_exmption</code> holds only the standard deduction.</li>
 <li>The 4% cess is now added (tax was 4% too low).</li>
+<li>
+<code><a href="../reference/tax_payable.html">tax_payable()</a></code> now stops on an income that is negative, infinite or not a number, and on a missing <code>id</code>. Some of these used to give a tax of zero.</li>
+<li>
+<code>rebate_under_investments</code> is now <code>NA</code> for new regime rows, whatever the other rows hold.</li>
+<li>Printing a result now returns the whole result, not just the printed columns.</li>
+<li>
+<code><a href="../reference/tax_payable.html">tax_payable()</a></code> is much faster on large inputs.</li>
 <li>Printing a result after removing some of its columns no longer fails.</li>
 <li>
 <code>print.ITR</code> is now used when printing results (the class order was reversed).</li>
 </ul></div>
 <div class="section level3">
 <h3 id="wrench-behind-the-scenes-0-0-1">🔧 Behind the scenes<a class="anchor" aria-label="anchor" href="#wrench-behind-the-scenes-0-0-1"></a></h3>
-<ul><li>🧪 More tests: tax table checks, whole-range properties and investment deductions.</li>
+<ul><li>🗄️ Rules are stored inside the package with effective dates and a source for each figure (<code>rule_sources</code>). The cess rate is now data too.</li>
+<li>🧪 More tests: tax table checks, whole-range properties and investment deductions.</li>
 <li>🗂️ Standard R package layout: maintainer material is in <code>dev/</code> (left out of the build) and the change log is <code>NEWS.md</code>.</li>
 <li>🧪 Tests added with testthat (<code>tests/testthat/</code>).</li>
-<li>📚 Added <code>dev/INDIAN_TAX_BACKGROUND.md</code> (rules and sources) and concept notes in <code>dev/docs/</code>.</li>
+<li>📚 Added concept notes in <code>dev/docs/</code>, including the tax rules and sources in <code>income-tax.md</code>.</li>
 <li>📖 The documents now present EasyCalculator as a set of calculators, with tables of contents, diagrams and simpler language.</li>
 <li>🌐 The website now draws the diagrams, hides internal help pages, and no longer keeps old or agent-only files.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="pushpin-backlog-0-0-1">📌 Backlog<a class="anchor" aria-label="anchor" href="#pushpin-backlog-0-0-1"></a></h3>
 <ul><li>🏦 Loan scheduler: <code>loan_schedular()</code>
-</li>
-<li>📊 <code>summary</code> and <code>plot</code> methods for the class <code>ITR</code>
 </li>
 <li>📄 A cheat sheet</li>
 <li>📘 A vignette (guide) with examples</li>

@@ -33,6 +33,7 @@ welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)
 - [🧰 Calculators](#id_-calculators)
 - [📦 Installation](#id_-installation)
 - [🚀 Quick start](#id_-quick-start)
+- [📊 Summary and charts](#id_-summary-and-charts)
 - [🧮 Tax calculator](#id_-tax-calculator)
   - [📥 What you give](#id_-what-you-give)
   - [📤 What you get back](#id_-what-you-get-back)
@@ -144,6 +145,25 @@ tax_payable(person)
 
 ------------------------------------------------------------------------
 
+## 📊 Summary and charts
+
+Every result works with [`print()`](https://rdrr.io/r/base/print.html),
+[`summary()`](https://rdrr.io/r/base/summary.html) and
+[`plot()`](https://rdrr.io/r/graphics/plot.default.html).
+
+``` r
+
+result <- tax_payable(c(800000, 1500000, 3000000))
+summary(result)  # totals for each financial year and regime
+plot(result)     # tax and income after tax
+
+bills <- gst_calculator(c(10000, 1000), rate = c(18, 5))
+summary(bills)   # totals for each supply type and rate
+plot(bills)      # taxable value and GST
+```
+
+------------------------------------------------------------------------
+
 ## 🧮 Tax calculator
 
 [`tax_payable()`](https://poduval.github.io/EasyCalculator/reference/tax_payable.md)
@@ -211,13 +231,13 @@ flowchart TB
     G["tax_payable(x, ...)<br/><i>S3 generic</i>"] --> N["tax_payable.default<br/><i>numeric vector</i>"]
     G --> DF["tax_payable.data.frame<br/><i>the engine</i>"]
     N -->|builds a data frame| DF
-    DF --> T[("📚 data.* tables<br/>slabs · rebates · limits")]
+    DF --> T[("📚 rule tables<br/>slabs · rebates · limits")]
     DF --> P["print.ITR<br/><i>friendly summary</i>"]
 ```
 
 > 🧠 **Rules are data, not code.** Slabs, rebates and limits sit in
-> tables, listed by regime and year. A new Budget mostly means adding
-> new rows.
+> tables, listed by regime and the dates they apply to. A new Budget
+> mostly means adding new rows.
 
 ### 📊 New or old regime?
 
@@ -391,10 +411,10 @@ has examples and sources.
 timeline
     title EasyCalculator journey
     section Done
-        v0.0.1 : 🧮 Income tax calculator : 🧾 GST calculator
+        v0.0.1 : 🧮 Income tax calculator : 🧾 GST calculator : 📊 Summary and charts
     section Planned
         Calculators : 🏦 Loan scheduler
-        Insights : 📊 Summary and charts : 📘 Guides and cheat sheet
+        Insights : 📘 Guides and cheat sheet
         Apps : 💻 Shiny web app : 🔗 Links to official rules
 ```
 
@@ -419,8 +439,8 @@ timeline
 
 ## 🔔 Good to know
 
-- 📅 Rules cover **FY 2023-24 to FY 2026-27**. In table input, an
-  unknown year is treated as 2026 and you get a warning.
+- 📅 Rules cover **FY 2023-24 to FY 2026-27**. An unsupported year or
+  regime is an error.
 - 🧓 **Not covered yet:** senior citizen slabs and income taxed at
   special rates (such as capital gains).
 - 🧾 **GST not covered yet:** HSN or SAC rate lookup, compensation cess,
@@ -435,11 +455,10 @@ timeline
 
 | I want to… | Read this |
 |----|----|
-| 🧾 Understand the tax rules used here | [Tax background](https://github.com/Poduval/EasyCalculator/blob/main/dev/INDIAN_TAX_BACKGROUND.md) |
+| 🧾 Understand the tax rules used here | [Income tax notes](https://github.com/Poduval/EasyCalculator/blob/main/dev/docs/income-tax.md) |
 | 🧾 Understand the GST rules used here | [GST concept note](https://github.com/Poduval/EasyCalculator/blob/main/dev/docs/gst.md) |
 | 💡 Read the idea behind each calculator | [Concept notes](https://github.com/Poduval/EasyCalculator/blob/main/dev/docs/README.md) |
 | 🆕 See what changed | [Change log](https://github.com/Poduval/EasyCalculator/blob/main/NEWS.md) |
-| 🗂️ Find a file in the project | [File index](https://github.com/Poduval/EasyCalculator/blob/main/dev/FILE_INDEX.md) |
 
 ------------------------------------------------------------------------
 

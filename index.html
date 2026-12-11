@@ -78,6 +78,7 @@
 <li><a href="#id_-calculators">🧰 Calculators</a></li>
 <li><a href="#id_-installation">📦 Installation</a></li>
 <li><a href="#id_-quick-start">🚀 Quick start</a></li>
+<li><a href="#id_-summary-and-charts">📊 Summary and charts</a></li>
 <li>
 <a href="#id_-tax-calculator">🧮 Tax calculator</a>
 <ul>
@@ -235,6 +236,20 @@
 <span><span class="fu"><a href="reference/tax_payable.html">tax_payable</a></span><span class="op">(</span><span class="va">person</span><span class="op">)</span></span></code></pre></div>
 <hr>
 </div>
+</div>
+<div class="section level2">
+<h2 id="bar_chart-summary-and-charts">📊 Summary and charts<a class="anchor" aria-label="anchor" href="#bar_chart-summary-and-charts"></a>
+</h2>
+<p>Every result works with <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code>, <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> and <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code>.</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">result</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/tax_payable.html">tax_payable</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">800000</span>, <span class="fl">1500000</span>, <span class="fl">3000000</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">result</span><span class="op">)</span>  <span class="co"># totals for each financial year and regime</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">result</span><span class="op">)</span>     <span class="co"># tax and income after tax</span></span>
+<span></span>
+<span><span class="va">bills</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/gst_calculator.html">gst_calculator</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10000</span>, <span class="fl">1000</span><span class="op">)</span>, rate <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">18</span>, <span class="fl">5</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">bills</span><span class="op">)</span>   <span class="co"># totals for each supply type and rate</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">bills</span><span class="op">)</span>      <span class="co"># taxable value and GST</span></span></code></pre></div>
+<hr>
 </div>
 <div class="section level2">
 <h2 id="abacus-tax-calculator">🧮 Tax calculator<a class="anchor" aria-label="anchor" href="#abacus-tax-calculator"></a>
@@ -398,10 +413,10 @@
     G["tax_payable(x, ...)&lt;br/&gt;&lt;i&gt;S3 generic&lt;/i&gt;"] --&gt; N["tax_payable.default&lt;br/&gt;&lt;i&gt;numeric vector&lt;/i&gt;"]
     G --&gt; DF["tax_payable.data.frame&lt;br/&gt;&lt;i&gt;the engine&lt;/i&gt;"]
     N --&gt;|builds a data frame| DF
-    DF --&gt; T[("📚 data.* tables&lt;br/&gt;slabs · rebates · limits")]
+    DF --&gt; T[("📚 rule tables&lt;br/&gt;slabs · rebates · limits")]
     DF --&gt; P["print.ITR&lt;br/&gt;&lt;i&gt;friendly summary&lt;/i&gt;"]</code></pre>
 <blockquote>
-<p>🧠 <strong>Rules are data, not code.</strong> Slabs, rebates and limits sit in tables, listed by regime and year. A new Budget mostly means adding new rows.</p>
+<p>🧠 <strong>Rules are data, not code.</strong> Slabs, rebates and limits sit in tables, listed by regime and the dates they apply to. A new Budget mostly means adding new rows.</p>
 </blockquote>
 </div>
 <div class="section level3">
@@ -603,7 +618,7 @@
 <h2 id="receipt-gst-calculator">🧾 GST calculator<a class="anchor" aria-label="anchor" href="#receipt-gst-calculator"></a>
 </h2>
 <p><code><a href="reference/gst_calculator.html">gst_calculator()</a></code> adds GST to a price, or takes it out of a price that already includes it. You give the rate, because the legal rate depends on the HSN or SAC code of the item.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Add 18% within a state: CGST 900 + SGST 900, total 11800</span></span>
 <span><span class="fu"><a href="reference/gst_calculator.html">gst_calculator</a></span><span class="op">(</span><span class="fl">10000</span>, rate <span class="op">=</span> <span class="fl">18</span><span class="op">)</span></span>
 <span></span>
@@ -828,17 +843,17 @@
 <pre class="mermaid"><code>timeline
     title EasyCalculator journey
     section Done
-        v0.0.1 : 🧮 Income tax calculator : 🧾 GST calculator
+        v0.0.1 : 🧮 Income tax calculator : 🧾 GST calculator : 📊 Summary and charts
     section Planned
         Calculators : 🏦 Loan scheduler
-        Insights : 📊 Summary and charts : 📘 Guides and cheat sheet
+        Insights : 📘 Guides and cheat sheet
         Apps : 💻 Shiny web app : 🔗 Links to official rules</code></pre>
 <ul class="task-list">
 <li><label><input type="checkbox" checked>🧮 Income tax calculator, <code><a href="reference/tax_payable.html">tax_payable()</a></code></label></li>
 <li><label><input type="checkbox" checked>📅 Rules for FY 2023-24 to FY 2026-27</label></li>
 <li><label><input type="checkbox" checked>🧾 GST calculator, <code><a href="reference/gst_calculator.html">gst_calculator()</a></code></label></li>
 <li><label><input type="checkbox">🏦 Loan scheduler, <code>loan_schedular()</code></label></li>
-<li><label><input type="checkbox">📊 <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> and <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> methods</label></li>
+<li><label><input type="checkbox" checked>📊 <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> and <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> methods</label></li>
 <li><label><input type="checkbox">📘 Vignettes (guides with examples) and a cheat sheet</label></li>
 <li><label><input type="checkbox">💻 Shiny web app inside the package</label></li>
 </ul>
@@ -848,7 +863,7 @@
 <h2 id="bell-good-to-know">🔔 Good to know<a class="anchor" aria-label="anchor" href="#bell-good-to-know"></a>
 </h2>
 <ul>
-<li>📅 Rules cover <strong>FY 2023-24 to FY 2026-27</strong>. In table input, an unknown year is treated as 2026 and you get a warning.</li>
+<li>📅 Rules cover <strong>FY 2023-24 to FY 2026-27</strong>. An unsupported year or regime is an error.</li>
 <li>🧓 <strong>Not covered yet:</strong> senior citizen slabs and income taxed at special rates (such as capital gains).</li>
 <li>🧾 <strong>GST not covered yet:</strong> HSN or SAC rate lookup, compensation cess, input tax credit, composition scheme and returns.</li>
 <li>🧑‍⚖️ Results are estimates for learning. They are <strong>not</strong> professional tax advice. Please check the Income Tax Department and GST (CBIC) rules or ask a tax expert.</li>
@@ -870,7 +885,7 @@
 <tbody>
 <tr>
 <td>🧾 Understand the tax rules used here</td>
-<td><a href="https://github.com/Poduval/EasyCalculator/blob/main/dev/INDIAN_TAX_BACKGROUND.md" class="external-link">Tax background</a></td>
+<td><a href="https://github.com/Poduval/EasyCalculator/blob/main/dev/docs/income-tax.md" class="external-link">Income tax notes</a></td>
 </tr>
 <tr>
 <td>🧾 Understand the GST rules used here</td>
@@ -883,10 +898,6 @@
 <tr>
 <td>🆕 See what changed</td>
 <td><a href="https://github.com/Poduval/EasyCalculator/blob/main/NEWS.md" class="external-link">Change log</a></td>
-</tr>
-<tr>
-<td>🗂️ Find a file in the project</td>
-<td><a href="https://github.com/Poduval/EasyCalculator/blob/main/dev/FILE_INDEX.md" class="external-link">File index</a></td>
 </tr>
 </tbody>
 </table>
