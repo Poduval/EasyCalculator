@@ -4,7 +4,7 @@
 
 R package (`EasyCalculator` 0.0.1, GPL-2, author Rakesh Poduval) that is a **collection** of simple financial calculators for India — not a tax-only package. Two calculators exist: `tax_payable()` (income tax, old vs new regime) and `gst_calculator()` (GST add/extract, `R/gst_calculator.R`). The loan calculator is backlog (see `NEWS.md`).
 
-See [AGENTS.md](AGENTS.md) for the tool-agnostic agent guide and [dev/FILE_INDEX.md](dev/FILE_INDEX.md) for the index of every file.
+See [AGENTS.md](AGENTS.md) for the tool-agnostic agent guide.
 
 ## 🧱 Architecture
 Tax logic is in `R/tax_calculator.R`; package-level docs are in `R/EasyCalculator-package.R`.

@@ -37,7 +37,6 @@ Open or list anything you do not recognise before deciding. Delete by explicit p
 
 ## 4. Stale references and the website
 - Search the docs (`README.md`, `NEWS.md`, `CLAUDE.md`, `AGENTS.md`, `dev/*.md`, `.claude/skills/`) for removed names.
-- `dev/FILE_INDEX.md` must match `git ls-files` plus new untracked files.
 - `man/` must match `devtools::document()` (it removes orphaned `.Rd` files it generated).
 - Live site leftovers: `git fetch && git ls-tree -r --name-only origin/gh-pages`. The pkgdown workflow cleans these on the next push; never edit `gh-pages` by hand.
 

@@ -383,7 +383,6 @@ timeline
 | 🧾 Understand the GST rules used here | [GST concept note](https://github.com/Poduval/EasyCalculator/blob/main/dev/docs/gst.md) |
 | 💡 Read the idea behind each calculator | [Concept notes](https://github.com/Poduval/EasyCalculator/blob/main/dev/docs/README.md) |
 | 🆕 See what changed | [Change log](https://github.com/Poduval/EasyCalculator/blob/main/NEWS.md) |
-| 🗂️ Find a file in the project | [File index](https://github.com/Poduval/EasyCalculator/blob/main/dev/FILE_INDEX.md) |
 
 ---
 
