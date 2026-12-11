@@ -29,6 +29,7 @@ Money maths made easy. Work out **income tax** and **GST** today, with a **loan*
 - [🧰 Calculators](#-calculators)
 - [📦 Installation](#-installation)
 - [🚀 Quick start](#-quick-start)
+- [📊 Summary and charts](#-summary-and-charts)
 - [🧮 Tax calculator](#-tax-calculator)
   - [📥 What you give](#-what-you-give)
   - [📤 What you get back](#-what-you-get-back)
@@ -126,6 +127,22 @@ person <- data.frame(
 )
 
 tax_payable(person)
+```
+
+---
+
+## 📊 Summary and charts
+
+Every result works with `print()`, `summary()` and `plot()`.
+
+```r
+result <- tax_payable(c(800000, 1500000, 3000000))
+summary(result)  # totals for each financial year and regime
+plot(result)     # tax and income after tax
+
+bills <- gst_calculator(c(10000, 1000), rate = c(18, 5))
+summary(bills)   # totals for each supply type and rate
+plot(bills)      # taxable value and GST
 ```
 
 ---
@@ -349,10 +366,10 @@ The legal rate depends on the HSN (goods) or SAC (services) code of the item. Th
 timeline
     title EasyCalculator journey
     section Done
-        v0.0.1 : 🧮 Income tax calculator : 🧾 GST calculator
+        v0.0.1 : 🧮 Income tax calculator : 🧾 GST calculator : 📊 Summary and charts
     section Planned
         Calculators : 🏦 Loan scheduler
-        Insights : 📊 Summary and charts : 📘 Guides and cheat sheet
+        Insights : 📘 Guides and cheat sheet
         Apps : 💻 Shiny web app : 🔗 Links to official rules
 ```
 
@@ -360,7 +377,7 @@ timeline
 - [x] 📅 Rules for FY 2023-24 to FY 2026-27
 - [x] 🧾 GST calculator, `gst_calculator()`
 - [ ] 🏦 Loan scheduler, `loan_schedular()`
-- [ ] 📊 `summary()` and `plot()` methods
+- [x] 📊 `summary()` and `plot()` methods
 - [ ] 📘 Vignettes (guides with examples) and a cheat sheet
 - [ ] 💻 Shiny web app inside the package
 
