@@ -11,7 +11,7 @@ What each calculator works out, the rules behind it, and where the rules come fr
 | 🧮 Income tax, `tax_payable()` | ✅ Ready (FY 2023-24 to 2026-27) | [income-tax.md](income-tax.md) |
 | 🧾 GST, `gst_calculator()` | ✅ Ready (add and extract) | [gst.md](gst.md) |
 | 🏦 Loan scheduler, `loan_schedular()` | 🗓️ Planned | [loan.md](loan.md) |
-| 🌱 Other ideas | 💭 Ideas | [future-calculators.md](future-calculators.md) |
+| 🌱 Other ideas | 💭 Ideas | [To-do list](../todos/calculators.md) |
 
 ## 🧭 How the calculators fit
 

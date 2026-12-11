@@ -13,7 +13,8 @@ The app is planned separately in [shiny-app.md](shiny-app.md). Prepared on 11 De
 6. [Phase 3: heavy rules](#6--phase-3-heavy-rules)
 7. [Left out](#7--left-out)
 8. [Done checklist for each calculator](#8--done-checklist-for-each-calculator)
-9. [References](#9--references)
+9. [Formulas and facts](#9--formulas-and-facts)
+10. [References](#10--references)
 
 ## 1. 💬 Feedback on the idea
 
@@ -107,7 +108,7 @@ No rate tables. The user supplies the rate.
 
 | Done | Calculator and function | Description | Covers on Groww |
 |---|---|---|---|
-| [ ] | 🏦 Loan, `loan_schedule()` | EMI, amortisation, prepayment, rate changes. See [loan.md](../docs/loan.md) | [EMI](https://groww.in/calculators/emi-calculator), [home](https://groww.in/calculators/home-loan-emi-calculator), [car](https://groww.in/calculators/car-loan-emi-calculator) |
+| [ ] | 🏦 Loan, `loan_schedular()` | EMI, amortisation, prepayment, rate changes, loan eligibility. See [loan.md](../docs/loan.md) | [EMI](https://groww.in/calculators/emi-calculator), [home](https://groww.in/calculators/home-loan-emi-calculator), [car](https://groww.in/calculators/car-loan-emi-calculator) |
 | [ ] | ⚖️ `compare_regimes()` | Old against new, with the break-even deduction. Reuses `tax_payable()` | [Income tax](https://groww.in/calculators/income-tax-calculator) |
 | [ ] | 📈 `sip_value()` | SIP, step-up SIP, and the monthly amount needed for a goal | [SIP](https://groww.in/calculators/sip-calculator), [step-up](https://groww.in/calculators/step-up-sip-calculator) |
 | [ ] | 💰 `lumpsum_value()` | One-time investment | [Lumpsum](https://groww.in/calculators/lumpsum-calculator), [mutual fund](https://groww.in/calculators/mutual-fund-returns-calculator) |
@@ -117,6 +118,7 @@ No rate tables. The user supplies the rate.
 | [ ] | 📊 `cagr()`, `xirr()` | Returns, including irregular cash flows (also IRR and ROI) | [CAGR](https://groww.in/calculators/cagr-calculator), [XIRR](https://groww.in/calculators/xirr-calculator), [IRR](https://groww.in/calculators/irr-calculator), [ROI](https://groww.in/calculators/roi-calculator) |
 | [ ] | 🔔 `flat_to_reducing()` | The true rate behind a flat rate | [Flat vs reducing](https://groww.in/calculators/flat-vs-reducing-rate-calculator) |
 | [ ] | 🎈 `inflation_value()` | Future cost and real value | [Inflation](https://groww.in/calculators/inflation-calculator) |
+| [ ] | 🌴 `retirement_corpus()` | Corpus needed, including a FIRE option | [Retirement](https://groww.in/calculators/retirement-calculator), [FIRE](https://groww.in/calculators/fire-calculator) |
 
 ## 5. 🥈 Phase 2: rules and rates
 
@@ -131,7 +133,6 @@ Needs the rate database.
 | [ ] | 📜 `nsc_value()` | National Savings Certificate | [Groww](https://groww.in/calculators/nsc-calculator) |
 | [ ] | 👵 `scss_value()` | Senior citizens' scheme | [Groww](https://groww.in/calculators/scss-calculator) |
 | [ ] | 📮 `pomis_value()` | Post Office monthly income | [Groww](https://groww.in/calculators/post-office-monthly-income-scheme-calculator) |
-| [ ] | 🌴 `retirement_corpus()` | Corpus needed, including a FIRE option | [Retirement](https://groww.in/calculators/retirement-calculator), [FIRE](https://groww.in/calculators/fire-calculator) |
 
 ## 6. 🥉 Phase 3: heavy rules
 
@@ -167,7 +168,51 @@ Many rules, frequent changes. Take one at a time, with Official sources only.
 
 Use the `add-calculator` and `sync-function-changes` skills.
 
-## 9. 🔗 References
+## 9. 🧮 Formulas and facts
+
+Notes to start each concept note from. The source labels are defined in [docs/](../docs/README.md#-how-sources-are-labelled).
+
+### 📈 Investment growth
+
+With principal `P`, instalment `A`, annual rate `r`, `t` years, monthly rate `i` and `n` months:
+
+```
+lump sum               FV = P * (1 + r)^t
+SIP (start of month)   FV = A * ((1 + i)^n - 1) / i * (1 + i)
+FD (quarterly)         FV = P * (1 + r/4)^(4t)
+inflation              future_cost = cost * (1 + inflation)^t
+```
+
+Take the return as an input and label results as illustrations, not promises.
+
+### 🏠 HRA exemption (old regime)
+
+Least of: HRA received; rent − 10% of salary; 50% (metro) or 40% of salary. See [income-tax.md](../docs/income-tax.md#8--what-the-package-leaves-out).
+
+### 🏅 Gratuity
+
+`15 / 26 * last drawn monthly wages * completed years of service`
+
+The Code on Social Security, 2020 replaced the 1972 Gratuity Act from 21 November 2025. Eligibility is generally 5 years, with exceptions including fixed-term employment; the ceiling is ₹20 lakh (**Secondary**). Example: wages ₹50,000 and 7 years give ₹2,01,923.
+
+### 👵 EPF
+
+Employee and employer each contribute 12% of wages (**Official**). The wage ceiling rose from ₹15,000 to **₹25,000 a month on 17 September 2026** (**Official**, gazette S.O. 5109(E)). Part of the employer share goes to the pension scheme (8.33%, with 3.67% to EPF, **Unverified**). Look up the current EPF interest rate before building this.
+
+### 🐷 Small savings rates, October to December 2026 (**Secondary**)
+
+| Scheme | Rate |
+|---|---|
+| Sukanya Samriddhi (SSY) | 8.2% |
+| Senior Citizens Savings (SCSS) | 8.2% |
+| National Savings Certificate (NSC) | 7.7% |
+| Kisan Vikas Patra | 7.5% |
+| Post Office Monthly Income | 7.4% |
+| Public Provident Fund (PPF) | 7.1% |
+
+PPF accepts ₹500 to ₹1.5L a year for 15 years, with monthly interest on the lowest balance between the 5th and month end (**Unverified**).
+
+## 10. 🔗 References
 
 **Calculator sites** (pages read on 11 December 2026)
 
@@ -181,9 +226,11 @@ These show which calculators people use. They are **not** sources for rates or r
 | Topic | Source | Label |
 |---|---|---|
 | Income tax | [Income Tax Department rates](https://www.incometaxindia.gov.in/w/tax-rates%E2%80%8B) | 🟢 Official |
-| EPF wage ceiling | [EPFO circular](https://www.epfo.gov.in/notices/wage-ceiling-circular-28-09-2026/) | 🟢 Official |
+| EPF wage ceiling | [EPFO circular](https://www.epfo.gov.in/notices/wage-ceiling-circular-28-09-2026/) and [PDF with the gazette notification](https://pmvbry-cdn.epfindia.gov.in/wp-content/uploads/2026/09/Wage-Ceiling-Circular-28.09.2026.pdf) | 🟢 Official |
 | Loan prepayment | [RBI Directions, 2025](https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12878) | 🟢 Official |
 | Small savings, Oct to Dec 2026 | [Upstox](https://upstox.com/news/personal-finance/investing/small-savings-scheme-interest-rates-for-october-december-2026-announcement-on-september-30/article-200969/) | 🟡 Secondary |
+| Small savings rates unchanged | [Outlook Money](https://www.outlookmoney.com/retirement/pension/small-savings-rates-unchanged-ppf-at-710-per-cent-nsc-at-770-per-cent) | 🟡 Secondary |
+| Gratuity under the labour codes | [TaxGuru](https://taxguru.in/corporate-law/gratuity-law-labour-code.html) | 🟡 Secondary |
 | EPF interest, FY 2025-26 (8.25%) | [IGE Corner](https://igecorner.com/epf-interest-rate-approved-fy-2025-26-order/) | 🟡 Secondary |
 | Income-tax Act, 2025 | [TaxGuru on TDS from April 2026](https://taxguru.in/income-tax/tds-tcs-1st-april-2026.html) | 🟡 Secondary |
 
