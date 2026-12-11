@@ -31,6 +31,7 @@ These can change your results or break old code.
 * Declared amounts are no longer shown as `2e+05`. The package no longer sets `options(scipen)`.
 * The basic exemption was taken off twice (once from income, again as the 0% slab), so tax came out too low. Now `taxable_amount` is income less the standard deduction (and old regime investments), and `limit_under_basic_exmption` holds only the standard deduction.
 * The 4% cess is now added (tax was 4% too low).
+* `tax_payable()` is much faster on large inputs.
 * Printing a result after removing some of its columns no longer fails.
 * `print.ITR` is now used when printing results (the class order was reversed).
 

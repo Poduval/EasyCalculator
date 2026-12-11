@@ -198,11 +198,9 @@ tax_payable.data.frame <- function(x, ...) {
 
   if (length(investment_declarations) > 0) {
     labelled <- lapply(investment_declarations, function(column) {
-      amount <- vapply(
-        x[[column]],
-        format,
-        character(1),
-        scientific = FALSE
+      # formatC() takes the whole column at once; trimws() drops its padding
+      amount <- trimws(
+        formatC(as.numeric(x[[column]]), digits = 7, format = "fg")
       )
       paste0(sub("^declared_", "", column), ":", amount)
     })
@@ -273,27 +271,24 @@ tax_payable.data.frame <- function(x, ...) {
   }
 
   ## tax based slab adjustments ====
-  # rows of a rule table for the regime and year of row `i`
-  rules_for <- function(d, i) {
-    d[
-      d$tax_regime == xx$tax_regime[i] &
-        d$financial_year == xx$financial_year[i],
-    ]
+  # one pass per regime and year, not per row, so large inputs stay fast
+  by_rule_set <- function(calculate) {
+    result <- rep(NA_real_, nrow(xx))
+    rule_set <- paste(xx$tax_regime, xx$financial_year)
+    for (rows in split(seq_len(nrow(xx)), rule_set)) {
+      rules_for <- function(d) {
+        d[
+          d$tax_regime == xx$tax_regime[rows[1]] &
+            d$financial_year == xx$financial_year[rows[1]],
+        ]
+      }
+      result[rows] <- calculate(rows, rules_for)
+    }
+    result
   }
-  # row by row rather than aggregate(), which drops missing incomes
-  xx$tax_from_income_slab <- vapply(
-    seq_len(nrow(xx)),
-    function(i) {
-      slabs <- rules_for(data.taxslabs, i)
-      sum(make_slab_adjustments(
-        xx$taxable_amount[i],
-        slabs$slab.min,
-        slabs$slab.max,
-        slabs$slab.percent
-      ))
-    },
-    numeric(1)
-  )
+  xx$tax_from_income_slab <- by_rule_set(function(rows, rules_for) {
+    slab_tax(xx$taxable_amount[rows], rules_for(data.taxslabs))
+  })
   xx$tax_value <- xx$tax_from_income_slab
 
   # tax adjustment with 87A ====
@@ -329,18 +324,14 @@ tax_payable.data.frame <- function(x, ...) {
       tax_value = pmax(0, tax_value - rebate_under_87A)
     )
   # surcharge on high incomes ====
-  xx$surcharge <- vapply(
-    seq_len(nrow(xx)),
-    function(i) {
-      make_surcharge(
-        xx$taxable_amount[i],
-        xx$tax_value[i],
-        rules_for(data.taxslabs, i),
-        rules_for(data.surcharge, i)
-      )
-    },
-    numeric(1)
-  )
+  xx$surcharge <- by_rule_set(function(rows, rules_for) {
+    make_surcharge(
+      xx$taxable_amount[rows],
+      xx$tax_value[rows],
+      rules_for(data.taxslabs),
+      rules_for(data.surcharge)
+    )
+  })
 
   # cess applies on tax plus surcharge (separate step: plyr::mutate
   # would otherwise evaluate the duplicated `tax_value` expression twice)
@@ -390,34 +381,54 @@ make_slab_adjustments <- function(x, slab_min = 0, slab_max = 0, slab_pct = 0) {
 #' @title make_surcharge
 #' @rdname make_surcharge
 #' @name make_surcharge
-#' @description surcharge on tax for one taxpayer, with marginal relief: tax
-#' plus surcharge cannot exceed what is due at the threshold crossed, plus the
-#' income earned above that threshold
-#' @param income taxable amount
-#' @param tax slab tax after the 87A rebate
+#' @description surcharge on tax, with marginal relief: tax plus surcharge
+#' cannot exceed what is due at the threshold crossed, plus the income earned
+#' above that threshold
+#' @param income taxable amounts
+#' @param tax slab tax after the 87A rebate, one for each `income`
 #' @param slabs rows of `data.taxslabs` for one regime and year
 #' @param bands rows of `data.surcharge` for the same regime and year
-#' @return the surcharge in rupees, `NA` if `income` is missing
+#' @return the surcharge in rupees, `NA` where `income` is missing
 #' @keywords internal
 #'
 make_surcharge <- function(income, tax, slabs, bands) {
-  if (is.na(income)) {
-    return(NA_real_)
-  }
   band <- findInterval(income, bands$income.min, left.open = TRUE)
-  if (band == 0) {
-    return(0)
-  }
+  surcharge <- ifelse(is.na(income), NA_real_, 0)
+  high <- which(band > 0)
+  band <- band[high]
+
   threshold <- bands$income.min[band]
   lower_rate <- c(0, bands$surcharge.percent)[band]
-  tax_at_threshold <- sum(make_slab_adjustments(
-    threshold,
-    slabs$slab.min,
-    slabs$slab.max,
-    slabs$slab.percent
-  ))
-  limit <- tax_at_threshold * (1 + lower_rate) + (income - threshold)
-  min(tax * bands$surcharge.percent[band], limit - tax)
+  limit <- slab_tax(threshold, slabs) *
+    (1 + lower_rate) +
+    (income[high] - threshold)
+  surcharge[high] <- pmin(
+    tax[high] * bands$surcharge.percent[band],
+    limit - tax[high]
+  )
+  surcharge
+}
+
+#' @title slab_tax
+#' @name slab_tax
+#' @description tax over all the slabs, for many incomes at once
+#' @param income taxable amounts
+#' @param slabs rows of `data.taxslabs` for one regime and year
+#' @return the tax for each income, `NA` where `income` is missing
+#' @keywords internal
+#'
+slab_tax <- function(income, slabs) {
+  tax <- numeric(length(income))
+  for (j in seq_len(nrow(slabs))) {
+    tax <- tax +
+      make_slab_adjustments(
+        income,
+        slabs$slab.min[j],
+        slabs$slab.max[j],
+        slabs$slab.percent[j]
+      )
+  }
+  tax
 }
 
 #' Stop on values with no tax rules

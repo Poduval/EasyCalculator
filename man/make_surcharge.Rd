@@ -7,20 +7,20 @@
 make_surcharge(income, tax, slabs, bands)
 }
 \arguments{
-\item{income}{taxable amount}
+\item{income}{taxable amounts}
 
-\item{tax}{slab tax after the 87A rebate}
+\item{tax}{slab tax after the 87A rebate, one for each \code{income}}
 
 \item{slabs}{rows of \code{data.taxslabs} for one regime and year}
 
 \item{bands}{rows of \code{data.surcharge} for the same regime and year}
 }
 \value{
-the surcharge in rupees, \code{NA} if \code{income} is missing
+the surcharge in rupees, \code{NA} where \code{income} is missing
 }
 \description{
-surcharge on tax for one taxpayer, with marginal relief: tax
-plus surcharge cannot exceed what is due at the threshold crossed, plus the
-income earned above that threshold
+surcharge on tax, with marginal relief: tax plus surcharge
+cannot exceed what is due at the threshold crossed, plus the income earned
+above that threshold
 }
 \keyword{internal}

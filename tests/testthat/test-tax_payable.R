@@ -255,6 +255,18 @@ test_that("an unknown regime in table input is an error", {
   expect_error(tax_payable(x), "No tax rules for tax_regime Old, NA;")
 })
 
+test_that("many rows at once match one row at a time", {
+  x <- expand.grid(
+    annual_income = c(NA, 0, 750100, 1500000, 5085000, 10060000, 60000000),
+    financial_year = 2023:2026,
+    tax_regime = c("new", "old"),
+    stringsAsFactors = FALSE
+  )
+  x$id <- seq_len(nrow(x))
+  one_by_one <- lapply(x$id, function(i) tax_payable(x[i, ])$tax_value)
+  expect_equal(tax_payable(x)$tax_value, unlist(one_by_one))
+})
+
 test_that("output columns are stable", {
   expect_named(
     tax_payable(1500000),
@@ -286,6 +298,16 @@ test_that("surcharge helper: unknown income, no band and a threshold", {
   expect_equal(make_surcharge(NA_real_, 0, slabs, bands), NA_real_)
   # exactly 50 lakh is not "above" 50 lakh
   expect_equal(make_surcharge(5000000, 1080000, slabs, bands), 0)
+  # several incomes in one call: 5010000 gets marginal relief
+  expect_equal(
+    make_surcharge(
+      c(NA, 5000000, 5010000),
+      c(0, 1080000, 1083000),
+      slabs,
+      bands
+    ),
+    c(NA, 0, 7000)
+  )
 })
 
 test_that("repeated ids are an error", {
@@ -348,4 +370,17 @@ test_that("printing a result with columns removed does not fail", {
   result <- tax_payable(1500000)
   expect_output(print(result[, c("id", "tax_value")]), "97500")
   expect_output(print(result[, c("annual_income", "surcharge")]), "1500000")
+})
+
+test_that("declared amounts are listed without padding or exponents", {
+  x <- data.frame(
+    id = 1:3,
+    annual_income = 1500000,
+    tax_regime = "old",
+    declared_80C = c(NA, 200000, 1234.5)
+  )
+  expect_equal(
+    tax_payable(x)$investments_declared,
+    c("80C:NA", "80C:200000", "80C:1234.5")
+  )
 })
